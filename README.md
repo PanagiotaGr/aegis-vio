@@ -104,6 +104,7 @@ Want it running live on a robot? `ros2 launch aegis_vio aegis_vio.launch.py` —
 | **Evaluation** | Aligned ATE/RPE, tracking-failure rate, NEES/NIS consistency metrics, JSON/CSV benchmark export, Markdown/LaTeX table generation | `src/evaluator.py`, `scripts/evaluate_results.py`, `scripts/make_benchmark_table.py`, `docs/evaluation_protocol.md` |
 | **Reproducibility** | YAML experiment registry with seeds, scenarios, commands, expected outputs, command-line listing, and manifest-driven execution | `experiments/experiments.yaml`, `scripts/list_experiments.py`, `scripts/run_experiment.py` |
 | **CI** | Multi-version Python test matrix plus manifest and benchmark-table validation | `.github/workflows/ci.yml` |
+| **Research review** | Scientific-claim, evaluation, reproducibility, and reporting-integrity checklist used before merge | `.github/pull_request_template.md`, `docs/research_review_checklist.md` |
 | **Live operation** | Full ROS2 package — VIO node, uncertainty node, navigation node, launch file, custom messages | `ros2_ws/src/aegis_vio/` |
 
 ##  Repository layout
@@ -128,7 +129,9 @@ aegis-vio/
 │   ├── launch/aegis_vio.launch.py
 │   ├── config/{config,dataset,ekf,navigation}.yaml
 │   └── msg/{StateEstimate,UncertaintyMetrics}.msg
-├── .github/workflows/ci.yml      # tests + reproducibility checks
+├── .github/                      # CI workflow and PR template
+│   ├── pull_request_template.md
+│   └── workflows/ci.yml
 ├── scripts/                      # run_euroc.py · evaluate_results.py · make_benchmark_table.py
 ├── tests/                        # pytest unit tests for every src/ module
 ├── datasets/ models/ results/ plots/   # working directories
@@ -166,6 +169,8 @@ python scripts/list_experiments.py --format markdown
 python scripts/run_experiment.py synthetic_mixed_aegis_vio_seed_7 --dry-run
 python scripts/run_experiment.py synthetic_mixed_aegis_vio_seed_7 --stage evaluate --check-outputs
 ```
+
+Before merging research-facing changes, use [`docs/research_review_checklist.md`](docs/research_review_checklist.md) to verify scientific claims, evaluation protocol, reproducibility, software quality, and reporting integrity.
 
 ##  Status & roadmap
 
