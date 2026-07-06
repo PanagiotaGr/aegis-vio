@@ -102,7 +102,7 @@ Want it running live on a robot? `ros2 launch aegis_vio aegis_vio.launch.py` —
 | **Synthetic experiments** | Degraded visual-quality scenarios that log reliability, measurement inflation, covariance, trajectory error, and evaluation-compatible trajectory CSVs | `scripts/run_simulation.py` |
 | **Uncertainty quantification** | Covariance trace/determinant, differential entropy, Mahalanobis distance, 95% confidence ellipsoids, NEES/NIS consistency testing | `src/uncertainty.py` |
 | **Risk-aware navigation** | Thresholded state machine — `NORMAL → CAUTIOUS → RECOVERY → HALT` — scaling speed and safety margins; greedy active-viewpoint selection | `src/navigation.py` |
-| **Evaluation** | Aligned ATE/RPE, tracking-failure rate, NEES/NIS consistency metrics, JSON/CSV benchmark export, Markdown/LaTeX table generation | `src/evaluator.py`, `scripts/evaluate_results.py`, `scripts/make_benchmark_table.py`, `docs/evaluation_protocol.md` |
+| **Evaluation** | Aligned ATE/RPE, NEES/NIS, tracking failures, reliability/error correlation, and measurement-inflation diagnostics | `src/evaluator.py`, `scripts/evaluate_results.py`, `scripts/make_benchmark_table.py`, `docs/evaluation_protocol.md` |
 | **Reproducibility** | YAML experiment registry with seeds, scenarios, commands, expected outputs, command-line listing, and manifest-driven execution | `experiments/experiments.yaml`, `scripts/list_experiments.py`, `scripts/run_experiment.py` |
 | **CI** | Multi-version Python test matrix plus manifest and benchmark-table validation | `.github/workflows/ci.yml` |
 | **Research review** | Scientific-claim, evaluation, reproducibility, and reporting-integrity checklist used before merge | `.github/pull_request_template.md`, `docs/research_review_checklist.md` |
@@ -162,7 +162,7 @@ metrics, expected outcome, and failure mode, plus the statistical
 reporting protocol (N≥5 repeats, paired significance testing against a
 naive constant-speed baseline).
 
-`docs/evaluation_protocol.md` defines the benchmark metrics used for paper-style reporting: aligned ATE, RPE, NEES, NIS, front-end failure rate, runtime, and ablations.
+`docs/evaluation_protocol.md` defines the benchmark metrics used for paper-style reporting: aligned ATE, RPE, NEES, NIS, front-end failure rate, runtime, reliability/error correlation, measurement-inflation statistics, and ablations.
 
 Experiment runs are registered in [`experiments/experiments.yaml`](experiments/experiments.yaml). Inspect or run them with:
 
