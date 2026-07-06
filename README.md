@@ -8,7 +8,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
 [![ROS2](https://img.shields.io/badge/ROS2-Humble%20%7C%20Jazzy-22314E.svg)](https://docs.ros.org/)
-[![Tests](https://img.shields.io/badge/tests-42%20passing-brightgreen.svg)](#testing)
+[![Tests](https://img.shields.io/badge/tests-47%20passing-brightgreen.svg)](#testing)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](#license)
 [![Status](https://img.shields.io/badge/status-research%20prototype-orange.svg)](#status--roadmap)
 
@@ -101,7 +101,7 @@ Want it running live on a robot? `ros2 launch aegis_vio aegis_vio.launch.py` —
 | **Uncertainty quantification** | Covariance trace/determinant, differential entropy, Mahalanobis distance, 95% confidence ellipsoids, NEES/NIS consistency testing | `src/uncertainty.py` |
 | **Risk-aware navigation** | Thresholded state machine — `NORMAL → CAUTIOUS → RECOVERY → HALT` — scaling speed and safety margins; greedy active-viewpoint selection | `src/navigation.py` |
 | **Evaluation** | Aligned ATE/RPE, tracking-failure rate, NEES/NIS consistency metrics, JSON/CSV benchmark export, Markdown/LaTeX table generation | `src/evaluator.py`, `scripts/evaluate_results.py`, `scripts/make_benchmark_table.py`, `docs/evaluation_protocol.md` |
-| **Reproducibility** | YAML experiment registry with seeds, scenarios, commands, expected outputs, and reporting metrics | `experiments/experiments.yaml`, `scripts/list_experiments.py` |
+| **Reproducibility** | YAML experiment registry with seeds, scenarios, commands, expected outputs, command-line listing, and manifest-driven execution | `experiments/experiments.yaml`, `scripts/list_experiments.py`, `scripts/run_experiment.py` |
 | **Live operation** | Full ROS2 package — VIO node, uncertainty node, navigation node, launch file, custom messages | `ros2_ws/src/aegis_vio/` |
 
 ##  Repository layout
@@ -137,7 +137,7 @@ aegis-vio/
 
 ## Testing
 
-42 unit tests cover the EKF prediction/update cycle, IMU mechanization,
+47 unit tests cover the EKF prediction/update cycle, IMU mechanization,
 every uncertainty metric, the navigation state machine, and the
 evaluation pipeline:
 
@@ -156,10 +156,12 @@ naive constant-speed baseline).
 
 `docs/evaluation_protocol.md` defines the benchmark metrics used for paper-style reporting: aligned ATE, RPE, NEES, NIS, front-end failure rate, runtime, and ablations.
 
-Experiment runs are registered in [`experiments/experiments.yaml`](experiments/experiments.yaml). Inspect them with:
+Experiment runs are registered in [`experiments/experiments.yaml`](experiments/experiments.yaml). Inspect or run them with:
 
 ```bash
 python scripts/list_experiments.py --format markdown
+python scripts/run_experiment.py synthetic_mixed_aegis_vio_seed_7 --dry-run
+python scripts/run_experiment.py synthetic_mixed_aegis_vio_seed_7 --stage evaluate --check-outputs
 ```
 
 ##  Status & roadmap
