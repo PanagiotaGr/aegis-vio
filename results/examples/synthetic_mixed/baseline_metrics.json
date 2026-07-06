@@ -1,0 +1,15 @@
+{
+  "sequence": "synthetic_mixed",
+  "method": "baseline_EKF",
+  "num_poses": 200,
+  "alignment": "sim3",
+  "ate_rmse_m": 0.1468,
+  "rpe_trans_rmse_m": 0.0412,
+  "rpe_delta_frames": 1,
+  "tracking_failure_rate": 0.120,
+  "mean_tracked_features": 86.3,
+  "min_tracked_features": 18,
+  "nees_mean": 6.84,
+  "nees_median": 5.79,
+  "nees_p95": 17.31
+}
