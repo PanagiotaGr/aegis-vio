@@ -9,7 +9,7 @@
 [![CI](https://github.com/PanagiotaGr/aegis-vio/actions/workflows/ci.yml/badge.svg)](https://github.com/PanagiotaGr/aegis-vio/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
 [![ROS2](https://img.shields.io/badge/ROS2-Humble%20%7C%20Jazzy-22314E.svg)](https://docs.ros.org/)
-[![Tests](https://img.shields.io/badge/tests-59%20passing-brightgreen.svg)](#testing)
+[![Tests](https://img.shields.io/badge/tests-62%20passing-brightgreen.svg)](#testing)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](#license)
 [![Status](https://img.shields.io/badge/status-research%20prototype-orange.svg)](#status--roadmap)
 
@@ -86,7 +86,7 @@ python scripts/make_benchmark_table.py results/simulation/metrics.csv \
   --output results/simulation/benchmark_table.tex
 ```
 
-This creates a synthetic trajectory, degrades visual quality, propagates covariance, computes risk, and exports CSV/plots. See [`docs/simulation.md`](docs/simulation.md).
+This creates a synthetic trajectory, degrades visual quality, estimates `visual_reliability`, logs adaptive `measurement_inflation`, propagates covariance, computes risk, and exports evaluation-compatible CSV/plots. See [`docs/simulation.md`](docs/simulation.md).
 
 A small reproducibility example is included in [`results/examples/synthetic_mixed`](results/examples/synthetic_mixed). It contains illustrative metric exports and the generated paper-style table format; these files document the reporting pipeline, not final public-dataset performance.
 
@@ -99,6 +99,7 @@ Want it running live on a robot? `ros2 launch aegis_vio aegis_vio.launch.py` —
 | **State estimation** | EKF scaffold with baseline and reliability-aware adaptive visual update | `src/ekf.py`, `src/imu_integrator.py`, `src/vio_estimator.py` |
 | **Visual reliability** | Logistic reliability model mapping quality cues to `ρ ∈ [0,1]`, then inflating visual covariance as `R_k = R_0(1 + α(1-ρ))` | `src/reliability.py` |
 | **Visual front-end** | ORB tracking and RANSAC diagnostics converted into reliability cues: feature count, spatial spread, blur, brightness, and flow residual | `src/feature_tracker.py`, `src/reliability.py` |
+| **Synthetic experiments** | Degraded visual-quality scenarios that log reliability, measurement inflation, covariance, trajectory error, and evaluation-compatible trajectory CSVs | `scripts/run_simulation.py` |
 | **Uncertainty quantification** | Covariance trace/determinant, differential entropy, Mahalanobis distance, 95% confidence ellipsoids, NEES/NIS consistency testing | `src/uncertainty.py` |
 | **Risk-aware navigation** | Thresholded state machine — `NORMAL → CAUTIOUS → RECOVERY → HALT` — scaling speed and safety margins; greedy active-viewpoint selection | `src/navigation.py` |
 | **Evaluation** | Aligned ATE/RPE, tracking-failure rate, NEES/NIS consistency metrics, JSON/CSV benchmark export, Markdown/LaTeX table generation | `src/evaluator.py`, `scripts/evaluate_results.py`, `scripts/make_benchmark_table.py`, `docs/evaluation_protocol.md` |
@@ -144,9 +145,9 @@ aegis-vio/
 
 ## Testing
 
-59 unit tests cover the EKF prediction/update cycle, IMU mechanization,
+62 unit tests cover the EKF prediction/update cycle, IMU mechanization,
 every uncertainty metric, the navigation state machine, reliability-aware
-measurement covariance, tracker-derived quality cues, and the evaluation pipeline. CI runs them on Python 3.9, 3.10, and 3.11:
+measurement covariance, tracker-derived quality cues, simulation logging schema, and the evaluation pipeline. CI runs them on Python 3.9, 3.10, and 3.11:
 
 ```bash
 pytest tests/ -v --cov=src
