@@ -1,0 +1,15 @@
+{
+  "sequence": "synthetic_mixed",
+  "method": "AEGIS-VIO",
+  "num_poses": 200,
+  "alignment": "sim3",
+  "ate_rmse_m": 0.0824,
+  "rpe_trans_rmse_m": 0.0187,
+  "rpe_delta_frames": 1,
+  "tracking_failure_rate": 0.035,
+  "mean_tracked_features": 118.6,
+  "min_tracked_features": 42,
+  "nees_mean": 2.91,
+  "nees_median": 2.44,
+  "nees_p95": 7.62
+}
