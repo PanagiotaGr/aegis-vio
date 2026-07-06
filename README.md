@@ -8,7 +8,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
 [![ROS2](https://img.shields.io/badge/ROS2-Humble%20%7C%20Jazzy-22314E.svg)](https://docs.ros.org/)
-[![Tests](https://img.shields.io/badge/tests-37%20passing-brightgreen.svg)](#testing)
+[![Tests](https://img.shields.io/badge/tests-40%20passing-brightgreen.svg)](#testing)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](#license)
 [![Status](https://img.shields.io/badge/status-research%20prototype-orange.svg)](#status--roadmap)
 
@@ -62,6 +62,11 @@ python scripts/evaluate_results.py \
   --align \
   --output ./results/MH_01_easy/metrics.json
 
+# build a paper-ready benchmark table from one or more metric exports
+python scripts/make_benchmark_table.py results/*/metrics.json \
+  --format markdown \
+  --output results/benchmark_table.md
+
 pytest tests/ -v
 ```
 
@@ -76,6 +81,9 @@ python scripts/evaluate_results.py \
   --sequence synthetic_mixed \
   --align \
   --output results/simulation/metrics.csv
+python scripts/make_benchmark_table.py results/simulation/metrics.csv \
+  --format latex \
+  --output results/simulation/benchmark_table.tex
 ```
 
 This creates a synthetic trajectory, degrades visual quality, propagates covariance, computes risk, and exports CSV/plots. See [`docs/simulation.md`](docs/simulation.md).
@@ -90,7 +98,7 @@ Want it running live on a robot? `ros2 launch aegis_vio aegis_vio.launch.py` —
 | **Visual front-end** | Pyramidal KLT tracking with a composite quality score (count + track age + spatial spread) that directly modulates measurement noise | `src/feature_tracker.py`, `src/vio_estimator.py` |
 | **Uncertainty quantification** | Covariance trace/determinant, differential entropy, Mahalanobis distance, 95% confidence ellipsoids, NEES/NIS consistency testing | `src/uncertainty.py` |
 | **Risk-aware navigation** | Thresholded state machine — `NORMAL → CAUTIOUS → RECOVERY → HALT` — scaling speed and safety margins; greedy active-viewpoint selection | `src/navigation.py` |
-| **Evaluation** | Aligned ATE/RPE, tracking-failure rate, NEES/NIS consistency metrics, JSON/CSV benchmark export | `src/evaluator.py`, `scripts/evaluate_results.py`, `docs/evaluation_protocol.md` |
+| **Evaluation** | Aligned ATE/RPE, tracking-failure rate, NEES/NIS consistency metrics, JSON/CSV benchmark export, Markdown/LaTeX table generation | `src/evaluator.py`, `scripts/evaluate_results.py`, `scripts/make_benchmark_table.py`, `docs/evaluation_protocol.md` |
 | **Live operation** | Full ROS2 package — VIO node, uncertainty node, navigation node, launch file, custom messages | `ros2_ws/src/aegis_vio/` |
 
 ##  Repository layout
@@ -124,7 +132,7 @@ aegis-vio/
 
 ## Testing
 
-37 unit tests cover the EKF prediction/update cycle, IMU mechanization,
+40 unit tests cover the EKF prediction/update cycle, IMU mechanization,
 every uncertainty metric, the navigation state machine, and the
 evaluation pipeline:
 
