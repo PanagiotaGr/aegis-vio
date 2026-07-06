@@ -1,0 +1,96 @@
+# Reproducibility manifest for AEGIS-VIO experiments.
+#
+# Each entry declares the exact scenario, seed, expected input/output files, and
+# commands needed to recreate a benchmark row.  Public-dataset experiments should
+# use this same schema once EuRoC/TUM-VI/KITTI runs are produced.
+
+version: 1
+project: AEGIS-VIO
+metric_schema: docs/evaluation_protocol.md
+
+experiments:
+  - id: synthetic_mixed_aegis_vio_seed_7
+    description: Uncertainty-aware AEGIS-VIO configuration on the synthetic mixed stress scenario.
+    dataset: synthetic
+    sequence: synthetic_mixed
+    split: example
+    seed: 7
+    method: AEGIS-VIO
+    scenario:
+      name: mixed
+      stressors:
+        - motion_blur
+        - low_light
+        - feature_dropout
+        - imu_bias_drift
+    commands:
+      run: >-
+        python scripts/run_simulation.py --scenario mixed --seed 7 --method AEGIS-VIO
+        --output_dir results/simulation/synthetic_mixed/aegis_vio_seed_7
+      evaluate: >-
+        python scripts/evaluate_results.py
+        --csv results/simulation/synthetic_mixed/aegis_vio_seed_7/trajectory.csv
+        --sequence synthetic_mixed
+        --method AEGIS-VIO
+        --align
+        --output results/simulation/synthetic_mixed/aegis_vio_seed_7/metrics.json
+    expected_outputs:
+      trajectory_csv: results/simulation/synthetic_mixed/aegis_vio_seed_7/trajectory.csv
+      metrics_json: results/simulation/synthetic_mixed/aegis_vio_seed_7/metrics.json
+      plots_dir: results/simulation/synthetic_mixed/aegis_vio_seed_7/plots
+    reporting:
+      primary_metric: ate_rmse_m
+      secondary_metrics:
+        - rpe_trans_rmse_m
+        - nees_mean
+        - tracking_failure_rate
+
+  - id: synthetic_mixed_baseline_ekf_seed_7
+    description: Baseline EKF-style configuration on the same synthetic mixed stress scenario.
+    dataset: synthetic
+    sequence: synthetic_mixed
+    split: example
+    seed: 7
+    method: baseline_EKF
+    scenario:
+      name: mixed
+      stressors:
+        - motion_blur
+        - low_light
+        - feature_dropout
+        - imu_bias_drift
+    commands:
+      run: >-
+        python scripts/run_simulation.py --scenario mixed --seed 7 --method baseline_EKF
+        --output_dir results/simulation/synthetic_mixed/baseline_ekf_seed_7
+      evaluate: >-
+        python scripts/evaluate_results.py
+        --csv results/simulation/synthetic_mixed/baseline_ekf_seed_7/trajectory.csv
+        --sequence synthetic_mixed
+        --method baseline_EKF
+        --align
+        --output results/simulation/synthetic_mixed/baseline_ekf_seed_7/metrics.json
+    expected_outputs:
+      trajectory_csv: results/simulation/synthetic_mixed/baseline_ekf_seed_7/trajectory.csv
+      metrics_json: results/simulation/synthetic_mixed/baseline_ekf_seed_7/metrics.json
+      plots_dir: results/simulation/synthetic_mixed/baseline_ekf_seed_7/plots
+    reporting:
+      primary_metric: ate_rmse_m
+      secondary_metrics:
+        - rpe_trans_rmse_m
+        - nees_mean
+        - tracking_failure_rate
+
+tables:
+  - id: synthetic_mixed_example_table
+    description: Example paper-style table combining the synthetic AEGIS-VIO and baseline runs.
+    inputs:
+      - results/examples/synthetic_mixed/aegis_metrics.json
+      - results/examples/synthetic_mixed/baseline_metrics.json
+    command: >-
+      python scripts/make_benchmark_table.py
+      results/examples/synthetic_mixed/aegis_metrics.json
+      results/examples/synthetic_mixed/baseline_metrics.json
+      --format markdown
+      --output results/examples/synthetic_mixed/benchmark_table.md
+    output: results/examples/synthetic_mixed/benchmark_table.md
