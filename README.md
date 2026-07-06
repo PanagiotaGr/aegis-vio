@@ -6,6 +6,7 @@
 
 *A robot that doesn't just estimate where it is — it knows how much to trust itself.*
 
+[![CI](https://github.com/PanagiotaGr/aegis-vio/actions/workflows/ci.yml/badge.svg)](https://github.com/PanagiotaGr/aegis-vio/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
 [![ROS2](https://img.shields.io/badge/ROS2-Humble%20%7C%20Jazzy-22314E.svg)](https://docs.ros.org/)
 [![Tests](https://img.shields.io/badge/tests-47%20passing-brightgreen.svg)](#testing)
@@ -102,6 +103,7 @@ Want it running live on a robot? `ros2 launch aegis_vio aegis_vio.launch.py` —
 | **Risk-aware navigation** | Thresholded state machine — `NORMAL → CAUTIOUS → RECOVERY → HALT` — scaling speed and safety margins; greedy active-viewpoint selection | `src/navigation.py` |
 | **Evaluation** | Aligned ATE/RPE, tracking-failure rate, NEES/NIS consistency metrics, JSON/CSV benchmark export, Markdown/LaTeX table generation | `src/evaluator.py`, `scripts/evaluate_results.py`, `scripts/make_benchmark_table.py`, `docs/evaluation_protocol.md` |
 | **Reproducibility** | YAML experiment registry with seeds, scenarios, commands, expected outputs, command-line listing, and manifest-driven execution | `experiments/experiments.yaml`, `scripts/list_experiments.py`, `scripts/run_experiment.py` |
+| **CI** | Multi-version Python test matrix plus manifest and benchmark-table validation | `.github/workflows/ci.yml` |
 | **Live operation** | Full ROS2 package — VIO node, uncertainty node, navigation node, launch file, custom messages | `ros2_ws/src/aegis_vio/` |
 
 ##  Repository layout
@@ -126,6 +128,7 @@ aegis-vio/
 │   ├── launch/aegis_vio.launch.py
 │   ├── config/{config,dataset,ekf,navigation}.yaml
 │   └── msg/{StateEstimate,UncertaintyMetrics}.msg
+├── .github/workflows/ci.yml      # tests + reproducibility checks
 ├── scripts/                      # run_euroc.py · evaluate_results.py · make_benchmark_table.py
 ├── tests/                        # pytest unit tests for every src/ module
 ├── datasets/ models/ results/ plots/   # working directories
@@ -139,7 +142,7 @@ aegis-vio/
 
 47 unit tests cover the EKF prediction/update cycle, IMU mechanization,
 every uncertainty metric, the navigation state machine, and the
-evaluation pipeline:
+evaluation pipeline. CI runs them on Python 3.9, 3.10, and 3.11:
 
 ```bash
 pytest tests/ -v --cov=src
