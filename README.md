@@ -9,7 +9,7 @@
 [![CI](https://github.com/PanagiotaGr/aegis-vio/actions/workflows/ci.yml/badge.svg)](https://github.com/PanagiotaGr/aegis-vio/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
 [![ROS2](https://img.shields.io/badge/ROS2-Humble%20%7C%20Jazzy-22314E.svg)](https://docs.ros.org/)
-[![Tests](https://img.shields.io/badge/tests-47%20passing-brightgreen.svg)](#testing)
+[![Tests](https://img.shields.io/badge/tests-55%20passing-brightgreen.svg)](#testing)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](#license)
 [![Status](https://img.shields.io/badge/status-research%20prototype-orange.svg)](#status--roadmap)
 
@@ -25,8 +25,8 @@ a feature-poor corridor, an aggressive turn: the numbers keep coming out,
 but nobody's watching whether they can still be trusted.
 
 **AEGIS-VIO closes that loop.** It propagates a full probabilistic state
-estimate, turns the covariance into a single calibrated **risk score**,
-and feeds that risk score straight back into the robot's behavior:
+estimate, turns frame-level visual reliability into adaptive measurement
+covariance, and feeds calibrated uncertainty straight back into the robot's behavior:
 slow down, widen the safety margin, stop and re-localize — *before* the
 drift becomes a collision, not after.
 
@@ -39,10 +39,9 @@ drift becomes a collision, not after.
                  └──────▲──────┘      │  NEES/NIS · risk   │      │  halt / recovery    │
                         │             └──────────────────┘      └─────────────────────┘
                  ┌──────┴──────┐
-                 │   Feature    │
-                 │   Tracker    │   ← vision-quality score modulates
-                 │ (KLT + age + │     measurement noise in real time
-                 │   spread)    │
+                 │ Reliability  │
+                 │   Model      │   ← feature count · age · spread · blur · brightness
+                 │  ρ ∈ [0,1]   │      residuals · innovation → adaptive R_k
                  └─────────────┘
 ```
 
@@ -97,7 +96,8 @@ Want it running live on a robot? `ros2 launch aegis_vio aegis_vio.launch.py` —
 
 | Layer | What it does | Key file(s) |
 |---|---|---|
-| **State estimation** | 15-dim error-state EKF (Solà 2017 quaternion formulation) propagating position, velocity, attitude, and IMU biases | `src/ekf.py`, `src/imu_integrator.py` |
+| **State estimation** | EKF scaffold with baseline and reliability-aware adaptive visual update | `src/ekf.py`, `src/imu_integrator.py`, `src/vio_estimator.py` |
+| **Visual reliability** | Logistic reliability model mapping quality cues to `ρ ∈ [0,1]`, then inflating visual covariance as `R_k = R_0(1 + α(1-ρ))` | `src/reliability.py` |
 | **Visual front-end** | Pyramidal KLT tracking with a composite quality score (count + track age + spatial spread) that directly modulates measurement noise | `src/feature_tracker.py`, `src/vio_estimator.py` |
 | **Uncertainty quantification** | Covariance trace/determinant, differential entropy, Mahalanobis distance, 95% confidence ellipsoids, NEES/NIS consistency testing | `src/uncertainty.py` |
 | **Risk-aware navigation** | Thresholded state machine — `NORMAL → CAUTIOUS → RECOVERY → HALT` — scaling speed and safety margins; greedy active-viewpoint selection | `src/navigation.py` |
@@ -117,6 +117,7 @@ aegis-vio/
 │   ├── imu_integrator.py         # strap-down IMU mechanization + Jacobians
 │   ├── vio_estimator.py          # front-end + EKF orchestration
 │   ├── ekf.py                    # error-state EKF (predict / update)
+│   ├── reliability.py            # visual reliability → adaptive measurement covariance
 │   ├── uncertainty.py            # trace · det · entropy · Mahalanobis · NEES · NIS · risk
 │   ├── navigation.py             # uncertainty → speed / margin / mode mapping
 │   ├── uncertainty_aware_controller.py   # top-level control loop
@@ -143,9 +144,9 @@ aegis-vio/
 
 ## Testing
 
-47 unit tests cover the EKF prediction/update cycle, IMU mechanization,
-every uncertainty metric, the navigation state machine, and the
-evaluation pipeline. CI runs them on Python 3.9, 3.10, and 3.11:
+55 unit tests cover the EKF prediction/update cycle, IMU mechanization,
+every uncertainty metric, the navigation state machine, reliability-aware
+measurement covariance, and the evaluation pipeline. CI runs them on Python 3.9, 3.10, and 3.11:
 
 ```bash
 pytest tests/ -v --cov=src
