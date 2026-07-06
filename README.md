@@ -88,6 +88,8 @@ python scripts/make_benchmark_table.py results/simulation/metrics.csv \
 
 This creates a synthetic trajectory, degrades visual quality, propagates covariance, computes risk, and exports CSV/plots. See [`docs/simulation.md`](docs/simulation.md).
 
+A small reproducibility example is included in [`results/examples/synthetic_mixed`](results/examples/synthetic_mixed). It contains illustrative metric exports and the generated paper-style table format; these files document the reporting pipeline, not final public-dataset performance.
+
 Want it running live on a robot? `ros2 launch aegis_vio aegis_vio.launch.py` — see [`docs/usage.md`](docs/usage.md).
 
 ## What's actually inside
