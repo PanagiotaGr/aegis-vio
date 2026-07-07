@@ -53,3 +53,19 @@ jobs:
             --format markdown \
             --output /tmp/aegis_benchmark_table.md
           test -s /tmp/aegis_benchmark_table.md
+
+      - name: Validate synthetic reporting pipeline
+        run: |
+          python scripts/run_simulation.py --scenario mixed --steps 40 --output_dir /tmp/aegis_simulation
+          python scripts/evaluate_results.py \
+            --csv /tmp/aegis_simulation/trajectory.csv \
+            --sequence synthetic_mixed_ci \
+            --method AEGIS-VIO \
+            --align \
+            --output /tmp/aegis_simulation/metrics.json
+          python scripts/plot_reliability_diagnostics.py \
+            --csv /tmp/aegis_simulation/trajectory.csv \
+            --output_dir /tmp/aegis_simulation/figures
+          test -s /tmp/aegis_simulation/metrics.json
+          test -s /tmp/aegis_simulation/figures/reliability_vs_error.png
+          test -s /tmp/aegis_simulation/figures/measurement_inflation.pdf
