@@ -20,6 +20,7 @@ from typing import Iterable
 import matplotlib.pyplot as plt
 import numpy as np
 
+from src.reliability import VisualQuality, covariance_inflation, visual_reliability
 from src.uncertainty import covariance_entropy, uncertainty_score
 
 
@@ -64,6 +65,21 @@ def visual_quality_profile(steps: int, scenario: str) -> np.ndarray:
     return np.clip(quality, 0.05, 1.0)
 
 
+def synthetic_visual_quality(quality: float) -> VisualQuality:
+    """Map scalar scenario quality to the richer reliability feature vector."""
+
+    q = float(np.clip(quality, 0.05, 1.0))
+    return VisualQuality(
+        feature_count=20.0 + 160.0 * q,
+        mean_track_age=1.0 + 18.0 * q,
+        spatial_spread=0.1 + 0.85 * q,
+        blur_score=1.0 - q,
+        brightness=0.5 * q + 0.05,
+        flow_residual=1.0 - q,
+        innovation_norm=1.0 - q,
+    )
+
+
 def simulate(
     steps: int,
     dt: float,
@@ -83,18 +99,23 @@ def simulate(
     max_expected_score = 2.8
     for k in range(1, steps):
         nominal_delta = truth[k] - truth[k - 1]
-        process_noise = 0.004 + 0.025 * (1.0 - quality[k])
+        visual_features = synthetic_visual_quality(float(quality[k]))
+        reliability = visual_reliability(visual_features)
+        measurement_inflation = covariance_inflation(reliability)
+
+        process_noise = 0.004 + 0.025 * (1.0 - reliability)
         drift = rng.normal(0.0, process_noise, size=2)
         estimate = estimate + nominal_delta + drift
 
-        covariance += np.eye(2) * (0.002 + 0.04 * (1.0 - quality[k]))
-        if quality[k] > 0.7:
+        covariance += np.eye(2) * (0.002 + 0.04 * (1.0 - reliability))
+        if reliability > 0.7:
             covariance *= 0.96
 
-        score = uncertainty_score(covariance, quality=quality[k])
+        score = uncertainty_score(covariance, quality=max(reliability, 1e-3))
         risk = float(np.clip(score / max_expected_score, 0.0, 1.0))
         mode, speed_scale, margin_scale = policy.classify(risk)
-        position_error = float(np.linalg.norm(estimate - truth[k]))
+        error_xy = estimate - truth[k]
+        position_error = float(np.linalg.norm(error_xy))
 
         rows.append(
             {
@@ -104,7 +125,28 @@ def simulate(
                 "truth_y": truth[k, 1],
                 "estimate_x": estimate[0],
                 "estimate_y": estimate[1],
+                "gt_x": truth[k, 0],
+                "gt_y": truth[k, 1],
+                "gt_z": 0.0,
+                "est_x": estimate[0],
+                "est_y": estimate[1],
+                "est_z": 0.0,
+                "err_x": error_xy[0],
+                "err_y": error_xy[1],
+                "err_z": 0.0,
+                "cov_xx": covariance[0, 0],
+                "cov_xy": covariance[0, 1],
+                "cov_xz": 0.0,
+                "cov_yx": covariance[1, 0],
+                "cov_yy": covariance[1, 1],
+                "cov_yz": 0.0,
+                "cov_zx": 0.0,
+                "cov_zy": 0.0,
+                "cov_zz": 1e-3,
                 "visual_quality": float(quality[k]),
+                "visual_reliability": reliability,
+                "measurement_inflation": measurement_inflation,
+                "num_tracked_features": visual_features.feature_count,
                 "cov_trace": float(np.trace(covariance)),
                 "cov_entropy": covariance_entropy(covariance),
                 "risk": risk,
@@ -132,6 +174,8 @@ def plot_results(rows: list[dict[str, float | str]], output_dir: Path) -> None:
     time_s = np.array([float(row["time_s"]) for row in rows])
     risk = np.array([float(row["risk"]) for row in rows])
     quality = np.array([float(row["visual_quality"]) for row in rows])
+    reliability = np.array([float(row["visual_reliability"]) for row in rows])
+    inflation = np.array([float(row["measurement_inflation"]) for row in rows])
     error = np.array([float(row["position_error_m"]) for row in rows])
     truth_x = np.array([float(row["truth_x"]) for row in rows])
     truth_y = np.array([float(row["truth_y"]) for row in rows])
@@ -141,12 +185,22 @@ def plot_results(rows: list[dict[str, float | str]], output_dir: Path) -> None:
     plt.figure(figsize=(8, 4))
     plt.plot(time_s, risk, label="risk")
     plt.plot(time_s, quality, label="visual quality")
+    plt.plot(time_s, reliability, label="visual reliability")
     plt.xlabel("time [s]")
     plt.ylabel("normalized value")
-    plt.title("AEGIS-VIO synthetic risk response")
+    plt.title("AEGIS-VIO synthetic risk and reliability response")
     plt.legend()
     plt.tight_layout()
     plt.savefig(output_dir / "risk_quality.png", dpi=160)
+    plt.close()
+
+    plt.figure(figsize=(8, 4))
+    plt.plot(time_s, inflation)
+    plt.xlabel("time [s]")
+    plt.ylabel("covariance inflation")
+    plt.title("Reliability-aware visual covariance inflation")
+    plt.tight_layout()
+    plt.savefig(output_dir / "measurement_inflation.png", dpi=160)
     plt.close()
 
     plt.figure(figsize=(8, 4))
@@ -198,7 +252,9 @@ def main() -> None:
         policy=ModePolicy(),
     )
     csv_path = args.output_dir / "simulation_results.csv"
+    trajectory_path = args.output_dir / "trajectory.csv"
     write_csv(rows, csv_path)
+    write_csv(rows, trajectory_path)
     plot_results(rows, args.output_dir)
 
     mode_counts: dict[str, int] = {}
@@ -208,15 +264,20 @@ def main() -> None:
 
     max_risk = max(float(row["risk"]) for row in rows)
     mean_error = float(np.mean([float(row["position_error_m"]) for row in rows]))
+    mean_reliability = float(np.mean([float(row["visual_reliability"]) for row in rows]))
+    max_inflation = max(float(row["measurement_inflation"]) for row in rows)
 
     print("AEGIS-VIO synthetic simulation complete")
-    print(f"scenario:        {args.scenario}")
-    print(f"rows:            {len(rows)}")
-    print(f"max risk:        {max_risk:.3f}")
-    print(f"mean error [m]:  {mean_error:.3f}")
-    print(f"mode counts:     {mode_counts}")
-    print(f"csv:             {csv_path}")
-    print(f"plots:           {args.output_dir}")
+    print(f"scenario:              {args.scenario}")
+    print(f"rows:                  {len(rows)}")
+    print(f"max risk:              {max_risk:.3f}")
+    print(f"mean error [m]:        {mean_error:.3f}")
+    print(f"mean reliability:      {mean_reliability:.3f}")
+    print(f"max R inflation:       {max_inflation:.3f}")
+    print(f"mode counts:           {mode_counts}")
+    print(f"csv:                   {csv_path}")
+    print(f"trajectory csv:        {trajectory_path}")
+    print(f"plots:                 {args.output_dir}")
 
 
 if __name__ == "__main__":

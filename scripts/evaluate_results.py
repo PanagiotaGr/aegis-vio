@@ -5,6 +5,7 @@ Required CSV columns:
 
 Optional columns:
     num_tracked_features
+    visual_reliability, measurement_inflation
     err_x, err_y, err_z, cov_xx, cov_xy, cov_xz, cov_yx, cov_yy, cov_yz, cov_zx, cov_zy, cov_zz
 
 Example:
@@ -18,11 +19,13 @@ import json
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from src.evaluator import (
     ate_position_rmse,
     normalized_estimation_error_squared,
+    position_errors,
     rpe_translation_rmse,
     tracking_failure_rate,
 )
@@ -57,6 +60,16 @@ def _covariances_from_columns(df: pd.DataFrame):
     return values.reshape((-1, 3, 3))
 
 
+def _safe_correlation(x: np.ndarray, y: np.ndarray) -> float:
+    x = np.asarray(x, dtype=float)
+    y = np.asarray(y, dtype=float)
+    if x.size != y.size or x.size < 2:
+        return float("nan")
+    if np.std(x) <= 1e-12 or np.std(y) <= 1e-12:
+        return float("nan")
+    return float(np.corrcoef(x, y)[0, 1])
+
+
 def evaluate_dataframe(
     df: pd.DataFrame,
     *,
@@ -72,6 +85,7 @@ def evaluate_dataframe(
     _require_columns(df, POSITION_COLUMNS)
     estimated = df[["est_x", "est_y", "est_z"]].to_numpy(dtype=float)
     ground_truth = df[["gt_x", "gt_y", "gt_z"]].to_numpy(dtype=float)
+    errors_m = position_errors(estimated, ground_truth)
 
     metrics: dict[str, Any] = {
         "sequence": sequence,
@@ -91,6 +105,19 @@ def evaluate_dataframe(
         metrics["mean_tracked_features"] = float(df["num_tracked_features"].mean())
         metrics["min_tracked_features"] = int(df["num_tracked_features"].min())
 
+    if "visual_reliability" in df.columns:
+        reliability = df["visual_reliability"].to_numpy(dtype=float)
+        metrics["mean_visual_reliability"] = float(np.mean(reliability))
+        metrics["min_visual_reliability"] = float(np.min(reliability))
+        metrics["reliability_error_corr"] = _safe_correlation(reliability, errors_m)
+        metrics["one_minus_reliability_error_corr"] = _safe_correlation(1.0 - reliability, errors_m)
+
+    if "measurement_inflation" in df.columns:
+        inflation = df["measurement_inflation"].to_numpy(dtype=float)
+        metrics["mean_measurement_inflation"] = float(np.mean(inflation))
+        metrics["max_measurement_inflation"] = float(np.max(inflation))
+        metrics["inflation_error_corr"] = _safe_correlation(inflation, errors_m)
+
     if _has_columns(df, ERROR_COLUMNS + COVARIANCE_COLUMNS):
         errors = df[ERROR_COLUMNS].to_numpy(dtype=float)
         covariances = _covariances_from_columns(df)
@@ -105,7 +132,7 @@ def evaluate_dataframe(
 def _write_metrics(metrics: dict[str, Any], output_path: Path) -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     if output_path.suffix.lower() == ".json":
-        output_path.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
+        output_path.write_text(json.dumps(metrics, indent=2, allow_nan=False) + "\n", encoding="utf-8")
         return
     if output_path.suffix.lower() == ".csv":
         pd.DataFrame([metrics]).to_csv(output_path, index=False)

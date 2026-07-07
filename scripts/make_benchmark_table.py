@@ -28,7 +28,9 @@ DEFAULT_COLUMNS = [
     "rpe_trans_rmse_m",
     "nees_mean",
     "tracking_failure_rate",
-    "mean_tracked_features",
+    "mean_visual_reliability",
+    "mean_measurement_inflation",
+    "one_minus_reliability_error_corr",
 ]
 
 DISPLAY_NAMES = {
@@ -41,6 +43,13 @@ DISPLAY_NAMES = {
     "nis_mean": "NIS ↓",
     "tracking_failure_rate": "Fail rate ↓",
     "mean_tracked_features": "Mean tracks ↑",
+    "mean_visual_reliability": "Mean ρ ↑",
+    "min_visual_reliability": "Min ρ ↑",
+    "mean_measurement_inflation": "Mean R infl. ↓",
+    "max_measurement_inflation": "Max R infl. ↓",
+    "reliability_error_corr": "Corr(ρ,error)",
+    "one_minus_reliability_error_corr": "Corr(1-ρ,error) ↑",
+    "inflation_error_corr": "Corr(R infl.,error) ↑",
     "fps": "FPS ↑",
 }
 
@@ -50,9 +59,18 @@ LOWER_IS_BETTER = {
     "nees_mean",
     "nis_mean",
     "tracking_failure_rate",
+    "mean_measurement_inflation",
+    "max_measurement_inflation",
 }
 
-HIGHER_IS_BETTER = {"mean_tracked_features", "fps"}
+HIGHER_IS_BETTER = {
+    "mean_tracked_features",
+    "mean_visual_reliability",
+    "min_visual_reliability",
+    "one_minus_reliability_error_corr",
+    "inflation_error_corr",
+    "fps",
+}
 
 
 def _load_metrics(path: Path) -> list[dict[str, Any]]:
