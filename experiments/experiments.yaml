@@ -1,96 +1,40 @@
-# Reproducibility manifest for AEGIS-VIO experiments.
-#
-# Each entry declares the exact scenario, seed, expected input/output files, and
-# commands needed to recreate a benchmark row.  Public-dataset experiments should
-# use this same schema once EuRoC/TUM-VI/KITTI runs are produced.
-
-version: 1
+version: 2
 project: AEGIS-VIO
-metric_schema: docs/evaluation_protocol.md
+metric_schema: docs/EVALUATION_PROTOCOL.md
 
 experiments:
-  - id: synthetic_mixed_aegis_vio_seed_7
-    description: Uncertainty-aware AEGIS-VIO configuration on the synthetic mixed stress scenario.
+  - id: synthetic_nominal_seed_7
+    status: implemented
     dataset: synthetic
-    sequence: synthetic_mixed
-    split: example
+    config: configs/synthetic_nominal.yaml
     seed: 7
-    method: AEGIS-VIO
-    scenario:
-      name: mixed
-      stressors:
-        - motion_blur
-        - low_light
-        - feature_dropout
-        - imu_bias_drift
-    commands:
-      run: >-
-        python scripts/run_simulation.py --scenario mixed --seed 7 --method AEGIS-VIO
-        --output_dir results/simulation/synthetic_mixed/aegis_vio_seed_7
-      evaluate: >-
-        python scripts/evaluate_results.py
-        --csv results/simulation/synthetic_mixed/aegis_vio_seed_7/trajectory.csv
-        --sequence synthetic_mixed
-        --method AEGIS-VIO
-        --align
-        --output results/simulation/synthetic_mixed/aegis_vio_seed_7/metrics.json
-    expected_outputs:
-      trajectory_csv: results/simulation/synthetic_mixed/aegis_vio_seed_7/trajectory.csv
-      metrics_json: results/simulation/synthetic_mixed/aegis_vio_seed_7/metrics.json
-      plots_dir: results/simulation/synthetic_mixed/aegis_vio_seed_7/plots
-    reporting:
-      primary_metric: ate_rmse_m
-      secondary_metrics:
-        - rpe_trans_rmse_m
-        - nees_mean
-        - tracking_failure_rate
-
-  - id: synthetic_mixed_baseline_ekf_seed_7
-    description: Baseline EKF-style configuration on the same synthetic mixed stress scenario.
+    command: python scripts/run_simulation.py --config configs/synthetic_nominal.yaml
+    evidence: Unit-tested synthetic scaffold; not a public benchmark result.
+  - id: synthetic_blur_seed_7
+    status: planned
     dataset: synthetic
-    sequence: synthetic_mixed
-    split: example
+    degradation: motion_blur
     seed: 7
-    method: baseline_EKF
-    scenario:
-      name: mixed
-      stressors:
-        - motion_blur
-        - low_light
-        - feature_dropout
-        - imu_bias_drift
-    commands:
-      run: >-
-        python scripts/run_simulation.py --scenario mixed --seed 7 --method baseline_EKF
-        --output_dir results/simulation/synthetic_mixed/baseline_ekf_seed_7
-      evaluate: >-
-        python scripts/evaluate_results.py
-        --csv results/simulation/synthetic_mixed/baseline_ekf_seed_7/trajectory.csv
-        --sequence synthetic_mixed
-        --method baseline_EKF
-        --align
-        --output results/simulation/synthetic_mixed/baseline_ekf_seed_7/metrics.json
-    expected_outputs:
-      trajectory_csv: results/simulation/synthetic_mixed/baseline_ekf_seed_7/trajectory.csv
-      metrics_json: results/simulation/synthetic_mixed/baseline_ekf_seed_7/metrics.json
-      plots_dir: results/simulation/synthetic_mixed/baseline_ekf_seed_7/plots
-    reporting:
-      primary_metric: ate_rmse_m
-      secondary_metrics:
-        - rpe_trans_rmse_m
-        - nees_mean
-        - tracking_failure_rate
-
-tables:
-  - id: synthetic_mixed_example_table
-    description: Example paper-style table combining the synthetic AEGIS-VIO and baseline runs.
-    inputs:
-      - results/examples/synthetic_mixed/aegis_metrics.json
-      - results/examples/synthetic_mixed/baseline_metrics.json
-    command: >-
-      python scripts/make_benchmark_table.py
-      results/examples/synthetic_mixed/aegis_metrics.json
-      results/examples/synthetic_mixed/baseline_metrics.json
-      --format markdown
-      --output results/examples/synthetic_mixed/benchmark_table.md
-    output: results/examples/synthetic_mixed/benchmark_table.md
+    evidence: Pending generated trajectory, metrics, and figures.
+  - id: synthetic_low_light_seed_7
+    status: planned
+    dataset: synthetic
+    degradation: low_light
+    seed: 7
+    evidence: Pending generated trajectory, metrics, and figures.
+  - id: synthetic_feature_dropout_seed_7
+    status: planned
+    dataset: synthetic
+    degradation: feature_dropout
+    seed: 7
+    evidence: Pending generated trajectory, metrics, and figures.
+  - id: euroc_mh01_easy
+    status: prototype
+    dataset: EuRoC MAV
+    sequence: MH_01_easy
+    evidence: Loader/configuration scaffold only; no benchmark number is claimed.
+  - id: euroc_mh04_difficult
+    status: planned
+    dataset: EuRoC MAV
+    sequence: MH_04_difficult
+    evidence: Pending dataset-backed evaluation.
