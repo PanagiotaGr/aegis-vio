@@ -1,0 +1,37 @@
+experiment:
+  name: synthetic_low_light
+  status: Prototype
+  seed: 43
+  description: Synthetic VIO degradation run with reduced brightness and feature count.
+
+simulation:
+  duration_s: 20.0
+  dt_s: 0.01
+  trajectory: figure_eight
+  vision:
+    nominal_feature_count: 160
+    update_rate_hz: 20
+    degradation:
+      type: low_light
+      start_s: 6.0
+      end_s: 16.0
+      brightness_scale: 0.25
+      feature_count_scale: 0.45
+      measurement_noise_scale: 3.0
+
+estimator:
+  type: error_state_ekf
+  visual_update: Prototype position-like residual
+  adaptive_measurement_noise: true
+
+risk:
+  threshold_caution: 0.45
+  threshold_halt: 0.75
+
+outputs:
+  directory: results/synthetic_low_light
+  save_config: true
+  save_metrics_csv: true
+  save_summary_json: true
+  save_trajectory_csv: true
+  save_figures: true

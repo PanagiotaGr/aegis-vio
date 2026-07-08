@@ -71,7 +71,7 @@ python scripts/download_euroc.py --sequence MH_01_easy
 python scripts/run_euroc.py --dataset_root datasets/MH_01_easy/mav0 --output_dir results/euroc_mh01
 ```
 
-Dataset-backed benchmark numbers are **pending** unless committed under `results/` with the corresponding config and command.
+Dataset-backed benchmark numbers are **Pending** unless committed under `results/` with the corresponding config and command.
 
 ## Synthetic simulation example
 
@@ -98,9 +98,19 @@ ROS2 support is currently marked **Prototype** unless validated in a ROS2 worksp
 | Vision quality and adaptive measurement noise | Implemented | `aegis_vio/frontend/quality.py` |
 | NEES/NIS and uncertainty risk score | Implemented | `aegis_vio/uncertainty/metrics.py` |
 | Risk-aware slow-down / halt command scaffold | Implemented | `aegis_vio/navigation/risk.py` |
-| EuRoC/TUM-VI/KITTI benchmark results | Planned | No benchmark numbers claimed |
-| ROS2 integration | Prototype | Launch/interface documentation pending validation |
-| Website | Planned | `website/` target directory |
+| Synthetic degradation configs | Prototype | `configs/synthetic_blur.yaml`, `configs/synthetic_low_light.yaml` |
+| EuRoC/TUM-VI/KITTI benchmark results | Pending | Config scaffolds only; no numeric claims |
+| ROS2 integration | Prototype | `aegis_vio/ros2/README.md` |
+| Website | Planned | `website/README.md` |
+
+## Scientific audit and reproducibility
+
+The repository uses an explicit status vocabulary so readers can distinguish working code from research scaffolds:
+
+- [`docs/REPOSITORY_AUDIT.md`](docs/REPOSITORY_AUDIT.md) records scientific, engineering, documentation, reproducibility, ROS2, and presentation gaps.
+- [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md) defines required artifacts for any reportable result.
+- [`docs/DATASETS.md`](docs/DATASETS.md) documents dataset preparation without redistributing third-party data.
+- [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) registers synthetic and dataset experiments with honest status labels.
 
 ## Evaluation metrics
 
@@ -120,19 +130,8 @@ This is a research prototype. The current visual update is not a full MSCKF, OKV
 
 ## Citation
 
-```bibtex
-@software{aegis_vio,
-  title = {AEGIS-VIO: Uncertainty-Aware Visual-Inertial Odometry},
-  author = {Grosdouli, Panagiota},
-  url = {https://github.com/PanagiotaGr/aegis-vio},
-  year = {2026}
-}
-```
+If this repository supports your research, cite the repository using `CITATION.cff`.
 
 ## License
 
-MIT.
-
-## Acknowledgements
-
-The project is inspired by visual-inertial state estimation, probabilistic robotics, uncertainty quantification, and safe autonomy research. It does not claim state-of-the-art results without verified experiments.
+MIT unless otherwise stated in repository metadata.
