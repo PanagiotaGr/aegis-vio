@@ -1,0 +1,42 @@
+experiment:
+  name: synthetic_blur
+  status: Prototype
+  seed: 42
+  description: Synthetic VIO degradation run with motion blur reducing feature quality.
+
+simulation:
+  duration_s: 20.0
+  dt_s: 0.01
+  trajectory: sinusoidal_xy
+  imu_noise:
+    gyro_sigma: 0.0015
+    accel_sigma: 0.02
+    gyro_bias_random_walk: 0.00001
+    accel_bias_random_walk: 0.0001
+  vision:
+    nominal_feature_count: 180
+    update_rate_hz: 20
+    degradation:
+      type: motion_blur
+      start_s: 8.0
+      end_s: 14.0
+      feature_count_scale: 0.35
+      measurement_noise_scale: 4.0
+
+estimator:
+  type: error_state_ekf
+  visual_update: Prototype position-like residual
+  adaptive_measurement_noise: true
+
+risk:
+  threshold_caution: 0.45
+  threshold_halt: 0.75
+  trend_window: 20
+
+outputs:
+  directory: results/synthetic_blur
+  save_config: true
+  save_metrics_csv: true
+  save_summary_json: true
+  save_trajectory_csv: true
+  save_figures: true
