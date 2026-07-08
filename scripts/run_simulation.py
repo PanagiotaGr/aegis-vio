@@ -1,283 +1,161 @@
-"""Run a synthetic AEGIS-VIO uncertainty-aware navigation simulation.
+"""Run deterministic synthetic AEGIS-VIO experiments.
 
-The simulation does not require a real dataset. It generates a 2-D reference
-trajectory, injects odometry drift and environment-dependent visual quality
-loss, converts covariance into a risk score, and maps risk to simple navigation
-modes.
-
-Example:
-    python scripts/run_simulation.py --scenario mixed --output_dir results/simulation
+This script intentionally produces synthetic outputs only. It does not report
+public benchmark numbers and should not be cited as EuRoC/TUM-VI/KITTI evidence.
 """
-
 from __future__ import annotations
 
 import argparse
 import csv
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable
+from typing import Any, Iterable
 
 import matplotlib.pyplot as plt
 import numpy as np
+import yaml
 
-from src.reliability import VisualQuality, covariance_inflation, visual_reliability
-from src.uncertainty import covariance_entropy, uncertainty_score
-
-
-@dataclass(frozen=True)
-class ModePolicy:
-    """Threshold policy that maps risk to robot behavior."""
-
-    cautious: float = 0.35
-    recovery: float = 0.65
-    halt: float = 0.9
-
-    def classify(self, risk: float) -> tuple[str, float, float]:
-        """Return mode, speed scale, and safety-margin multiplier."""
-        if risk >= self.halt:
-            return "HALT", 0.0, 2.5
-        if risk >= self.recovery:
-            return "RECOVERY", 0.25, 2.0
-        if risk >= self.cautious:
-            return "CAUTIOUS", 0.6, 1.5
-        return "NORMAL", 1.0, 1.0
+from aegis_vio.evaluation.simulation import SimulationConfig, generate_synthetic_sequence
+from aegis_vio.frontend.quality import adaptive_measurement_covariance
+from aegis_vio.navigation.risk import RiskPolicy
+from aegis_vio.uncertainty.metrics import uncertainty_risk_score
 
 
-def make_reference_trajectory(steps: int, dt: float) -> np.ndarray:
-    """Create a smooth 2-D ground-truth trajectory."""
-    t = np.arange(steps, dtype=float) * dt
-    x = 0.08 * t
-    y = 0.8 * np.sin(0.08 * t)
-    return np.column_stack([x, y])
+def load_config(path: Path | None) -> dict[str, Any]:
+    """Load a YAML experiment config."""
+    if path is None:
+        return {}
+    with path.open("r", encoding="utf-8") as f:
+        data = yaml.safe_load(f) or {}
+    if not isinstance(data, dict):
+        raise ValueError("config must be a YAML mapping")
+    return data
 
 
-def visual_quality_profile(steps: int, scenario: str) -> np.ndarray:
-    """Return quality in [0, 1], where lower means harder visual tracking."""
-    quality = np.full(steps, 0.95, dtype=float)
-
-    if scenario in {"blur", "mixed"}:
-        quality[steps // 4 : steps // 4 + steps // 8] *= 0.45
-    if scenario in {"low_light", "mixed"}:
-        quality[steps // 2 : steps // 2 + steps // 7] *= 0.25
-    if scenario in {"feature_poor", "mixed"}:
-        quality[(2 * steps) // 3 : (2 * steps) // 3 + steps // 6] *= 0.18
-
-    return np.clip(quality, 0.05, 1.0)
-
-
-def synthetic_visual_quality(quality: float) -> VisualQuality:
-    """Map scalar scenario quality to the richer reliability feature vector."""
-
-    q = float(np.clip(quality, 0.05, 1.0))
-    return VisualQuality(
-        feature_count=20.0 + 160.0 * q,
-        mean_track_age=1.0 + 18.0 * q,
-        spatial_spread=0.1 + 0.85 * q,
-        blur_score=1.0 - q,
-        brightness=0.5 * q + 0.05,
-        flow_residual=1.0 - q,
-        innovation_norm=1.0 - q,
-    )
-
-
-def simulate(
-    steps: int,
-    dt: float,
-    scenario: str,
-    seed: int,
-    policy: ModePolicy,
-) -> list[dict[str, float | str]]:
-    """Run the synthetic uncertainty simulation."""
-    rng = np.random.default_rng(seed)
-    truth = make_reference_trajectory(steps, dt)
-    quality = visual_quality_profile(steps, scenario)
-
-    estimate = truth[0].copy()
-    covariance = np.eye(2) * 0.02
-    rows: list[dict[str, float | str]] = []
-
-    max_expected_score = 2.8
-    for k in range(1, steps):
-        nominal_delta = truth[k] - truth[k - 1]
-        visual_features = synthetic_visual_quality(float(quality[k]))
-        reliability = visual_reliability(visual_features)
-        measurement_inflation = covariance_inflation(reliability)
-
-        process_noise = 0.004 + 0.025 * (1.0 - reliability)
-        drift = rng.normal(0.0, process_noise, size=2)
-        estimate = estimate + nominal_delta + drift
-
-        covariance += np.eye(2) * (0.002 + 0.04 * (1.0 - reliability))
-        if reliability > 0.7:
-            covariance *= 0.96
-
-        score = uncertainty_score(covariance, quality=max(reliability, 1e-3))
-        risk = float(np.clip(score / max_expected_score, 0.0, 1.0))
-        mode, speed_scale, margin_scale = policy.classify(risk)
-        error_xy = estimate - truth[k]
-        position_error = float(np.linalg.norm(error_xy))
-
+def rows_from_sequence(config: SimulationConfig, risk_threshold: float) -> list[dict[str, float | str | bool]]:
+    """Generate rows for a synthetic run."""
+    seq = generate_synthetic_sequence(config)
+    policy = RiskPolicy(slow_threshold=0.45, halt_threshold=risk_threshold)
+    rows: list[dict[str, float | str | bool]] = []
+    P = np.eye(15) * 1e-3
+    base_R = np.eye(3) * config.camera_noise_m**2
+    est = seq.visual_position[0].copy()
+    for k in range(1, len(seq.timestamps)):
+        q = float(seq.vision_quality[k])
+        R = adaptive_measurement_covariance(base_R, q)
+        P[:3, :3] += R * 0.02
+        P += np.eye(15) * (1e-5 * config.imu_noise_scale + 5e-4 * (1.0 - q))
+        innovation = seq.visual_position[k] - est
+        est = 0.75 * est + 0.25 * seq.visual_position[k]
+        innovation_score = float(innovation.T @ np.linalg.pinv(R) @ innovation)
+        risk = uncertainty_risk_score(P, q, innovation_score=innovation_score, trace_scale=0.5)
+        command = policy.command(risk, desired_speed_mps=1.0)
+        err = est - seq.gt_position[k]
         rows.append(
             {
                 "step": k,
-                "time_s": k * dt,
-                "truth_x": truth[k, 0],
-                "truth_y": truth[k, 1],
-                "estimate_x": estimate[0],
-                "estimate_y": estimate[1],
-                "gt_x": truth[k, 0],
-                "gt_y": truth[k, 1],
-                "gt_z": 0.0,
-                "est_x": estimate[0],
-                "est_y": estimate[1],
-                "est_z": 0.0,
-                "err_x": error_xy[0],
-                "err_y": error_xy[1],
-                "err_z": 0.0,
-                "cov_xx": covariance[0, 0],
-                "cov_xy": covariance[0, 1],
-                "cov_xz": 0.0,
-                "cov_yx": covariance[1, 0],
-                "cov_yy": covariance[1, 1],
-                "cov_yz": 0.0,
-                "cov_zx": 0.0,
-                "cov_zy": 0.0,
-                "cov_zz": 1e-3,
-                "visual_quality": float(quality[k]),
-                "visual_reliability": reliability,
-                "measurement_inflation": measurement_inflation,
-                "num_tracked_features": visual_features.feature_count,
-                "cov_trace": float(np.trace(covariance)),
-                "cov_entropy": covariance_entropy(covariance),
+                "time_s": float(seq.timestamps[k]),
+                "gt_x": float(seq.gt_position[k, 0]),
+                "gt_y": float(seq.gt_position[k, 1]),
+                "gt_z": float(seq.gt_position[k, 2]),
+                "est_x": float(est[0]),
+                "est_y": float(est[1]),
+                "est_z": float(est[2]),
+                "err_x": float(err[0]),
+                "err_y": float(err[1]),
+                "err_z": float(err[2]),
+                "cov_trace": float(np.trace(P)),
+                "visual_quality": q,
+                "innovation_score": innovation_score,
                 "risk": risk,
-                "mode": mode,
-                "speed_scale": speed_scale,
-                "safety_margin_scale": margin_scale,
-                "position_error_m": position_error,
+                "failure_label": bool(seq.failure_label[k]),
+                "mode": command.mode,
+                "speed_mps": command.speed_mps,
+                "safety_margin_m": command.safety_margin_m,
+                "position_error_m": float(np.linalg.norm(err)),
             }
         )
-
     return rows
 
 
-def write_csv(rows: Iterable[dict[str, float | str]], path: Path) -> None:
+def write_csv(rows: Iterable[dict[str, float | str | bool]], path: Path) -> None:
+    """Write experiment rows to CSV."""
     rows = list(rows)
     if not rows:
         raise ValueError("simulation produced no rows")
+    path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         writer.writeheader()
         writer.writerows(rows)
 
 
-def plot_results(rows: list[dict[str, float | str]], output_dir: Path) -> None:
-    time_s = np.array([float(row["time_s"]) for row in rows])
-    risk = np.array([float(row["risk"]) for row in rows])
-    quality = np.array([float(row["visual_quality"]) for row in rows])
-    reliability = np.array([float(row["visual_reliability"]) for row in rows])
-    inflation = np.array([float(row["measurement_inflation"]) for row in rows])
-    error = np.array([float(row["position_error_m"]) for row in rows])
-    truth_x = np.array([float(row["truth_x"]) for row in rows])
-    truth_y = np.array([float(row["truth_y"]) for row in rows])
-    estimate_x = np.array([float(row["estimate_x"]) for row in rows])
-    estimate_y = np.array([float(row["estimate_y"]) for row in rows])
+def plot_results(rows: list[dict[str, float | str | bool]], output_dir: Path) -> None:
+    """Generate publication-style diagnostic plots from synthetic data."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    t = np.array([float(r["time_s"]) for r in rows])
+    risk = np.array([float(r["risk"]) for r in rows])
+    quality = np.array([float(r["visual_quality"]) for r in rows])
+    error = np.array([float(r["position_error_m"]) for r in rows])
+    cov_trace = np.array([float(r["cov_trace"]) for r in rows])
+    gt = np.array([[float(r["gt_x"]), float(r["gt_y"])] for r in rows])
+    est = np.array([[float(r["est_x"]), float(r["est_y"])] for r in rows])
 
-    plt.figure(figsize=(8, 4))
-    plt.plot(time_s, risk, label="risk")
-    plt.plot(time_s, quality, label="visual quality")
-    plt.plot(time_s, reliability, label="visual reliability")
-    plt.xlabel("time [s]")
-    plt.ylabel("normalized value")
-    plt.title("AEGIS-VIO synthetic risk and reliability response")
-    plt.legend()
-    plt.tight_layout()
-    plt.savefig(output_dir / "risk_quality.png", dpi=160)
-    plt.close()
-
-    plt.figure(figsize=(8, 4))
-    plt.plot(time_s, inflation)
-    plt.xlabel("time [s]")
-    plt.ylabel("covariance inflation")
-    plt.title("Reliability-aware visual covariance inflation")
-    plt.tight_layout()
-    plt.savefig(output_dir / "measurement_inflation.png", dpi=160)
-    plt.close()
-
-    plt.figure(figsize=(8, 4))
-    plt.plot(time_s, error)
-    plt.xlabel("time [s]")
-    plt.ylabel("position error [m]")
-    plt.title("Synthetic localization error")
-    plt.tight_layout()
-    plt.savefig(output_dir / "position_error.png", dpi=160)
-    plt.close()
+    for name, values, ylabel, title in [
+        ("risk_score", risk, "risk", "Risk score over time"),
+        ("vision_quality", quality, "quality", "Vision quality over time"),
+        ("ate_proxy", error, "position error [m]", "Synthetic position error"),
+        ("covariance_trace", cov_trace, "trace(P)", "Covariance trace over time"),
+    ]:
+        plt.figure(figsize=(8, 4))
+        plt.plot(t, values)
+        plt.xlabel("time [s]")
+        plt.ylabel(ylabel)
+        plt.title(title)
+        plt.tight_layout()
+        plt.savefig(output_dir / f"{name}.png", dpi=180)
+        plt.close()
 
     plt.figure(figsize=(6, 6))
-    plt.plot(truth_x, truth_y, label="ground truth")
-    plt.plot(estimate_x, estimate_y, label="estimated")
+    plt.plot(gt[:, 0], gt[:, 1], label="ground truth")
+    plt.plot(est[:, 0], est[:, 1], label="estimated")
     plt.xlabel("x [m]")
     plt.ylabel("y [m]")
-    plt.title("Synthetic 2-D trajectory")
     plt.axis("equal")
     plt.legend()
+    plt.title("Synthetic trajectory")
     plt.tight_layout()
-    plt.savefig(output_dir / "trajectory.png", dpi=160)
+    plt.savefig(output_dir / "trajectory.png", dpi=180)
     plt.close()
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "--scenario",
-        choices=["nominal", "blur", "low_light", "feature_poor", "mixed"],
-        default="mixed",
-        help="Environment degradation scenario to simulate.",
-    )
-    parser.add_argument("--steps", type=int, default=500)
-    parser.add_argument("--dt", type=float, default=0.1)
-    parser.add_argument("--seed", type=int, default=7)
-    parser.add_argument("--output_dir", type=Path, default=Path("results/simulation"))
+    parser.add_argument("--config", type=Path, default=Path("configs/synthetic_nominal.yaml"))
+    parser.add_argument("--output_dir", type=Path, default=None)
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-
-    rows = simulate(
-        steps=args.steps,
-        dt=args.dt,
-        scenario=args.scenario,
-        seed=args.seed,
-        policy=ModePolicy(),
-    )
-    csv_path = args.output_dir / "simulation_results.csv"
-    trajectory_path = args.output_dir / "trajectory.csv"
-    write_csv(rows, csv_path)
-    write_csv(rows, trajectory_path)
-    plot_results(rows, args.output_dir)
-
+    raw = load_config(args.config)
+    experiment = raw.get("experiment", {})
+    sim = raw.get("simulation", {})
+    config = SimulationConfig(**sim)
+    output_dir = args.output_dir or Path(experiment.get("output_dir", "results/synthetic_nominal"))
+    risk_threshold = float(experiment.get("risk_threshold", 0.75))
+    rows = rows_from_sequence(config, risk_threshold=risk_threshold)
+    write_csv(rows, output_dir / "trajectory.csv")
+    plot_results(rows, output_dir / "figures")
     mode_counts: dict[str, int] = {}
     for row in rows:
         mode = str(row["mode"])
         mode_counts[mode] = mode_counts.get(mode, 0) + 1
-
-    max_risk = max(float(row["risk"]) for row in rows)
-    mean_error = float(np.mean([float(row["position_error_m"]) for row in rows]))
-    mean_reliability = float(np.mean([float(row["visual_reliability"]) for row in rows]))
-    max_inflation = max(float(row["measurement_inflation"]) for row in rows)
-
-    print("AEGIS-VIO synthetic simulation complete")
-    print(f"scenario:              {args.scenario}")
-    print(f"rows:                  {len(rows)}")
-    print(f"max risk:              {max_risk:.3f}")
-    print(f"mean error [m]:        {mean_error:.3f}")
-    print(f"mean reliability:      {mean_reliability:.3f}")
-    print(f"max R inflation:       {max_inflation:.3f}")
-    print(f"mode counts:           {mode_counts}")
-    print(f"csv:                   {csv_path}")
-    print(f"trajectory csv:        {trajectory_path}")
-    print(f"plots:                 {args.output_dir}")
+    print("AEGIS-VIO synthetic experiment complete")
+    print(f"config:     {args.config}")
+    print(f"output:     {output_dir}")
+    print(f"rows:       {len(rows)}")
+    print(f"max risk:   {max(float(r['risk']) for r in rows):.3f}")
+    print(f"modes:      {mode_counts}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,12 @@
+experiment:
+  name: synthetic_high_imu_noise
+  output_dir: results/synthetic_high_imu_noise
+  risk_threshold: 0.75
+simulation:
+  seed: 17
+  duration_s: 12.0
+  dt: 0.05
+  radius_m: 2.0
+  vertical_rate_mps: 0.03
+  camera_noise_m: 0.03
+  imu_noise_scale: 4.0
