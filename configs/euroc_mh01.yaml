@@ -1,0 +1,34 @@
+experiment:
+  name: euroc_mh01_easy
+  status: Pending
+  seed: 1001
+  description: Dataset-backed EuRoC MH_01_easy evaluation scaffold. No benchmark result is claimed until artifacts are committed.
+
+dataset:
+  name: EuRoC MAV
+  sequence: MH_01_easy
+  root: datasets/euroc/MH_01_easy/mav0
+  redistribute: false
+  required_files:
+    - imu0/data.csv
+    - cam0/data.csv
+    - cam0/data
+    - state_groundtruth_estimate0/data.csv
+
+estimator:
+  type: error_state_ekf
+  visual_update: Planned full reprojection backend; current fallback is Prototype
+  adaptive_measurement_noise: true
+
+metrics:
+  - ATE
+  - RPE
+  - NEES
+  - NIS
+  - covariance_trace
+  - vision_quality
+  - risk_score
+
+outputs:
+  directory: results/euroc_mh01_easy
+  status_if_not_run: Pending
