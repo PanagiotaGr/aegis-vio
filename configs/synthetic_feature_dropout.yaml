@@ -1,0 +1,13 @@
+experiment:
+  name: synthetic_feature_dropout
+  output_dir: results/synthetic_feature_dropout
+  risk_threshold: 0.75
+simulation:
+  seed: 13
+  duration_s: 12.0
+  dt: 0.05
+  radius_m: 2.0
+  vertical_rate_mps: 0.03
+  camera_noise_m: 0.03
+  imu_noise_scale: 1.0
+  dropout_start_s: 5.0
