@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: "AEGIS-VIO: Uncertainty-Aware Visual-Inertial Odometry"
+message: "If you use this research prototype, please cite the repository."
+type: software
+authors:
+  - family-names: Grosdouli
+    given-names: Panagiota
+repository-code: "https://github.com/PanagiotaGr/aegis-vio"
+license: MIT
+version: 0.2.0
