@@ -168,7 +168,7 @@ def normalized_estimation_error_squared(errors: np.ndarray, covariances: np.ndar
         raise ValueError("covariances must have shape (N, D, D)")
 
     values = []
-    for error, covariance in zip(errors, covariances, strict=True):
+    for error, covariance in zip(errors, covariances):
         stable = covariance + 1e-9 * np.eye(covariance.shape[0])
         values.append(float(error.T @ np.linalg.solve(stable, error)))
     return np.asarray(values)
