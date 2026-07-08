@@ -1,0 +1,29 @@
+experiment:
+  name: euroc_mh04_difficult
+  status: Pending
+  seed: 1004
+  description: Dataset-backed EuRoC MH_04_difficult robustness scaffold. No benchmark result is claimed until artifacts are committed.
+
+dataset:
+  name: EuRoC MAV
+  sequence: MH_04_difficult
+  root: datasets/euroc/MH_04_difficult/mav0
+  redistribute: false
+  required_files:
+    - imu0/data.csv
+    - cam0/data.csv
+    - cam0/data
+    - state_groundtruth_estimate0/data.csv
+
+analysis:
+  degradation_expectation: aggressive motion and harder tracking
+  required_outputs:
+    - trajectory.csv
+    - metrics.csv
+    - summary.json
+    - figures/risk_timeline.png
+    - figures/nees_nis.png
+
+outputs:
+  directory: results/euroc_mh04_difficult
+  status_if_not_run: Pending
