@@ -1,0 +1,10 @@
+seed: 7
+scenario: synthetic_nominal
+estimator:
+  adaptive_measurement_noise: true
+  base_visual_sigma_m: 0.05
+risk:
+  cautious_threshold: 0.35
+  halt_threshold: 0.75
+outputs:
+  directory: results/synthetic_nominal
