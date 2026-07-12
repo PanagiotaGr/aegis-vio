@@ -38,7 +38,7 @@ jobs:
           pip install -e .
 
       - name: Run unit tests
-        run: pytest tests/ -v --cov=src
+        run: pytest tests/ -v --cov=aegis_vio --cov-report=term-missing
 
       - name: Validate experiment manifest
         run: |
