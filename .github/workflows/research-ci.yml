@@ -2,17 +2,7 @@ name: research-ci
 
 on:
   push:
-    paths-ignore:
-      - 'README.md'
-      - 'README_GR.md'
-      - 'docs/**'
-      - 'assets/readme/**'
   pull_request:
-    paths-ignore:
-      - 'README.md'
-      - 'README_GR.md'
-      - 'docs/**'
-      - 'assets/readme/**'
 
 jobs:
   test:
