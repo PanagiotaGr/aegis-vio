@@ -3,18 +3,8 @@ name: CI
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - 'README.md'
-      - 'README_GR.md'
-      - 'docs/**'
-      - 'assets/readme/**'
   pull_request:
     branches: [main]
-    paths-ignore:
-      - 'README.md'
-      - 'README_GR.md'
-      - 'docs/**'
-      - 'assets/readme/**'
 
 jobs:
   test:
@@ -48,7 +38,7 @@ jobs:
           pip install -e .
 
       - name: Run unit tests
-        run: pytest tests/ -v --cov=aegis_vio --cov-report=term-missing
+        run: pytest tests/ -v --cov=src
 
       - name: Validate experiment manifest
         run: |
