@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760" role="img" aria-labelledby="title desc">
+  <title id="title">AEGIS-VIO guardian ring architecture</title>
+  <desc id="desc">Camera and IMU feed a visual inertial estimator surrounded by health monitoring, calibrated risk, and protective navigation layers.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#06111f"/>
+      <stop offset="0.55" stop-color="#0a1630"/>
+      <stop offset="1" stop-color="#101827"/>
+    </linearGradient>
+    <radialGradient id="core" cx="50%" cy="45%" r="60%">
+      <stop offset="0" stop-color="#1d4ed8" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#0f172a"/>
+    </radialGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect width="1400" height="760" rx="34" fill="url(#bg)"/>
+  <g opacity="0.14" stroke="#38bdf8"><path d="M0 120H1400M0 240H1400M0 360H1400M0 480H1400M0 600H1400"/><path d="M180 0V760M360 0V760M540 0V760M720 0V760M900 0V760M1080 0V760M1260 0V760"/></g>
+  <text x="64" y="74" fill="#f8fafc" font-family="Inter,Arial,sans-serif" font-size="34" font-weight="800">AEGIS-VIO · estimator self-awareness as a runtime guardian</text>
+  <text x="64" y="110" fill="#94a3b8" font-family="Inter,Arial,sans-serif" font-size="17">State estimation remains inside a protective ring of health monitoring, calibrated risk and navigation response.</text>
+
+  <g font-family="Inter,Arial,sans-serif">
+    <rect x="70" y="235" width="210" height="112" rx="22" fill="#0f2742" stroke="#38bdf8" stroke-width="2"/>
+    <text x="175" y="278" text-anchor="middle" fill="#7dd3fc" font-size="22" font-weight="700">CAMERA</text>
+    <text x="175" y="307" text-anchor="middle" fill="#cbd5e1" font-size="15">tracks · blur · brightness</text>
+    <text x="175" y="330" text-anchor="middle" fill="#cbd5e1" font-size="15">feature survival · inliers</text>
+
+    <rect x="70" y="425" width="210" height="112" rx="22" fill="#172554" stroke="#818cf8" stroke-width="2"/>
+    <text x="175" y="468" text-anchor="middle" fill="#a5b4fc" font-size="22" font-weight="700">IMU</text>
+    <text x="175" y="497" text-anchor="middle" fill="#cbd5e1" font-size="15">acceleration · angular rate</text>
+    <text x="175" y="520" text-anchor="middle" fill="#cbd5e1" font-size="15">bias-sensitive propagation</text>
+
+    <path d="M280 292 C360 292 380 332 430 350" fill="none" stroke="#94a3b8" stroke-width="3" marker-end="url(#arrow)"/>
+    <path d="M280 480 C360 480 380 430 430 412" fill="none" stroke="#94a3b8" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <circle cx="660" cy="382" r="154" fill="none" stroke="#22d3ee" stroke-width="20" opacity="0.18"/>
+    <circle cx="660" cy="382" r="125" fill="url(#core)" stroke="#60a5fa" stroke-width="3" filter="url(#glow)"/>
+    <text x="660" y="351" text-anchor="middle" fill="#f8fafc" font-size="28" font-weight="800">15-STATE ESKF</text>
+    <text x="660" y="386" text-anchor="middle" fill="#bfdbfe" font-size="17">pose · velocity · biases</text>
+    <text x="660" y="414" text-anchor="middle" fill="#bfdbfe" font-size="17">covariance · innovation</text>
+    <text x="660" y="442" text-anchor="middle" fill="#93c5fd" font-size="15">Joseph update · PSD stabilization</text>
+
+    <path d="M660 227 A155 155 0 0 1 805 327" fill="none" stroke="#22d3ee" stroke-width="8" stroke-linecap="round"/>
+    <path d="M814 382 A154 154 0 0 1 715 528" fill="none" stroke="#a78bfa" stroke-width="8" stroke-linecap="round"/>
+    <path d="M605 528 A154 154 0 0 1 506 382" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round"/>
+    <path d="M515 327 A154 154 0 0 1 660 227" fill="none" stroke="#34d399" stroke-width="8" stroke-linecap="round"/>
+
+    <rect x="920" y="190" width="390" height="104" rx="22" fill="#0d2330" stroke="#22d3ee" stroke-width="2"/>
+    <text x="1115" y="229" text-anchor="middle" fill="#67e8f9" font-size="21" font-weight="700">HEALTH MONITORING</text>
+    <text x="1115" y="257" text-anchor="middle" fill="#cbd5e1" font-size="15">NIS · NEES · covariance growth</text>
+    <text x="1115" y="280" text-anchor="middle" fill="#cbd5e1" font-size="15">visual quality · temporal persistence</text>
+
+    <rect x="920" y="328" width="390" height="104" rx="22" fill="#20153d" stroke="#a78bfa" stroke-width="2"/>
+    <text x="1115" y="367" text-anchor="middle" fill="#c4b5fd" font-size="21" font-weight="700">CALIBRATED RISK</text>
+    <text x="1115" y="395" text-anchor="middle" fill="#cbd5e1" font-size="15">normal · degraded · unsafe · lost</text>
+    <text x="1115" y="418" text-anchor="middle" fill="#cbd5e1" font-size="15">warning lead time before divergence</text>
+
+    <rect x="920" y="466" width="390" height="104" rx="22" fill="#2a1a0b" stroke="#f59e0b" stroke-width="2"/>
+    <text x="1115" y="505" text-anchor="middle" fill="#fcd34d" font-size="21" font-weight="700">PROTECTIVE NAVIGATION</text>
+    <text x="1115" y="533" text-anchor="middle" fill="#cbd5e1" font-size="15">continue · slow down · halt</text>
+    <text x="1115" y="556" text-anchor="middle" fill="#cbd5e1" font-size="15">relocalize · request assistance</text>
+
+    <path d="M805 315 C855 286 875 250 920 242" fill="none" stroke="#22d3ee" stroke-width="3" marker-end="url(#arrow)"/>
+    <path d="M815 382 H920" fill="none" stroke="#a78bfa" stroke-width="3" marker-end="url(#arrow)"/>
+    <path d="M805 449 C855 470 875 506 920 518" fill="none" stroke="#f59e0b" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <rect x="435" y="624" width="450" height="64" rx="32" fill="#0b2b24" stroke="#34d399"/>
+    <text x="660" y="650" text-anchor="middle" fill="#6ee7b7" font-size="17" font-weight="700">Goal: act before degraded localization becomes unsafe motion</text>
+    <text x="660" y="674" text-anchor="middle" fill="#bbf7d0" font-size="14">explanatory architecture · not hardware or formal-safety evidence</text>
+  </g>
+</svg>
