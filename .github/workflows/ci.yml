@@ -43,7 +43,7 @@ jobs:
       - name: Validate experiment manifest
         run: |
           python scripts/list_experiments.py --manifest experiments/experiments.yaml --format markdown
-          python scripts/run_experiment.py synthetic_mixed_aegis_vio_seed_7 --dry-run
+          python scripts/run_experiment.py synthetic_nominal_seed_7 --dry-run
 
       - name: Validate example benchmark table generation
         run: |

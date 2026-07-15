@@ -5,8 +5,8 @@ The runner executes commands stored under an experiment id in
 experiments to inspect exactly what will be executed.
 
 Examples:
-    python scripts/run_experiment.py synthetic_mixed_aegis_vio_seed_7 --dry-run
-    python scripts/run_experiment.py synthetic_mixed_aegis_vio_seed_7
+    python scripts/run_experiment.py synthetic_nominal_seed_7 --dry-run
+    python scripts/run_experiment.py synthetic_nominal_seed_7
 """
 
 from __future__ import annotations
@@ -17,7 +17,10 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from scripts.list_experiments import load_manifest
+try:
+    from scripts.list_experiments import load_manifest
+except ModuleNotFoundError:
+    from list_experiments import load_manifest
 
 
 def find_experiment(manifest: dict[str, Any], experiment_id: str) -> dict[str, Any]:

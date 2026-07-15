@@ -62,8 +62,8 @@ class ErrorStateEKF:
         S = H @ self.state.covariance @ H.T + R
         K = self.state.covariance @ H.T @ np.linalg.inv(S)
         self.state.inject_error(K @ innovation)
-        I = np.eye(15)
-        self.state.covariance = self._stabilize_covariance((I - K @ H) @ self.state.covariance @ (I - K @ H).T + K @ R @ K.T)
+        identity = np.eye(15)
+        self.state.covariance = self._stabilize_covariance((identity - K @ H) @ self.state.covariance @ (identity - K @ H).T + K @ R @ K.T)
         return {"nis": float(innovation.T @ np.linalg.inv(S) @ innovation), "innovation_norm": float(np.linalg.norm(innovation))}
 
     @staticmethod
