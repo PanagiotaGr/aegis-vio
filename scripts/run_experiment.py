@@ -5,8 +5,8 @@ The runner executes commands stored under an experiment id in
 experiments to inspect exactly what will be executed.
 
 Examples:
-    python scripts/run_experiment.py synthetic_mixed_aegis_vio_seed_7 --dry-run
-    python scripts/run_experiment.py synthetic_mixed_aegis_vio_seed_7
+    python scripts/run_experiment.py synthetic_nominal_seed_7 --dry-run
+    python scripts/run_experiment.py synthetic_nominal_seed_7
 """
 
 from __future__ import annotations
