@@ -17,7 +17,10 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
-from scripts.list_experiments import load_manifest
+try:
+    from scripts.list_experiments import load_manifest
+except ModuleNotFoundError:
+    from list_experiments import load_manifest
 
 
 def find_experiment(manifest: dict[str, Any], experiment_id: str) -> dict[str, Any]:
