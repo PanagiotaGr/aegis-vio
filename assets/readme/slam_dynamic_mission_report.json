@@ -1,0 +1,63 @@
+{
+  "dynamic_obstacle": {
+    "associated_samples": 1302,
+    "association_fraction": 1.0,
+    "min_center_distance_m": 0.5585569099518565,
+    "min_sampled_clearance_m": 0.10855690995185646,
+    "obstacle_displacement_m": 2.850865687771984,
+    "obstacle_y_span_m": 2.8509408507228926,
+    "obstacle_x_span_m": 5.925205585088911e-05,
+    "obstacle_crossed_y_zero": true
+  },
+  "obstacle_schedule": "park",
+  "visual_recovery": {
+    "loss_episodes": [],
+    "loss_observed": false,
+    "recovery_observed": false
+  },
+  "retreat": null,
+  "evidence": "native_nav2_planner_controller_gazebo_lidar",
+  "controller": "regulated_pure_pursuit",
+  "guard_diagnostic_samples": 1179,
+  "localization_source": "slam_toolbox_vio",
+  "generated_map": {
+    "width": 149,
+    "height": 163,
+    "resolution_m": 0.05000000074505806,
+    "origin_xy": [
+      -2.9248576494111402,
+      -2.3674058004693475
+    ],
+    "origin_yaw_rad": 0.0,
+    "free_cells": 11355,
+    "occupied_cells": 630,
+    "unknown_cells": 12302
+  },
+  "vio_risk_samples": 963,
+  "frontend_samples": 480,
+  "frontend_median_landmarks": 320.0,
+  "frontend_frames_at_least_8_landmarks": 480,
+  "accepted_visual_updates": 240,
+  "odometry_source": "vio",
+  "navigation_action": "NavigateToPose",
+  "plan_count": 52,
+  "physical_turn_preflight": null,
+  "map_seen": true,
+  "amcl_seen": false,
+  "require_vio": true,
+  "goal_xy": [
+    2.2,
+    0.0
+  ],
+  "action_status": 4,
+  "error": null,
+  "scan_messages": 478,
+  "front_obstacle_observed": true,
+  "ground_truth_samples": 1405,
+  "path_poses": 5,
+  "goal_error_m": 0.165494079792542,
+  "sampled_box_clearance_m": 0.34633307044514217,
+  "planned_box_clearance_m": 0.10475059066934495,
+  "nonzero_commands": 1042,
+  "passed": true
+}

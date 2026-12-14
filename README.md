@@ -17,9 +17,13 @@ production or safety-certified navigation stack.
 ## Live autonomous SLAM simulation — Gazebo Harmonic + RViz2
 
 <!-- SLAM_MISSION_MEDIA_START -->
-**[Watch the original dynamic navigation recording (MP4 inside ZIP)](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49313886012/artifacts/16768240877)** · 1600 × 900 · 92.3 s
+<p align="center">
+  <a href="assets/readme/slam_dynamic_mission.mp4"><img src="assets/readme/slam_dynamic_mission.gif" alt="Actual Gazebo Harmonic and RViz2 autonomous SLAM navigation screen capture" width="100%" /></a>
+</p>
 
-The inline animated preview is published by the verified-media workflow.
+**[Watch the full original MP4 (1600 × 900, 92.3 s)](assets/readme/slam_dynamic_mission.mp4)** · [Screenshot](assets/readme/slam_dynamic_mission_poster.png) · [Mission report](assets/readme/slam_dynamic_mission_report.json)
+
+The looping preview is a 25-second excerpt of the same original desktop capture; no simulated animation or reconstructed trajectory is substituted.
 <!-- SLAM_MISSION_MEDIA_END -->
 
 Two actual desktop missions (dynamic crossing obstacle and controlled 3 s stereo interruption) passed navigation, native MCAP trajectory and GUI/video checks in [workflow 49313886012](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49313886012). The video is captured during the same autonomous mission, not a separately driven demo.
