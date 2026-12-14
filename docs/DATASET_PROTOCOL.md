@@ -46,3 +46,24 @@ front-end and records quality, feature counts and causal IMU timestamp
 association. It does not estimate a trajectory or fuse visual/inertial
 measurements. The generated-image fixture verifies the replay interface;
 public dataset measurements remain pending until run on downloaded data.
+
+## Real stereo/IMU development run
+
+```bash
+pip install -e . remotezip
+python scripts/download_euroc_v102.py
+python scripts/run_euroc_stereo_inertial.py --sequence datasets/euroc/V1_02_medium --skip-pairs 100 --max-pairs 600 --output-dir results/euroc/V1_02_medium
+```
+
+The pinned third-party archive/checksum are documented at
+https://github.com/ucb-bar/xrsight (dataset and profiles). This SHA-256 is
+not an independently published ETH checksum. The range download avoids the
+whole 5.7 GB collection and may fail if the mirror does not support HTTP
+ranges. Official data source: https://doi.org/10.3929/ethz-b-000690084.
+Raw dataset images are not uploaded or committed. V1_02_medium is a
+development sequence, not a held-out test. The 600-pair subset is only a
+development run; omit limits for a full replay. Stereo VO triangulates
+unknown landmarks; IMU propagation uses sample timestamps and calibrated
+noise densities. Ground truth pose and velocity initialize the frame;
+subsequent GT is offline only. VO position observations are temporally
+correlated; heuristic R is not calibrated and no tight-coupling claim is made.

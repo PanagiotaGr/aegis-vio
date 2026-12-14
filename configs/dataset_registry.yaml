@@ -4,7 +4,7 @@ euroc:
   doi: 10.3929/ethz-b-000690084
   format: ASL
   root: datasets/euroc
-  development: [MH_01_easy, MH_02_easy]
+  development: [MH_01_easy, MH_02_easy, V1_02_medium]
   calibration: [MH_03_medium]
   held_out: [MH_04_difficult, MH_05_difficult, V1_03_difficult]
   status: pending_real_data

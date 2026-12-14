@@ -1,0 +1,33 @@
+name: Real EuRoC stereo IMU replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/estimator-validation]
+    paths:
+      - 'scripts/download_euroc_v102.py'
+      - '.github/workflows/euroc-real.yml'
+jobs:
+  euroc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install estimator and range download
+        run: pip install -e . remotezip
+      - name: Fetch and verify real ASL sequence
+        run: python scripts/download_euroc_v102.py
+      - name: Run real camera and IMU replay
+        run: |
+          python scripts/run_euroc_stereo_inertial.py --sequence datasets/euroc/V1_02_medium --skip-pairs 100 --max-pairs 600 --output-dir results/euroc/V1_02_medium
+      - name: Publish derived results only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: euroc-real-development-evidence
+          path: results/euroc/V1_02_medium/
