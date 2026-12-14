@@ -9,7 +9,7 @@ on:
 jobs:
   test:
     name: Python tests and reproducibility checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     strategy:
       fail-fast: false
@@ -38,7 +38,7 @@ jobs:
           pip install -e .
 
       - name: Run unit tests
-        run: pytest tests/ -v --cov=src
+        run: pytest tests/ -v --cov=src --cov=aegis_vio
 
       - name: Validate experiment manifest
         run: |
