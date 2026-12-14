@@ -18,10 +18,12 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("require_vio", default_value="true"),
         DeclareLaunchArgument("use_amcl", default_value="true"),
+        DeclareLaunchArgument("world", default_value=str(root / "worlds/aegis_nav_lab.sdf")),
+        DeclareLaunchArgument("backend", default_value="chained"),
         DeclareLaunchArgument("gui", default_value="false"),
         DeclareLaunchArgument("rviz", default_value="false"),
         ExecuteProcess(cmd=["gz", "sim", "-s", "-r", "--headless-rendering",
-                            str(root / "worlds/aegis_nav_lab.sdf")], output="screen"),
+                            LaunchConfiguration("world")], output="screen"),
         ExecuteProcess(cmd=["gz", "sim", "-g"], condition=IfCondition(LaunchConfiguration("gui")),
                        additional_env={"QT_QPA_PLATFORM": "xcb"}, output="screen"),
         Node(package="rviz2", executable="rviz2", name="rviz2", parameters=[sim],
@@ -32,7 +34,7 @@ def generate_launch_description():
              parameters=[{"config_file": str(root / "config/bridge_nav.yaml")}]),
         Node(package="aegis_vio_ros", executable="nav_relay", parameters=[sim]),
         Node(package="aegis_vio_ros", executable="estimator",
-             parameters=[sim, {"dropout": False}]),
+             parameters=[sim, {"dropout": False, "backend": LaunchConfiguration("backend")}]),
         Node(package="aegis_vio_ros", executable="nav_guard",
              parameters=[sim, {"require_vio": ParameterValue(
                  LaunchConfiguration("require_vio"), value_type=bool)}]),
