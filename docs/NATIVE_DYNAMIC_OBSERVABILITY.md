@@ -1,0 +1,9 @@
+# Native dynamic visual observability investigation
+
+The previous fix PR #45 merged and its headless validation passed 7/7 ([run](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49318297603)). The independent dynamic repeat still failed once in three trials ([job](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49318316938/job/151754281571)): 135 accepted updates, then sustained zero stereo landmarks and risk 1.0, goal error 2.026 m, positive sampled static and moving clearance. Covariance grew during the loss and Nav2 ultimately aborted planning. The desktop dynamic run failed mission criteria, although capture and trajectory association passed ([run](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49318297386)). Its yaw RMSE was 37.83 degrees. These failures remain part of the evidence.
+
+Two independent opt-in hypotheses are tested:
+1. Add visual-only texture to the existing moving cylinder, without altering collisions, mass, inertia, sensors, or controller. Moving features may bias VIO because they violate static-world assumptions; this is an ablation, not an estimator correction.
+2. Admit SLAM scans only when consecutive fresh atomic VIO health samples bracket their original timestamps at risk below 0.75 and outside dropout. Raw LiDAR for the safety guard and costmaps is unchanged, as are odometry, motion limits and all mission acceptance criteria. The policy may reduce map contamination but cannot recover a lost camera view or guarantee correct localization.
+
+Two trials per condition plus a separate 3-second dropout recovery with the mapping gate are planned in the native workflow. These small exploratory samples do not establish superiority. Original default scene and gate behavior remain unchanged; no ground-truth feedback and no wheel fallback are introduced.
