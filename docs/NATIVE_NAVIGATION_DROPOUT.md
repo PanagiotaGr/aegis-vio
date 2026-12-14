@@ -12,4 +12,4 @@ PYTHONPATH="$PWD:${PYTHONPATH:-}" python3 scripts/evaluate_nav_dropout.py \
   results/slam/vio-vio-true-structureless-enriched-dropout-12.0-2.0
 ```
 
-All new native results pending. The separate permanent occlusion comparison and prior failed trials remain retained. Do not equate transient interruption recovery with successful recovery under permanent occlusion or physical hardware.
+The original 3-second trial passed all eight recovery checks. The 2-second trial passed mission checks but failed the high-risk evidence check at a 2 ms cross-topic boundary. See [original results and MCAP analysis](evidence/NATIVE_RECOVERY_AND_TRAJECTORY_2026_12_14.md). The revised evaluator requires atomic visual health diagnostics; its native results are pending. The separate permanent occlusion comparison and prior failed trials remain retained. Do not equate transient interruption recovery with successful recovery under permanent occlusion or physical hardware.
