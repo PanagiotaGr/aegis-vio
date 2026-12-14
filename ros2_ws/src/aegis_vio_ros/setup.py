@@ -9,7 +9,7 @@ setup(
         ("share/" + package, ["package.xml"]),
         ("share/" + package + "/launch", glob("launch/*.py")),
         ("share/" + package + "/worlds", glob("worlds/*.sdf")),
-        ("share/" + package + "/config", glob("config/*.yaml")),
+        ("share/" + package + "/config", glob("config/*.yaml") + glob("config/*.pgm") + glob("config/*.rviz")),
     ],
     install_requires=["setuptools"], zip_safe=True,
     entry_points={"console_scripts": [
