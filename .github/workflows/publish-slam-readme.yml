@@ -1,0 +1,83 @@
+name: Publish verified SLAM mission to README
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-slam-readme.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: publish-slam-readme
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download original successful native mission
+        uses: actions/download-artifact@v4
+        with:
+          name: native-slam-desktop-dynamic
+          path: /tmp/slam-mission
+          repository: ${{ github.repository }}
+          run-id: 49313886012
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify mission and prepare actual screen capture
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          python3 - <<'PY'
+          import json, pathlib
+          root = pathlib.Path("/tmp/slam-mission")
+          desktop = root / "desktop-dynamic"
+          mission = root / "dynamic/vio-vio-true-structureless-enriched"
+          status = dict(line.split("=", 1) for line in (desktop / "status.txt").read_text().splitlines())
+          assert all(status.get(k) == "0" for k in ("mission", "trajectory", "recovery", "gui", "video"))
+          report = json.loads((mission / "report.json").read_text())
+          assert report["passed"] and report["action_status"] == 4 and report["require_vio"] and report["odometry_source"] == "vio"
+          assert (mission / "revision.txt").read_text().strip() == "19a0f00e5e79f25725ddad43d8f984f1285269f0"
+          assert (desktop / "mission.mp4").stat().st_size > 100000
+          PY
+          mkdir -p assets/readme
+          cp /tmp/slam-mission/desktop-dynamic/mission.mp4 assets/readme/slam_dynamic_mission.mp4
+          cp /tmp/slam-mission/dynamic/vio-vio-true-structureless-enriched/report.json assets/readme/slam_dynamic_mission_report.json
+          ffmpeg -hide_banner -loglevel error -y -ss 20 -t 25 -i assets/readme/slam_dynamic_mission.mp4 -vf 'fps=5,scale=1000:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer' -loop 0 assets/readme/slam_dynamic_mission.gif
+          ffmpeg -hide_banner -loglevel error -y -ss 40 -i assets/readme/slam_dynamic_mission.mp4 -frames:v 1 assets/readme/slam_dynamic_mission_poster.png
+          test -s assets/readme/slam_dynamic_mission.gif
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("README.md")
+          text = p.read_text()
+          replacement = """<!-- SLAM_MISSION_MEDIA_START -->
+          <p align="center">
+            <a href="assets/readme/slam_dynamic_mission.mp4"><img src="assets/readme/slam_dynamic_mission.gif" alt="Actual Gazebo Harmonic and RViz2 autonomous SLAM navigation screen capture" width="100%" /></a>
+          </p>
+
+          **[Watch the full original MP4 (1600 × 900, 92.3 s)](assets/readme/slam_dynamic_mission.mp4)** · [Screenshot](assets/readme/slam_dynamic_mission_poster.png) · [Mission report](assets/readme/slam_dynamic_mission_report.json)
+
+          The looping preview is a 25-second excerpt of the same original desktop capture; no simulated animation or reconstructed trajectory is substituted.
+          <!-- SLAM_MISSION_MEDIA_END -->"""
+          text, n = re.subn(r"<!-- SLAM_MISSION_MEDIA_START -->.*?<!-- SLAM_MISSION_MEDIA_END -->", lambda _: replacement, text, flags=re.S)
+          assert n == 1
+          p.write_text(text)
+          PY
+      - name: Publish media and README to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md assets/readme/slam_dynamic_mission.mp4 assets/readme/slam_dynamic_mission.gif assets/readme/slam_dynamic_mission_poster.png assets/readme/slam_dynamic_mission_report.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish actual autonomous Gazebo and RViz2 mission in README"
+            git push origin HEAD:main
+          fi
