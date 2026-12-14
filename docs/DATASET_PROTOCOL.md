@@ -1,0 +1,36 @@
+# Dataset acquisition and evidence protocol
+
+## EuRoC (first target)
+Official archive: https://www.research-collection.ethz.ch/items/bcaf173e-5dac-484b-bc37-faf97a594f1f
+DOI: 10.3929/ethz-b-000690084. The ETH collection now supplies grouped
+archives (Machine Hall approximately 12 GB). Download the archive, extract
+the ASL sequence MH_01_easy (not the ROS bag), and place it under
+`datasets/euroc/MH_01_easy/mav0/`. If archives are nested, extract the inner
+sequence ZIP too. Keep downloaded data outside Git; observe noncommercial
+use restrictions and cite the original dataset.
+
+```bash
+python scripts/audit_euroc.py --sequence datasets/euroc/MH_01_easy --output results/euroc/MH_01_easy/audit.json
+python scripts/run_euroc.py --sequence datasets/euroc/MH_01_easy
+```
+
+The audit checks timestamp order, image-file presence, stereo pairs, calibration
+rigid transforms, and overlapping GT/IMU intervals. It is not a VIO benchmark.
+Use integer nanoseconds until subtracting the time origin. Never use future
+ground truth in an estimator; use only for initialization if explicitly
+declared and for offline evaluation. Ground truth poses may require frame
+conversion. Commit a manifest with exact sequence, checksums, parameters,
+software revision, association policy, alignment, and actual output metrics.
+
+## TUM-VI
+https://cvg.cit.tum.de/data/datasets/visual-inertial-dataset
+Start with room sequences, validate available GT intervals and use the correct
+fisheye model. Do not extrapolate GT over long sequences. Adapter pending.
+
+## UZH-FPV
+https://fpv.ifi.uzh.ch/datasets/
+Stress test with public ground truth only; some benchmark GT is withheld.
+Adapter pending.
+
+See configs/dataset_registry.yaml for a proposed sequence-level split. Keep
+held-out sequences frozen and do not tune on test results.
