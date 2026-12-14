@@ -46,7 +46,8 @@ jobs:
       - name: Validate experiment manifest
         run: |
           python scripts/list_experiments.py --manifest experiments/experiments.yaml --format markdown
-          python scripts/run_experiment.py synthetic_nominal_seed_7 --dry-run
+          python scripts/run_experiment.py native_stress_nominal --dry-run
+          python scripts/run_experiment.py synthetic_nominal_seed_7 --manifest experiments/legacy_synthetic.yaml --dry-run
 
       - name: Validate example benchmark table generation
         run: |
