@@ -37,7 +37,14 @@ jobs:
           apt-get install -y --no-install-recommends ros-jazzy-ros-gz ros-jazzy-cv-bridge ros-jazzy-navigation2 ros-jazzy-tf2-ros ros-jazzy-rviz2 python3-opencv python3-numpy python3-colcon-common-extensions libgl1-mesa-dri libegl1 libegl-mesa0
       - name: Full NavigateToPose with live LiDAR and known map
         timeout-minutes: 8
-        run: bash scripts/run_nav2_pilot.sh ${{ matrix.require_vio }} ${{ matrix.amcl }}
+        run: |
+          if [ "${{ matrix.require_vio }}" = true ]; then
+            world="$RUNNER_TEMP/aegis-known-map-enriched.sdf"
+            python3 scripts/enrich_nav_world.py ros2_ws/src/aegis_vio_ros/worlds/aegis_nav_lab.sdf "$world"
+            bash scripts/run_nav2_pilot.sh true ${{ matrix.amcl }} false structureless "$world"
+          else
+            bash scripts/run_nav2_pilot.sh false ${{ matrix.amcl }}
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

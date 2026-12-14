@@ -39,6 +39,7 @@ class Pilot(Node):
         self.obstacle_schedule = obstacle_schedule
         self.nav = ActionClient(self, NavigateToPose, "/navigate_to_pose")
         self.plans = []
+        self.plan_metadata = []
         self.amcl_seen = False
         self.map_seen = False
         self.generated_map = None
@@ -109,6 +110,8 @@ class Pilot(Node):
         if msg.header.frame_id == "map" and len(msg.poses) >= 2:
             self.path = [[v.pose.position.x, v.pose.position.y] for v in msg.poses]
             self.plans.append(self.path)
+            self.plan_metadata.append((msg.header.stamp.sec*10**9 + msg.header.stamp.nanosec,
+                                       self.get_clock().now().nanoseconds, msg.header.frame_id))
 
     def on_amcl(self, _):
         self.amcl_seen = True
@@ -271,6 +274,15 @@ def main():
         path = np.asarray(node.path, float)
         goal_error = float(np.linalg.norm(gt[-1, 1:3]-GOAL)) if len(gt) else None
         clearance = float(box_clearance(gt[:, 1:3]).min()) if len(gt) else None
+        # Preserve every plan, including failed plans, for offline frame/map investigation.
+        with (args.output/"plan_clearance.csv").open("w", newline="") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(["plan_index", "stamp_ns", "receipt_ns", "frame_id",
+                             "min_sampled_box_clearance_m", "min_x", "min_y"])
+            for index, (plan, metadata) in enumerate(zip(node.plans, node.plan_metadata)):
+                distances = box_clearance(plan)
+                nearest = int(np.argmin(distances))
+                writer.writerow([index, *metadata, float(distances[nearest]), *plan[nearest]])
         path_clearance = min(float(box_clearance(p).min()) for p in node.plans) if node.plans else None
         map_stats = None
         if args.slam and node.generated_map is not None:

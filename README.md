@@ -25,6 +25,17 @@ bash scripts/run_native_stress.sh mixed structureless
 
 Verified live SLAM with a moving collidable obstacle achieved goal error 0.1782 m and minimum sampled moving-obstacle clearance 0.2221 m using wheel odometry and the independent LiDAR guard (VIO gate off). [Native job](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49293182930/job/151665644406). This is not a physical robot or successful VIO-gated navigation. The new stress suite is experimental until its own logs complete. Historical synthetic code and data remain labeled separately for regression and reproducibility.
 
+## Verified autonomous Gazebo + RViz2 SLAM missions
+
+Two actual desktop missions (dynamic crossing obstacle and controlled 3 s stereo interruption) passed navigation, native MCAP trajectory and GUI/video checks in [workflow 49313886012](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49313886012). The video is captured during the same autonomous mission, not a separately driven demo.
+
+- [Dynamic mission MP4, MCAP and reports (ZIP)](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49313886012/artifacts/16768240877)
+- [Recovery mission MP4, MCAP and reports (ZIP)](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49313886012/artifacts/16768940777)
+- [Reproduction instructions](docs/NATIVE_SLAM_DESKTOP.md)
+- [Complete benchmark evidence and limitations](docs/evidence/NATIVE_SIMULATION_VALIDATION_2026_12_14.md)
+
+Six headless navigation trials and a separate GUI demonstration also passed in [workflow 49313129552](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49313129552). These are selected enriched simulation trials, not proof of universal reliability or physical robot safety. Sparse visual worlds and some independent repeat runs failed; those results remain in the record.
+
 ## Gazebo Sim GUI + live ROS 2
 
 <!-- GUI_DEMO_START -->

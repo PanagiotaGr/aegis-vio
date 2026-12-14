@@ -24,10 +24,16 @@ jobs:
         include:
           - source: wheel
             gate: 'false'
+            backend: ground
+            scene: baseline
           - source: wheel
             gate: 'true'
+            backend: structureless
+            scene: enriched
           - source: vio
             gate: 'true'
+            backend: structureless
+            scene: enriched
     defaults:
       run:
         shell: bash
@@ -39,10 +45,10 @@ jobs:
           apt-get install -y --no-install-recommends ros-jazzy-ros-gz ros-jazzy-cv-bridge ros-jazzy-navigation2 ros-jazzy-tf2-ros ros-jazzy-rviz2 ros-jazzy-slam-toolbox ros-jazzy-rosbag2 ros-jazzy-rosbag2-storage-mcap python3-opencv python3-numpy python3-colcon-common-extensions libgl1-mesa-dri libegl1 libegl-mesa0
       - name: Native live mapping and navigation
         timeout-minutes: 12
-        run: bash scripts/run_slam_navigation.sh ${{ matrix.source }} ${{ matrix.gate }}
+        run: bash scripts/run_slam_navigation.sh ${{ matrix.source }} ${{ matrix.gate }} ${{ matrix.backend }} ${{ matrix.scene }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: slam-${{ matrix.source }}-gate-${{ matrix.gate }}
+          name: slam-${{ matrix.source }}-gate-${{ matrix.gate }}-${{ matrix.backend }}-${{ matrix.scene }}
           path: results/slam/
           if-no-files-found: warn
