@@ -1,6 +1,6 @@
 """Select wheel or experimental VIO odometry, never ground truth."""
 import math
-from collections import deque
+from aegis_vio.navigation.scan_sync import ScanSync
 
 import rclpy
 from geometry_msgs.msg import TransformStamped
@@ -25,10 +25,7 @@ class Relay(Node):
             raise ValueError("odom_source must be wheel or vio")
         self.last_stamp = -1
         self.source = source
-        self.pending_scans = deque()
-        self.last_scan_stamp = -1
-        self.scan_dropped = 0
-        self.scan_forwarded = 0
+        self.sync = ScanSync()
         self.create_timer(5., self.log_sync)
         self.create_subscription(Odometry, "/wheel/odom" if source == "wheel" else "/aegis/odom", self.odom, qos_profile_sensor_data)
         self.create_subscription(LaserScan, "/scan_raw", self.scan, qos_profile_sensor_data)
@@ -74,32 +71,20 @@ class Relay(Node):
             self.slam_scan_pub.publish(msg)
             return
         stamp = msg.header.stamp.sec * 10**9 + msg.header.stamp.nanosec
-        if stamp <= self.last_scan_stamp:
-            self.scan_dropped += 1
-            return
-        self.last_scan_stamp = stamp
-        self.pending_scans.append((stamp, msg))
-        # Bounded by message count and time even if VIO stops producing odometry.
-        while self.pending_scans and (len(self.pending_scans) > 20 or stamp - self.pending_scans[0][0] > 2_000_000_000):
-            self.pending_scans.popleft()
-            self.scan_dropped += 1
+        self.sync.append(stamp, msg)
         self.flush_scans()
 
     def flush_scans(self):
-        now = self.get_clock().now().nanoseconds
-        while self.pending_scans and self.pending_scans[0][0] <= self.last_stamp:
-            stamp, msg = self.pending_scans.popleft()
-            # Never refresh stale scans by rewriting their original timestamp.
-            if not 0 <= now - stamp < 500_000_000:
-                self.scan_dropped += 1
-                continue
+        for _, msg in self.sync.release(self.last_stamp, self.get_clock().now().nanoseconds):
             self.slam_scan_pub.publish(msg)
-            self.scan_forwarded += 1
 
     def log_sync(self):
         if self.source == "vio":
-            self.get_logger().info(f"scan_sync queued={len(self.pending_scans)} forwarded={self.scan_forwarded} dropped={self.scan_dropped} last_odom_ns={self.last_stamp} last_scan_ns={self.last_scan_stamp}")
-
+            self.flush_scans()
+            self.get_logger().info(
+                f"scan_sync queued={len(self.sync.pending)} forwarded={self.sync.forwarded} "
+                f"dropped={self.sync.dropped} last_odom_ns={self.last_stamp} "
+                f"last_scan_ns={self.sync.latest_scan}")
 
 def main():
     rclpy.init()
