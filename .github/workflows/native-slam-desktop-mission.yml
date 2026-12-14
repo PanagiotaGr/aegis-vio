@@ -2,13 +2,14 @@ name: Native Gazebo Harmonic SLAM VIO desktop missions
 on:
   workflow_dispatch:
   push:
-    branches: [research/native-slam-desktop-mission]
+    branches: [main, research/native-slam-desktop-mission, fix/native-navigation-regressions]
     paths:
       - '.github/workflows/native-slam-desktop-mission.yml'
       - 'scripts/run_slam_desktop_mission.sh'
       - 'scripts/run_slam_navigation.sh'
       - 'scripts/run_dynamic_navigation.sh'
       - 'ros2_ws/src/aegis_vio_ros/config/nav2_lab.rviz'
+      - 'ros2_ws/src/aegis_vio_ros/aegis_vio_ros/**'
 permissions:
   contents: read
 jobs:

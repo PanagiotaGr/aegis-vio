@@ -96,7 +96,7 @@ def main():
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
     except rclpy_implementation.RCLError as exc:
-        if node.context.ok() or "context is invalid" not in str(exc):
+        if node.context.ok() or not any(message in str(exc) for message in ("context is invalid", "context is not valid")):
             raise
     finally:
         node.destroy_node()

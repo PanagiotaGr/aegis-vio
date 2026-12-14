@@ -205,7 +205,7 @@ class Estimator(Node):
         except Exception as exc:
             # A publisher can race context invalidation during normal teardown.
             if (isinstance(exc, rclpy_implementation.RCLError)
-                    and not self.context.ok() and "context is invalid" in str(exc)):
+                    and not self.context.ok() and any(message in str(exc) for message in ("context is invalid", "context is not valid"))):
                 raise
             self.failed = True
             self.failure_reason = f"{exc}; event_ns={t} kind={kind} state_ns={self.engine.time_ns} latest_imu_ns={self.latest_imu}"
@@ -263,7 +263,7 @@ def main():
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
     except rclpy_implementation.RCLError as exc:
-        if node.context.ok() or "context is invalid" not in str(exc):
+        if node.context.ok() or not any(message in str(exc) for message in ("context is invalid", "context is not valid")):
             raise
     finally:
         node.destroy_node()

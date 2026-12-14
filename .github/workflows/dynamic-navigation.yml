@@ -20,7 +20,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        gate: ['false', 'true']
+        include:
+          - gate: 'false'
+            backend: ground
+            scene: baseline
+          - gate: 'true'
+            backend: structureless
+            scene: enriched
     defaults:
       run:
         shell: bash
@@ -32,10 +38,10 @@ jobs:
           apt-get install -y --no-install-recommends ros-jazzy-ros-gz ros-jazzy-cv-bridge ros-jazzy-navigation2 ros-jazzy-tf2-ros ros-jazzy-rviz2 ros-jazzy-slam-toolbox ros-jazzy-rosbag2 ros-jazzy-rosbag2-storage-mcap python3-opencv python3-numpy python3-colcon-common-extensions libgl1-mesa-dri libegl1 libegl-mesa0
       - name: Run moving obstacle with live SLAM and physical collision geometry
         timeout-minutes: 12
-        run: bash scripts/run_dynamic_navigation.sh wheel ${{ matrix.gate }}
+        run: bash scripts/run_dynamic_navigation.sh wheel ${{ matrix.gate }} ${{ matrix.backend }} ${{ matrix.scene }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-dynamic-gate-${{ matrix.gate }}
+          name: native-dynamic-gate-${{ matrix.gate }}-${{ matrix.backend }}-${{ matrix.scene }}
           path: results/dynamic/
           if-no-files-found: warn
