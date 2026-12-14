@@ -14,6 +14,8 @@ export ROS_DOMAIN_ID=73
 export GZ_PARTITION=aegis_ci
 export ROS_LOG_DIR="$ROOT/results/gazebo/ros_logs"
 mkdir -p "$ROS_LOG_DIR"
+BAG_PATH="$ROOT/results/gazebo/bag_$(date +%s)_$"
+rm -f "$ROOT/results/gazebo/report.json"
 cd ros2_ws
 colcon build --packages-select aegis_vio_ros
 source install/setup.bash
@@ -41,13 +43,7 @@ cleanup() {
   stop_group "$bagger"
   stop_group "$launcher"
   echo "=== ROS bag integrity ==="
-  local bag_found=0
-  for bag in results/gazebo/bag_*/; do
-    if [ -f "$bag/metadata.yaml" ] && timeout 15s ros2 bag info "$bag"; then
-      bag_found=1
-    fi
-  done
-  if [ "$bag_found" -ne 1 ]; then
+  if ! [ -f "$BAG_PATH/metadata.yaml" ] || ! timeout --kill-after=5s 15s ros2 bag info "$BAG_PATH"; then
     echo "Missing or unreadable finalized ROS bag"
     if [ "$status" -eq 0 ]; then status=1; fi
   fi
@@ -63,7 +59,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-setsid ros2 bag record --storage mcap -o "$ROOT/results/gazebo/bag_$(date +%s)" /clock /camera/left/image_raw /camera/right/image_raw /imu/data /aegis/odom /aegis/risk /aegis/visual_updates /aegis/visual_dropout /aegis/requested_cmd_vel /cmd_vel /ground_truth/odom /wheel/odom >results/gazebo/bag.log 2>&1 &
+setsid ros2 bag record --storage mcap -o "$BAG_PATH" /clock /camera/left/image_raw /camera/right/image_raw /imu/data /aegis/odom /aegis/risk /aegis/visual_updates /aegis/visual_dropout /aegis/requested_cmd_vel /cmd_vel /ground_truth/odom /wheel/odom >results/gazebo/bag.log 2>&1 &
 bagger=$!
 setsid ros2 launch aegis_vio_ros gazebo.launch.py backend:="$BACKEND" >results/gazebo/launch.log 2>&1 &
 launcher=$!
