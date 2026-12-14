@@ -2,7 +2,6 @@
 import heapq
 import itertools
 import time
-import math
 
 import cv2
 import numpy as np
@@ -20,6 +19,7 @@ from aegis_vio.estimation.ground_inertial import GroundConstrainedInertial
 from aegis_vio.estimation.stereo_inertial import StereoInertial
 from aegis_vio.estimation.structureless_inertial import StructurelessInertial
 from aegis_vio.frontend.stereo_vo import StereoVO
+from aegis_vio.navigation.estimate_health import effective_risk, fresh_stamp, imu_gap_valid
 
 
 def stamp_ns(header):
@@ -67,6 +67,8 @@ class Estimator(Node):
         self.counter = itertools.count()
         self.latest_imu = None
         self.imu_received = 0
+        self.last_processed_imu = None
+        self.max_processed_imu_gap_ns = 0
         self.max_imu_arrival_gap_ns = 0
         self.late_events = 0
         self.failure_reason = None
@@ -101,22 +103,27 @@ class Estimator(Node):
             f"accepted={self.engine.visual_updates} quality={self.engine.quality:.3f} "
             f"risk={self.effective_risk():.3f} failed={self.failed} "
             f"imu_received={self.imu_received} max_imu_arrival_gap_ns={self.max_imu_arrival_gap_ns} "
-            f"late_events={self.late_events} event_queue={len(self.events)} failure={self.failure_reason!r} "
+            f"late_events={self.late_events} event_queue={len(self.events)} "
+            f"max_processed_imu_gap_ns={self.max_processed_imu_gap_ns} failure={self.failure_reason!r} "
             f"visual_age_s={age:.3f} position_cov_trace_m2={trace:.6g} "
             f"estimate_lag_s={lag:.3f} nis={self.engine.nis} "
             f"nis_dof={getattr(self.engine, 'nis_dof', 3)} "
             f"frontend={self.engine.vo.frame_diagnostics}")
 
     def effective_risk(self):
-        now = self.get_clock().now().nanoseconds
-        if self.failed or self.latest_imu is None or self.engine.time_ns is None:
-            return 1.0
-        if not (0 <= now-self.latest_imu < 500_000_000 and 0 <= now-self.engine.time_ns < 500_000_000):
-            return 1.0
-        risk = self.engine.risk()
-        return float(risk) if math.isfinite(risk) and 0 <= risk <= 1 else 1.0
+        raw = 1.0 if self.failed else self.engine.risk()
+        return effective_risk(raw, self.failed, self.get_clock().now().nanoseconds,
+                              self.latest_imu, self.engine.time_ns)
 
     def enqueue(self, t, kind, value):
+        if self.failed:
+            return
+        if len(self.events) >= 512:
+            self.failed = True
+            self.failure_reason = "Sensor event queue exceeded 512 entries; reinitialization required"
+            self.events.clear()
+            self.get_logger().error(self.failure_reason)
+            return
         heapq.heappush(self.events, (t, kind, next(self.counter), value))
 
     def on_imu(self, msg):
@@ -158,7 +165,14 @@ class Estimator(Node):
                     self.late_events += 1
                     continue
                 if kind == 0:
+                    if self.last_processed_imu is not None:
+                        if t == self.last_processed_imu:
+                            continue
+                        self.max_processed_imu_gap_ns = max(self.max_processed_imu_gap_ns, t-self.last_processed_imu)
+                    if not imu_gap_valid(self.last_processed_imu, t):
+                        raise ValueError(f'IMU continuity failure: previous={self.last_processed_imu} current={t}')
                     self.engine.push_imu(t, *value)
+                    self.last_processed_imu = t
                     self.last_gyro = np.asarray(value[1], dtype=float)
                     if self.origin is None:
                         self.origin = t
@@ -190,7 +204,7 @@ class Estimator(Node):
         self.dropout_pub.publish(Bool(data=bool(active)))
         if self.engine.time_ns is None or self.failed:
             return
-        if not 0 <= self.get_clock().now().nanoseconds-self.engine.time_ns < 500_000_000:
+        if not fresh_stamp(self.get_clock().now().nanoseconds, self.engine.time_ns):
             return
         s = self.engine.ekf.state
         msg = Odometry()
