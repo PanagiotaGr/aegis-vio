@@ -1,0 +1,31 @@
+{
+  "duration_complete": true,
+  "camera_frames": {
+    "observer": 42,
+    "left": 133,
+    "right": 133
+  },
+  "exact_stereo_pairs": 133,
+  "imu_messages": 1326,
+  "visual_updates": 39,
+  "gt_samples": 390,
+  "estimate_samples": 259,
+  "gt_displacement_m": 0.8253476944825093,
+  "moving_command_seen": true,
+  "zero_command_during_dropout": true,
+  "image_error": null,
+  "passed": true,
+  "evidence": "native_gazebo_gui_ros2_experiment",
+  "source_revision": "7db695bba456ffc10113d0c304994a1c450ba39c",
+  "error": null,
+  "desktop_capture": "actual Gazebo Sim GUI and live ROS 2 terminal via X11",
+  "desktop_frames": 199,
+  "desktop_fps": 12.0,
+  "desktop_duration_s": 16.583333333333332,
+  "desktop_media_sha256": {
+    "gazebo_gui.mp4": "2f08c56499c7668cdc432093481af4a163c7ff1af8746ba0ffb9599377e66995",
+    "gazebo_gui.gif": "ee9e0c339bfad3d46d5723e50a1bcd2157057967b2341c476b338a565fcfed02",
+    "gazebo_gui_poster.png": "7c7e5fb939412bec54169a45a0a17cbe91be4d234577e86882d88c87108e1ea2",
+    "gui_windows.txt": "a97847eb3317027c02850a392b85a6d6d516e25f360a46d7e078ca5a3c591f31"
+  }
+}

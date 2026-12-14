@@ -17,9 +17,17 @@ production or safety-certified navigation stack.
 ## Gazebo Sim GUI + live ROS 2
 
 <!-- GUI_DEMO_START -->
-The native desktop recording workflow opens the actual Gazebo Sim GUI and a live
-ROS 2 CLI terminal. It publishes screen-captured video only after a new successful
-run. [GUI capture workflow](https://github.com/PanagiotaGr/aegis-vio/actions/workflows/gazebo-gui-demo.yml).
+<p align="center">
+  <a href="assets/readme/gazebo_gui.mp4"><img src="assets/readme/gazebo_gui.gif" alt="Actual Gazebo Sim GUI and live ROS 2 terminal" width="100%" /></a>
+</p>
+
+**[Watch the full Gazebo desktop recording (1600 × 900)](assets/readme/gazebo_gui.mp4)** ·
+[Run report](assets/readme/gazebo_gui_report.json) ·
+[X11 window inventory](assets/readme/gui_windows.txt).
+
+Actual screen capture of Gazebo Sim and ROS 2 Jazzy CLI, using a virtual X11
+display in CI. The robot is driven by the live estimator-health command guard.
+This is not a successful Nav2 goal-navigation demonstration.
 <!-- GUI_DEMO_END -->
 
 ## Native ROS 2 / Gazebo sensor demonstration
