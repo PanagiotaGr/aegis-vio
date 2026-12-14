@@ -1,0 +1,42 @@
+name: Native Gazebo Harmonic SLAM VIO desktop missions
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/native-slam-desktop-mission]
+    paths:
+      - '.github/workflows/native-slam-desktop-mission.yml'
+      - 'scripts/run_slam_desktop_mission.sh'
+      - 'scripts/run_slam_navigation.sh'
+      - 'scripts/run_dynamic_navigation.sh'
+      - 'ros2_ws/src/aegis_vio_ros/config/nav2_lab.rviz'
+permissions:
+  contents: read
+jobs:
+  desktop-mission:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [recovery, dynamic]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install official ROS 2 Jazzy Gazebo Harmonic SLAM Nav2 RViz and capture
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ros-jazzy-ros-gz ros-jazzy-cv-bridge ros-jazzy-navigation2 ros-jazzy-tf2-ros ros-jazzy-rviz2 ros-jazzy-slam-toolbox ros-jazzy-rosbag2 ros-jazzy-rosbag2-storage-mcap python3-opencv python3-numpy python3-colcon-common-extensions libgl1-mesa-dri libegl1 libegl-mesa0 ffmpeg xvfb xauth openbox wmctrl libxcb-cursor0
+      - name: Record actual autonomous navigation mission in Gazebo and RViz
+        timeout-minutes: 18
+        run: |
+          bash -n scripts/run_slam_desktop_mission.sh scripts/run_slam_navigation.sh scripts/run_dynamic_navigation.sh
+          xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX +render -noreset' bash scripts/run_slam_desktop_mission.sh "${{ matrix.scenario }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-slam-desktop-${{ matrix.scenario }}
+          path: results/
+          if-no-files-found: error

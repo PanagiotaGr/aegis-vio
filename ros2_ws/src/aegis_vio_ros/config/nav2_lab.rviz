@@ -11,7 +11,7 @@ Visualization Manager:
       Enabled: true
       Plane Cell Count: 20
     - Class: rviz_default_plugins/Map
-      Name: Known map
+      Name: Live SLAM occupancy map
       Enabled: true
       Topic:
         Value: /map
@@ -35,6 +35,15 @@ Visualization Manager:
       Color: 20; 230; 80
       Line Style: Billboards
       Line Width: 0.05
+    - Class: rviz_default_plugins/Odometry
+      Name: VIO navigation odometry
+      Enabled: true
+      Topic:
+        Value: /nav/odom
+        Reliability Policy: Reliable
+      Keep: 100
+      Position Tolerance: 0.05
+      Angle Tolerance: 0.1
     - Class: rviz_default_plugins/TF
       Name: Robot TF
       Enabled: true
