@@ -1,0 +1,66 @@
+name: Native Gazebo VIO mission and trajectory validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/native-simulation-trajectory-validation]
+    paths:
+      - '.github/workflows/native-simulation-validation.yml'
+permissions:
+  contents: read
+jobs:
+  simulation:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - scenario: baseline
+            dropout: 'false'
+            duration: '0.0'
+          - scenario: dropout-2s
+            dropout: 'true'
+            duration: '2.0'
+          - scenario: dropout-3s
+            dropout: 'true'
+            duration: '3.0'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native ROS 2 Gazebo Nav2 SLAM and MCAP
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ros-jazzy-ros-gz ros-jazzy-cv-bridge ros-jazzy-navigation2 ros-jazzy-tf2-ros ros-jazzy-rviz2 ros-jazzy-slam-toolbox ros-jazzy-rosbag2 ros-jazzy-rosbag2-storage-mcap python3-opencv python3-numpy python3-colcon-common-extensions libgl1-mesa-dri libegl1 libegl-mesa0
+      - name: Run actual physics and autonomous mission, evaluate recorded data
+        timeout-minutes: 15
+        env:
+          AEGIS_NAV_DROPOUT: ${{ matrix.dropout }}
+          AEGIS_NAV_DROPOUT_START_S: '12.0'
+          AEGIS_NAV_DROPOUT_DURATION_S: ${{ matrix.duration }}
+        run: |
+          out=results/slam/vio-vio-true-structureless-enriched
+          if [ "$AEGIS_NAV_DROPOUT" = true ]; then
+            out="$out-dropout-12.0-$AEGIS_NAV_DROPOUT_DURATION_S"
+          fi
+          mission_status=0
+          bash scripts/run_slam_navigation.sh vio true structureless enriched || mission_status=$?
+          source /opt/ros/jazzy/setup.bash
+          export PYTHONPATH="$PWD:${PYTHONPATH:-}"
+          trajectory_status=0
+          python3 scripts/evaluate_nav_trajectory.py "$out" || trajectory_status=$?
+          recovery_status=0
+          if [ "$AEGIS_NAV_DROPOUT" = true ]; then
+            python3 scripts/evaluate_nav_dropout.py "$out" || recovery_status=$?
+          fi
+          mkdir -p "$out"
+          printf 'mission=%s\ntrajectory=%s\nrecovery=%s\n' "$mission_status" "$trajectory_status" "$recovery_status" | tee "$out/validation_status.txt" >> "$GITHUB_STEP_SUMMARY"
+          test "$mission_status" = 0 && test "$trajectory_status" = 0 && test "$recovery_status" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-simulation-${{ matrix.scenario }}
+          path: results/slam/
+          if-no-files-found: error
