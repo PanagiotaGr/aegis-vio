@@ -19,6 +19,7 @@ from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Float64, Float64MultiArray, UInt64
 
 from aegis_vio.navigation.scan_guard import box_clearance
+from aegis_vio.navigation.dynamic_clearance import moving_clearance
 
 GOAL = (2.2, 0.)
 
@@ -50,6 +51,12 @@ class Pilot(Node):
         self.risks, self.visual_updates = [], []
         self.create_subscription(Float64, "/aegis/risk", self.on_risk, 10)
         self.create_subscription(UInt64, "/aegis/visual_updates", self.on_visual_updates, 10)
+        self.obstacle_gt = []
+        self.crossing_start = None
+        self.crossing_end = None
+        self.obstacle_cmd = self.create_publisher(Twist, "/crossing_obstacle/cmd_vel", 10)
+        self.create_subscription(Odometry, "/crossing_obstacle/ground_truth", self.on_obstacle, qos_profile_sensor_data)
+        self.create_timer(.1, self.crossing_tick)
         self.scan_count = 0
         self.front_obstacle = False
         self.wheel_seen = False
@@ -64,6 +71,22 @@ class Pilot(Node):
         self.create_subscription(OccupancyGrid, "/global_costmap/costmap", self.on_map, retained)
         self.create_subscription(Float64MultiArray, "/aegis/nav_guard_diagnostics",
                                  self.on_guard, 10)
+
+    def on_obstacle(self, msg):
+        t = msg.header.stamp
+        p = msg.pose.pose.position
+        self.obstacle_gt.append([t.sec*10**9+t.nanosec,p.x,p.y,p.z])
+
+    def crossing_tick(self):
+        if self.crossing_start is None:
+            return
+        elapsed = (self.get_clock().now().nanoseconds-self.crossing_start)*1e-9
+        cmd = Twist()
+        if 0 <= elapsed < 12.:
+            cmd.linear.y = .25
+        elif elapsed >= 12. and self.crossing_end is None:
+            self.crossing_end = self.get_clock().now().nanoseconds
+        self.obstacle_cmd.publish(cmd)
 
     def on_generated_map(self, msg):
         if msg.header.frame_id == "map" and len(msg.data) == msg.info.width * msg.info.height:
@@ -166,6 +189,7 @@ def main():
     p.add_argument("--require-vio", choices=("true", "false"), default="false")
     p.add_argument("--use-amcl", choices=("true", "false"), default="true")
     p.add_argument("--slam", action="store_true")
+    p.add_argument("--dynamic", action="store_true")
     p.add_argument("--odom-source", choices=("wheel", "vio"), default="wheel")
     args, ros_args = p.parse_known_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -180,7 +204,8 @@ def main():
             ready = (node.nav.server_is_ready() and node.map_seen
                      and (args.use_amcl == "false" or node.amcl_seen)
                      and node.wheel_seen and node.front_obstacle and node.scan_count >= 10
-                     and (not args.slam or node.generated_map is not None))
+                     and (not args.slam or node.generated_map is not None)
+                     and (not args.dynamic or len(node.obstacle_gt) >= 10))
             if ready:
                 ready_at = ready_at or time.monotonic()
                 if time.monotonic()-ready_at >= 3:
@@ -201,6 +226,8 @@ def main():
         active = wait(node, node.nav.send_goal_async(request), time.monotonic()+15)
         if not active.accepted:
             raise RuntimeError("NavigateToPose rejected goal")
+        if args.dynamic:
+            node.crossing_start = node.get_clock().now().nanoseconds
         response = wait(node, active.get_result_async(), time.monotonic()+180)
         status = int(response.status)
         active = None
@@ -213,7 +240,9 @@ def main():
                 wait(node, active.cancel_goal_async(), time.monotonic()+5)
             except Exception:
                 pass
+        node.obstacle_cmd.publish(Twist())
         for name, rows, header in (
+            ("obstacle_ground_truth", node.obstacle_gt, ["timestamp_ns", "x", "y", "z"]),
             ("ground_truth", node.gt, ["timestamp_ns", "x", "y", "z"]),
             ("commands", node.commands, ["timestamp_ns", "v", "w"]),
             ("nav2_path", node.path, ["x", "y"]),
@@ -246,7 +275,16 @@ def main():
                          "free_cells": int(np.count_nonzero(grid == 0)),
                          "occupied_cells": int(np.count_nonzero(grid >= 65)),
                          "unknown_cells": int(np.count_nonzero(grid < 0))}
-        result = {"evidence": "native_nav2_planner_controller_gazebo_lidar",
+        dynamic_stats = None
+        if args.dynamic and node.crossing_start is not None:
+            try:
+                robot_rows = [r for r in node.gt if r[0] >= node.crossing_start]
+                obstacle_rows = [r for r in node.obstacle_gt if r[0] >= node.crossing_start]
+                dynamic_stats = moving_clearance(robot_rows, obstacle_rows)
+            except ValueError as exc:
+                dynamic_stats = {"error": str(exc)}
+        result = {"dynamic_obstacle": dynamic_stats,
+                  "evidence": "native_nav2_planner_controller_gazebo_lidar",
                   "controller": "regulated_pure_pursuit", "guard_diagnostic_samples": len(node.guard_diagnostics),
                   "localization_source": (f"slam_toolbox_{args.odom_source}" if args.slam else
                                           "amcl_lidar_map" if args.use_amcl == "true" else "wheel_odometry_known_map"),
@@ -274,6 +312,14 @@ def main():
                                     result["vio_risk_samples"] > 0 and result["accepted_visual_updates"] > 0))
                                 and (not args.slam or (map_stats is not None and
                                      map_stats["free_cells"] > 100 and map_stats["occupied_cells"] > 10)))
+        if args.dynamic:
+            result["passed"] = bool(result["passed"] and dynamic_stats is not None
+                and "error" not in dynamic_stats and node.crossing_end is not None
+                and dynamic_stats["association_fraction"] >= .95
+                and dynamic_stats["obstacle_y_span_m"] >= 2.0
+                and dynamic_stats["obstacle_crossed_y_zero"]
+                and dynamic_stats["min_center_distance_m"] <= 1.0
+                and dynamic_stats["min_sampled_clearance_m"] >= 0.)
         (args.output/"report.json").write_text(json.dumps(result, indent=2, allow_nan=False)+"\n")
         print(json.dumps(result, indent=2, allow_nan=False), flush=True)
         node.destroy_node()
