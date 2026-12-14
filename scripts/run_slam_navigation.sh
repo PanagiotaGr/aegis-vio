@@ -50,7 +50,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-git rev-parse HEAD >"$OUT/revision.txt"
+git -c safe.directory="$ROOT" rev-parse HEAD >"$OUT/revision.txt"
 setsid ros2 launch aegis_vio_ros slam_nav_lab.launch.py odom_source:="$SOURCE" require_vio:="$MODE" >"$OUT/launch.log" 2>&1 &
 launcher=$!
 setsid ros2 bag record -s mcap -o "$OUT/bag" /clock /scan /imu/data /camera/left/image_raw /camera/right/image_raw /wheel/odom /aegis/odom /nav/odom /tf /tf_static /map /plan /cmd_vel /aegis/requested_cmd_vel /aegis/risk /aegis/visual_updates /aegis/nav_guard_diagnostics /ground_truth/odom >"$OUT/record.log" 2>&1 &
