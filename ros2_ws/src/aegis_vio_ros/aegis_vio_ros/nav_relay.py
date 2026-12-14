@@ -1,4 +1,4 @@
-"""Wheel-odometry navigation baseline; VIO and truth remain separate."""
+"""Select wheel or experimental VIO odometry, never ground truth."""
 import math
 
 import rclpy
@@ -17,7 +17,12 @@ class Relay(Node):
         self.static = StaticTransformBroadcaster(self)
         self.odom_pub = self.create_publisher(Odometry, "/nav/odom", 10)
         self.scan_pub = self.create_publisher(LaserScan, "/scan", qos_profile_sensor_data)
-        self.create_subscription(Odometry, "/wheel/odom", self.odom, qos_profile_sensor_data)
+        self.declare_parameter("odom_source", "wheel")
+        source = self.get_parameter("odom_source").value
+        if source not in ("wheel", "vio"):
+            raise ValueError("odom_source must be wheel or vio")
+        self.last_stamp = -1
+        self.create_subscription(Odometry, "/wheel/odom" if source == "wheel" else "/aegis/odom", self.odom, qos_profile_sensor_data)
         self.create_subscription(LaserScan, "/scan_raw", self.scan, qos_profile_sensor_data)
         transform = TransformStamped()
         transform.header.stamp = self.get_clock().now().to_msg()
@@ -28,8 +33,13 @@ class Relay(Node):
         self.static.sendTransform(transform)
 
     def odom(self, msg):
-        # The Gazebo differential-drive odometry uses its initial axes.
-        # Project onto the planar navigation frame; never read GT here.
+        # Both sources use known initial spawn axes. No GT or wheel fallback.
+        stamp = msg.header.stamp.sec * 10**9 + msg.header.stamp.nanosec
+        p = msg.pose.pose.position
+        q = msg.pose.pose.orientation
+        if stamp <= self.last_stamp or not all(math.isfinite(v) for v in (p.x, p.y, p.z, q.w, q.x, q.y, q.z)):
+            return
+        self.last_stamp = stamp
         q = msg.pose.pose.orientation
         yaw = math.atan2(2*(q.w*q.z+q.x*q.y), 1-2*(q.y*q.y+q.z*q.z))
         msg.header.frame_id, msg.child_frame_id = "odom", "base_link"
