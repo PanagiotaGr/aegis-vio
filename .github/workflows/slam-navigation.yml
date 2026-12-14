@@ -32,7 +32,7 @@ jobs:
       - name: Install native Gazebo Nav2 SLAM and recorder
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends ros-jazzy-ros-gz ros-jazzy-cv-bridge ros-jazzy-navigation2 ros-jazzy-tf2-ros ros-jazzy-rviz2 ros-jazzy-slam-toolbox ros-jazzy-rosbag2-storage-mcap python3-opencv python3-numpy python3-colcon-common-extensions libgl1-mesa-dri libegl1 libegl-mesa0
+          apt-get install -y --no-install-recommends ros-jazzy-ros-gz ros-jazzy-cv-bridge ros-jazzy-navigation2 ros-jazzy-tf2-ros ros-jazzy-rviz2 ros-jazzy-slam-toolbox ros-jazzy-rosbag2 ros-jazzy-rosbag2-storage-mcap python3-opencv python3-numpy python3-colcon-common-extensions libgl1-mesa-dri libegl1 libegl-mesa0
       - name: Native live mapping and navigation
         timeout-minutes: 12
         run: bash scripts/run_slam_navigation.sh ${{ matrix.source }} ${{ matrix.gate }}
