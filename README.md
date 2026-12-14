@@ -14,6 +14,17 @@ stereo vision, inertial state estimation, consistency diagnostics and a
 risk-conditioned motion guard. This is an experimental research system, not a
 production or safety-certified navigation stack.
 
+## Primary experimental protocol: native physics and recorded data
+
+The primary [experiment manifest](experiments/experiments.yaml) now selects native ROS 2/Gazebo runs and recorded EuRoC datasets, not heuristic numerical traces. See [native sensor stress suite](docs/NATIVE_STRESS_SUITE.md) for seven sensor conditions and nine CI cases.
+
+```bash
+bash scripts/run_native_stress.sh nominal structureless
+bash scripts/run_native_stress.sh mixed structureless
+```
+
+Verified live SLAM with a moving collidable obstacle achieved goal error 0.1782 m and minimum sampled moving-obstacle clearance 0.2221 m using wheel odometry and the independent LiDAR guard (VIO gate off). [Native job](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49293182930/job/151665644406). This is not a physical robot or successful VIO-gated navigation. The new stress suite is experimental until its own logs complete. Historical synthetic code and data remain labeled separately for regression and reproducibility.
+
 ## Gazebo Sim GUI + live ROS 2
 
 <!-- GUI_DEMO_START -->
