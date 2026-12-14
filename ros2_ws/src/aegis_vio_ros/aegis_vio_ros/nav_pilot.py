@@ -16,6 +16,7 @@ from rclpy.action import ActionClient
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
+from std_msgs.msg import Float64MultiArray
 
 from aegis_vio.navigation.scan_guard import box_clearance
 
@@ -28,6 +29,7 @@ class Pilot(Node):
         self.plan = ActionClient(self, ComputePathToPose, "/compute_path_to_pose")
         self.follow = ActionClient(self, FollowPath, "/follow_path")
         self.gt, self.commands, self.path = [], [], []
+        self.guard_diagnostics = []
         self.scan_count = 0
         self.front_obstacle = False
         self.wheel_seen = False
@@ -35,6 +37,12 @@ class Pilot(Node):
         self.create_subscription(Odometry, "/nav/odom", self.on_wheel, 10)
         self.create_subscription(LaserScan, "/scan", self.on_scan, qos_profile_sensor_data)
         self.create_subscription(Twist, "/cmd_vel", self.on_cmd, 10)
+        self.create_subscription(Float64MultiArray, "/aegis/nav_guard_diagnostics",
+                                 self.on_guard, 10)
+
+    def on_guard(self, msg):
+        if len(msg.data) == 7:
+            self.guard_diagnostics.append([self.get_clock().now().nanoseconds, *msg.data])
 
     def on_wheel(self, _):
         self.wheel_seen = True
@@ -130,6 +138,9 @@ def main():
             ("ground_truth", node.gt, ["timestamp_ns", "x", "y", "z"]),
             ("commands", node.commands, ["timestamp_ns", "v", "w"]),
             ("nav2_path", node.path, ["x", "y"]),
+            ("guard_diagnostics", node.guard_diagnostics,
+             ["timestamp_ns", "requested_v", "requested_w", "applied_v", "applied_w",
+              "radial_clearance", "forward_clearance", "fresh"]),
         ):
             with (args.output/f"{name}.csv").open("w", newline="") as f:
                 writer = csv.writer(f)
@@ -141,6 +152,7 @@ def main():
         clearance = float(box_clearance(gt[:, 1:3]).min()) if len(gt) else None
         path_clearance = float(box_clearance(path).min()) if len(path) else None
         result = {"evidence": "native_nav2_planner_controller_gazebo_lidar",
+                  "controller": "regulated_pure_pursuit", "guard_diagnostic_samples": len(node.guard_diagnostics),
                   "localization_source": "wheel_odometry", "require_vio": args.require_vio == "true",
                   "goal_xy": GOAL, "action_status": status, "error": error,
                   "scan_messages": node.scan_count, "front_obstacle_observed": node.front_obstacle,

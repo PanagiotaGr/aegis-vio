@@ -7,7 +7,7 @@ from rclpy.clock import Clock, ClockType
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
-from std_msgs.msg import Float64
+from std_msgs.msg import Float64, Float64MultiArray
 
 from aegis_vio.navigation.scan_guard import gated_velocity, laser_clearance
 
@@ -21,6 +21,7 @@ class Guard(Node):
         self.risk_time = self.cmd_time = self.scan_time = -float("inf")
         self.scan_stamp = None
         self.pub = self.create_publisher(Twist, "/cmd_vel", 10)
+        self.diagnostic = self.create_publisher(Float64MultiArray, "/aegis/nav_guard_diagnostics", 10)
         self.create_subscription(Float64, "/aegis/risk", self.on_risk, 10)
         self.create_subscription(Twist, "/aegis/requested_cmd_vel", self.on_cmd, 10)
         self.create_subscription(LaserScan, "/scan", self.on_scan, qos_profile_sensor_data)
@@ -49,6 +50,10 @@ class Guard(Node):
         out = Twist()
         out.linear.x, out.angular.z = v, w
         self.pub.publish(out)
+        # Actual input/output, freshness and clearances for offline diagnosis.
+        self.diagnostic.publish(Float64MultiArray(data=[
+            float(self.request.linear.x), float(self.request.angular.z), v, w,
+            float(self.clearance[0]), float(self.clearance[1]), float(fresh)]))
 
 
 def main():

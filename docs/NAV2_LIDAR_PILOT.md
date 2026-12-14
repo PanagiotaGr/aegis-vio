@@ -1,7 +1,7 @@
 # Native Nav2 / Gazebo LiDAR pilot
 
 This separate research experiment uses Jazzy Nav2 Planner Server (Navfn A*)
-and Controller Server (DWB), managed by the actual Nav2 lifecycle manager,
+and Controller Server (DWB initially, now Regulated Pure Pursuit), managed by the actual Nav2 lifecycle manager,
 with ComputePathToPose and FollowPath actions. The physical Gazebo world
 contains a collidable obstacle at (1.1,0) of size 0.36 x 0.70 m and a 360-degree
 GPU LiDAR. Rolling obstacle and inflation costmaps use actual simulated scan
@@ -39,3 +39,7 @@ claimed until a completed report is verified.
 ## Actual failed native attempt
 
 Run [49263542078, attempt 3](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49263542078) observed 265 LiDAR scans and detected the obstacle. Navfn returned a path intersecting the benchmark box; the controller aborted with failed progress, and the final ground-truth goal error was 1.653 m. The guard prevented sampled footprint overlap (minimum sampled clearance 0.118 m). No goal success or continuous collision-free proof is claimed. Explicit per-source scan height bounds 0–2 m were added to both costmaps because the default source maximum height can exclude elevated returns (see [Nav2 obstacle layer documentation](https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/costmap_2d/costmap_plugins/obstacle/)). This is a hypothesis pending a fresh native run. Original acceptance criteria unchanged.
+
+## Second native attempt and controller change
+
+[Run 49271189108](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49271189108) confirmed that explicit LiDAR height bounds fixed the obstacle-intersecting plan. The path contained 117 poses and sampled clearance was +0.0654 m; actual minimum sampled clearance was +0.4522 m. The controller still aborted for lack of progress, ending 1.9901 m from goal. The recorded applied linear command was zero for most samples, while small angular commands persisted. To test a path-following alternative, the active controller is now the official [Jazzy Regulated Pure Pursuit plugin](https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/controller_plugins/configuring_regulated_pp/) with rotate-to-heading and collision detection enabled. This is a new controller hypothesis, not a proven fix. Guard thresholds and acceptance criteria remain unchanged. The guard now publishes actual requested/applied velocity, scan clearances and freshness for offline diagnosis; the pilot stores these in guard_diagnostics.csv.
