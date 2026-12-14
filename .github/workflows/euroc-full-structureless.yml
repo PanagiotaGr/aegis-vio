@@ -1,0 +1,40 @@
+name: Real EuRoC full-sequence stereo inertial benchmark
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/euroc-full-structureless.yml'
+      - 'scripts/run_euroc_stereo_inertial.py'
+      - 'scripts/download_euroc_room1.py'
+      - 'aegis_vio/estimation/**'
+      - 'aegis_vio/frontend/**'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence: [V1_01_easy, V1_02_medium, V1_03_difficult]
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --no-cache-dir -e . remotezip
+      - name: Fetch real stereo IMU and reference trajectory
+        run: python scripts/download_euroc_room1.py --sequence ${{ matrix.sequence }} --manifest results/euroc/${{ matrix.sequence }}/acquisition.json
+      - name: Full remaining sequence including structureless backend
+        run: |
+          python scripts/run_euroc_stereo_inertial.py --sequence datasets/euroc/${{ matrix.sequence }} --skip-pairs 100 --include-structureless --output-dir results/euroc/${{ matrix.sequence }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: euroc-full-structureless-${{ matrix.sequence }}
+          path: results/euroc/${{ matrix.sequence }}/
+          if-no-files-found: error
