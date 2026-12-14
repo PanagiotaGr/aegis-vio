@@ -1,0 +1,43 @@
+name: Real EuRoC ROS2 MCAP conversion and roundtrip
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/euroc_to_rosbag.py'
+      - '.github/workflows/euroc-rosbag.yml'
+permissions:
+  contents: read
+jobs:
+  conversion:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native ROS bag and image dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ros-jazzy-rosbag2 ros-jazzy-rosbag2-storage-mcap python3-opencv python3-numpy python3-yaml python3-venv
+          python3 -m venv --system-site-packages /tmp/aegis-data
+          /tmp/aegis-data/bin/pip install remotezip
+      - name: Acquire recorded EuRoC source
+        run: |
+          /tmp/aegis-data/bin/python scripts/download_euroc_room1.py --sequence V1_02_medium --manifest results/euroc_rosbag/acquisition.json
+      - name: Convert all overlapping raw measurements and verify native MCAP
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          python3 scripts/euroc_to_rosbag.py --sequence datasets/euroc/V1_02_medium --output results/euroc_rosbag/conversion
+          ros2 bag info results/euroc_rosbag/conversion/bag | tee results/euroc_rosbag/bag_info.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-euroc-rosbag-evidence
+          path: |
+            results/euroc_rosbag/acquisition.json
+            results/euroc_rosbag/conversion/report.json
+            results/euroc_rosbag/conversion/calibration/
+            results/euroc_rosbag/bag_info.txt
+          if-no-files-found: warn
