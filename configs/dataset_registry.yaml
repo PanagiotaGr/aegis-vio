@@ -1,0 +1,17 @@
+# Research dataset registry; never store the raw data in Git.
+euroc:
+  source: https://www.research-collection.ethz.ch/items/bcaf173e-5dac-484b-bc37-faf97a594f1f
+  doi: 10.3929/ethz-b-000690084
+  format: ASL
+  root: datasets/euroc
+  development: [MH_01_easy, MH_02_easy, V1_02_medium]
+  calibration: [MH_03_medium]
+  held_out: [MH_04_difficult, MH_05_difficult, V1_03_difficult]
+  status: pending_real_data
+tum_vi:
+  source: https://cvg.cit.tum.de/data/datasets/visual-inertial-dataset
+  held_out: [room1, room2]
+  status: pending_adapter_and_data
+uzh_fpv:
+  source: https://fpv.ifi.uzh.ch/datasets/
+  status: pending_adapter_and_data

@@ -2,7 +2,7 @@ import json
 
 import pandas as pd
 
-from scripts.make_benchmark_table import build_table, best_by_sequence
+from scripts.make_benchmark_table import best_by_sequence, build_table
 
 
 def test_build_table_from_json_metrics(tmp_path):

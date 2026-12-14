@@ -1,0 +1,50 @@
+# ROS 2 Jazzy / Gazebo Harmonic
+
+This experiment uses Gazebo physics, two rendered pinhole cameras, the IMU
+system, differential-drive actuation, independent simulator odometry and the
+official ros_gz bridge. Stereo VO triangulates landmarks from images; the
+IMU ESKF fuses chained VO position estimates with heuristic measurement noise.
+It is loosely coupled and ignores correlation in chained VO, not a fully
+calibrated or tightly coupled VIO system. The known spawn pose is initialization
+only; ground truth and wheel odometry are not estimator inputs.
+
+## Ubuntu 24.04, ROS Jazzy
+
+Install ROS Jazzy using https://docs.ros.org/en/jazzy/Installation.html
+and run:
+
+```bash
+sudo apt install ros-jazzy-ros-gz ros-jazzy-cv-bridge python3-opencv python3-numpy python3-colcon-common-extensions ros-jazzy-rosbag2 ros-jazzy-rosbag2-storage-mcap
+bash scripts/run_gazebo_smoke.sh
+```
+
+For manual operation, source /opt/ros/jazzy/setup.bash, set PYTHONPATH to the
+repository root, build only aegis_vio_ros with colcon, source install/setup.bash,
+and launch `ros2 launch aegis_vio_ros gazebo.launch.py`. The old aegis_vio ROS
+package remains a scaffold; the new package deliberately uses a distinct name.
+The simulation starts headless. To view, run `gz sim -g` with the same GZ_PARTITION.
+
+## Topics
+
+- /camera/left/image_raw and /camera/right/image_raw: real Gazebo-rendered frames
+- /imu/data: simulated IMU
+- /aegis/odom: estimator pose and marginal pose covariance
+- /aegis/risk: uncalibrated diagnostic score (not probability)
+- /aegis/visual_updates: successful visual position corrections
+- /aegis/visual_dropout: injected stereo blackout interval
+- /aegis/requested_cmd_vel: requested motion
+- /cmd_vel: health-gated motion command
+- /ground_truth/odom: independent simulator evaluation reference
+- /wheel/odom: wheel odometry, not used by the estimator
+
+The experiment drops stereo measurements during simulation seconds 5–7
+while still receiving rendered images. The command guard stops on stale
+estimator data, stale requests or high risk. The smoke recorder publishes a
+bounded forward request and records actual command and ground-truth streams.
+A successful smoke test requires actual visual updates, sensor traffic,
+motion and a zero command during the injected dropout after motion; it is not evidence of obstacle
+avoidance, stopping-distance guarantees, recovery, or physical robot safety.
+No fake ground-truth observations are fed to the filter.
+The world uses visual-only decorations, not an obstacle-avoidance benchmark.
+
+The smoke runner records actual ROS topics to an MCAP rosbag, plus CSV and a JSON report. The report includes unaligned position ATE against timestamp-bracketed simulator ground truth, the association count, and whether a high-risk dropout caused the guard to publish zero after movement. Replay with `ros2 bag play <bag_directory> --clock`. This is simulator evidence only.

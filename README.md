@@ -55,8 +55,8 @@ This repository is a **research prototype**. It does not claim production VIO, c
 | Consistency monitoring | NIS, NEES and covariance summaries | Implemented |
 | Risk-aware command policy | continue, slow, halt, relocalize | Implemented scaffold |
 | Synthetic experiments | deterministic configurations and outputs | Synthetic validation |
-| EuRoC / TUM-VI evaluation | command and integration scaffolds | Pending dataset evidence |
-| ROS 2 integration | launch/interface scaffold | Prototype only |
+| EuRoC / TUM-VI evaluation | real EuRoC stereo/IMU replay; TUM-VI adapter pending | Pending dataset run evidence |
+| ROS 2 integration | Jazzy/Harmonic stereo/IMU estimator and command guard | Pending Gazebo runtime evidence |
 | Hardware and formal safety | not demonstrated | Not claimed |
 
 ---
@@ -190,7 +190,7 @@ pytest -q
 ## Reproduce the synthetic research path
 
 ```bash
-python scripts/run_simulation.py --config configs/synthetic_nominal.yaml
+python scripts/run_simulation.py --scenario nominal --output_dir results/synthetic_nominal
 python scripts/evaluate_results.py \
   --csv results/synthetic_nominal/trajectory.csv \
   --output results/synthetic_nominal/metrics.json
@@ -200,6 +200,21 @@ python scripts/make_demo_gif.py --output assets/demo.gif
 Expected artifacts include trajectory data, uncertainty diagnostics, metric summaries, and an illustrative animation. These outputs are classified as **Synthetic Validation**.
 
 ---
+
+## Reproduce estimator and geometry experiments
+
+```bash
+python scripts/run_paired_eskf.py --seeds 7 11 23 37 53 71 89 101
+python scripts/run_known_map_sim.py --seeds 7 11 23 37
+```
+
+[Verified paired synthetic results](docs/evidence/PAIRED_ESKF_8_SEEDS.md) |
+[Known-map simulation](docs/KNOWN_MAP_SIMULATION.md) |
+[Dataset acquisition and replay](docs/DATASET_PROTOCOL.md).
+
+The paired experiment uses synthetic position observations; the geometric
+experiment uses known 3D landmarks and projected noisy pixels. Neither
+establishes unknown-map real-world VIO performance.
 
 ## Evaluation framework
 
@@ -219,6 +234,8 @@ Injected degradation should not automatically be treated as estimator failure. F
 ---
 
 ## Public datasets and ROS 2
+
+The new [real EuRoC replay](docs/DATASET_PROTOCOL.md) triangulates unknown landmarks from stereo images and fuses chained VO position measurements with timestamped IMU. The [ROS 2 Jazzy / Gazebo Harmonic experiment](docs/ROS2_GAZEBO.md) runs the same estimator in a physics simulator with rendered stereo cameras, IMU, health-gated commands, independent ground truth and ROS bag recording. Both are loosely coupled prototypes; runtime evidence must come from completed workflows. Neither provides certified safety or full tightly coupled VIO.
 
 The repository contains scaffolding for dataset and ROS 2 research, but these paths must be interpreted conservatively.
 
