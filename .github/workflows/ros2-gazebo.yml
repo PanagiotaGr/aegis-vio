@@ -9,6 +9,7 @@ on:
       - 'aegis_vio/core/**'
       - 'aegis_vio/evaluation/odometry_comparison.py'
       - 'scripts/run_gazebo_smoke.sh'
+      - 'scripts/supervise_gazebo.py'
       - '.github/workflows/ros2-gazebo.yml'
   push:
     branches: [main]
@@ -17,6 +18,7 @@ on:
       - 'aegis_vio/estimation/**'
       - 'aegis_vio/frontend/**'
       - 'scripts/run_gazebo_smoke.sh'
+      - 'scripts/supervise_gazebo.py'
       - '.github/workflows/ros2-gazebo.yml'
 concurrency:
   group: gazebo-${{ github.ref }}
