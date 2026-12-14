@@ -1,6 +1,6 @@
 """Fail-closed timestamp checks shared by the live VIO node and tests."""
-import math
 
+import math
 
 MAX_ESTIMATE_AGE_NS = 500_000_000
 MAX_IMU_GAP_NS = 250_000_000
