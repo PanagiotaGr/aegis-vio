@@ -3,6 +3,8 @@ import math
 from aegis_vio.navigation.scan_sync import ScanSync
 
 import rclpy
+from rclpy.executors import ExternalShutdownException
+from rclpy.impl.implementation_singleton import rclpy_implementation
 from geometry_msgs.msg import TransformStamped
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
@@ -91,6 +93,11 @@ def main():
     node = Relay()
     try:
         rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    except rclpy_implementation.RCLError as exc:
+        if node.context.ok() or "context is invalid" not in str(exc):
+            raise
     finally:
         node.destroy_node()
         rclpy.try_shutdown()
