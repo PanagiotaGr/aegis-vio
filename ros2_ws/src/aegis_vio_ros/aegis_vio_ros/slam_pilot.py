@@ -16,7 +16,7 @@ from rclpy.action import ActionClient
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
-from std_msgs.msg import Float64MultiArray
+from std_msgs.msg import Float64, Float64MultiArray, UInt64
 
 from aegis_vio.navigation.scan_guard import box_clearance
 
@@ -47,6 +47,9 @@ class Pilot(Node):
         self.maneuver = None
         self.request = self.create_publisher(Twist, "/aegis/requested_cmd_vel", 10)
         self.guard_diagnostics = []
+        self.risks, self.visual_updates = [], []
+        self.create_subscription(Float64, "/aegis/risk", self.on_risk, 10)
+        self.create_subscription(UInt64, "/aegis/visual_updates", self.on_visual_updates, 10)
         self.scan_count = 0
         self.front_obstacle = False
         self.wheel_seen = False
@@ -65,6 +68,12 @@ class Pilot(Node):
     def on_generated_map(self, msg):
         if msg.header.frame_id == "map" and len(msg.data) == msg.info.width * msg.info.height:
             self.generated_map = msg
+
+    def on_risk(self, msg):
+        self.risks.append([self.get_clock().now().nanoseconds, float(msg.data)])
+
+    def on_visual_updates(self, msg):
+        self.visual_updates.append([self.get_clock().now().nanoseconds, int(msg.data)])
 
     def on_path(self, msg):
         if msg.header.frame_id == "map" and len(msg.poses) >= 2:
@@ -210,6 +219,8 @@ def main():
             ("nav2_path", node.path, ["x", "y"]),
             ("ground_truth_yaw", node.gt_yaw, ["timestamp_ns", "yaw_rad"]),
             ("wheel_yaw", node.wheel_yaw, ["timestamp_ns", "yaw_rad"]),
+            ("vio_risk", node.risks, ["timestamp_ns", "risk"]),
+            ("visual_updates", node.visual_updates, ["timestamp_ns", "accepted_updates"]),
             ("guard_diagnostics", node.guard_diagnostics,
              ["timestamp_ns", "requested_v", "requested_w", "applied_v", "applied_w",
               "radial_clearance", "forward_clearance", "fresh"]),
@@ -240,6 +251,8 @@ def main():
                   "localization_source": (f"slam_toolbox_{args.odom_source}" if args.slam else
                                           "amcl_lidar_map" if args.use_amcl == "true" else "wheel_odometry_known_map"),
                   "generated_map": map_stats,
+                  "vio_risk_samples": len(node.risks),
+                  "accepted_visual_updates": max((row[1] for row in node.visual_updates), default=0),
                   "odometry_source": args.odom_source,
                   "navigation_action": "NavigateToPose", "plan_count": len(node.plans),
                   "physical_turn_preflight": node.maneuver,
@@ -257,6 +270,8 @@ def main():
                                 and clearance is not None and clearance >= 0
                                 and path_clearance is not None and path_clearance >= 0
                                 and result["nonzero_commands"] > 0
+                                and (args.require_vio == "false" or (
+                                    result["vio_risk_samples"] > 0 and result["accepted_visual_updates"] > 0))
                                 and (not args.slam or (map_stats is not None and
                                      map_stats["free_cells"] > 100 and map_stats["occupied_cells"] > 10)))
         (args.output/"report.json").write_text(json.dumps(result, indent=2, allow_nan=False)+"\n")
