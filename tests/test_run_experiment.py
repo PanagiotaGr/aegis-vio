@@ -62,3 +62,13 @@ def test_check_expected_outputs_reports_missing_files(tmp_path):
     missing_outputs = check_expected_outputs(experiment)
 
     assert missing_outputs == [f"trajectory_csv: {missing}"]
+
+
+def test_native_manifest_single_command():
+    experiment = {"id": "native_stress_nominal", "command": "bash scripts/run_native_stress.sh nominal structureless"}
+    assert experiment_commands(experiment) == [("run", experiment["command"])]
+
+
+def test_evidence_only_experiment_is_not_executable():
+    with pytest.raises(ValueError, match="no executable commands"):
+        experiment_commands({"id": "verified_recording"})
