@@ -17,7 +17,7 @@ slam_toolbox:
     transform_timeout: 0.4
     tf_buffer_duration: 30.0
     throttle_scans: 1
-    scan_queue_size: 1
+    scan_queue_size: 10
     do_loop_closing: true
     use_scan_matching: true
     use_scan_barycenter: true
