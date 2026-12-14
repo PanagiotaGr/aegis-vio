@@ -19,6 +19,7 @@ if str(ROOT) not in sys.path:
 from aegis_vio.core.state import VIOState, normalize_quaternion
 from aegis_vio.estimation.ekf import ErrorStateEKF, IMUNoise, rotation_matrix
 from aegis_vio.estimation.stereo_inertial import StereoInertial
+from aegis_vio.estimation.structureless_inertial import StructurelessInertial
 from aegis_vio.evaluation.metrics import ate_rmse, rpe_rmse
 from aegis_vio.frontend.stereo_vo import StereoVO
 from aegis_vio.uncertainty.metrics import nees
@@ -52,7 +53,7 @@ def gt_at(t, times, data):
     return out
 
 
-def replay(sequence, max_pairs=None, skip_pairs=0):
+def replay(sequence, max_pairs=None, skip_pairs=0, include_structureless=False):
     audit = audit_sequence(sequence)
     root = sequence / "mav0"
     left_t, left_rows = read_stream(root, "cam0", 2)
@@ -93,12 +94,16 @@ def replay(sequence, max_pairs=None, skip_pairs=0):
     T_w_b[:3, :3] = rotation_matrix(normalize_quaternion(initial[3:7]))
     T_w_b[:3, 3] = initial[:3]
     engines = {}
-    for method in ("fixed", "adaptive"):
+    methods = ["fixed", "adaptive"]
+    if include_structureless:
+        methods.extend(["pixel_fixed", "pixel_adaptive"])
+    for method in methods:
         state = VIOState(p_wb=initial[:3].copy(), q_wb=initial[3:7].copy(),
                          v_wb=initial[7:10].copy())
         vo = StereoVO(K0, D0, K1, D1, T0, T1, size, T_w_b)
-        engines[method] = StereoInertial(vo, ErrorStateEKF(state, noise=noise),
-                                        adaptive=method == "adaptive")
+        cls = StructurelessInertial if method.startswith("pixel_") else StereoInertial
+        engines[method] = cls(vo, ErrorStateEKF(state, noise=noise),
+                              adaptive=method.endswith("adaptive"))
     i = int(np.searchsorted(imu_t, t0, side="right")) - 1
     if i < 0:
         raise ValueError("Missing initial IMU measurement")
@@ -120,11 +125,15 @@ def replay(sequence, max_pairs=None, skip_pairs=0):
         for method, engine in engines.items():
             cv2.setRNGSeed(7)
             updated = engine.push_stereo(t, *images)
-            if t == t0 and engine.vo.anchor is None:
+            if t == t0 and not method.startswith("pixel_") and engine.vo.anchor is None:
                 raise ValueError("Initial frame has insufficient stereo geometry")
             state = engine.ekf.state
+            dof = getattr(engine, "nis_dof", 3 if engine.nis is not None else 0)
             row = {"timestamp_ns": t, "time_s": (t-t0)*1e-9, "updated": updated,
-                   "quality": engine.quality, "nis_3d": engine.nis, "risk": engine.risk()}
+                   "quality": engine.quality, "nis_3d": None if method.startswith("pixel_") else engine.nis,
+                   "nis": engine.nis, "nis_dof": dof,
+                   "nis_per_dof": engine.nis/dof if dof and engine.nis is not None else None,
+                   "pixel_features": getattr(engine, "features", None), "risk": engine.risk()}
             for j, axis in enumerate("xyz"):
                 row["est_" + axis] = float(state.p_wb[j])
                 row["gt_" + axis] = None if truth is None else float(truth[j])
@@ -140,6 +149,7 @@ def replay(sequence, max_pairs=None, skip_pairs=0):
         est = np.array([[r["est_" + a] for a in "xyz"] for r in valid])
         gt = np.array([[r["gt_" + a] for a in "xyz"] for r in valid])
         nis_values = [r["nis_3d"] for r in trajectory if r["nis_3d"] is not None]
+        normalized = [r["nis_per_dof"] for r in trajectory if r["nis_per_dof"] is not None]
         report[method] = {"ate_rmse_m_unaligned": ate_rmse(est, gt),
                           "translation_increment_rmse_m": rpe_rmse(est, gt),
                           "ground_truth_path_length_m": float(np.linalg.norm(np.diff(gt, axis=0), axis=1).sum()),
@@ -147,7 +157,8 @@ def replay(sequence, max_pairs=None, skip_pairs=0):
                           "visual_updates": engines[method].visual_updates,
                           "visual_update_fraction": engines[method].visual_updates / len(trajectory),
                           "mean_position_nees_3d": float(np.mean([r["position_nees_3d"] for r in valid])),
-                          "mean_nis_3d": float(np.mean(nis_values)) if nis_values else None}
+                          "mean_nis_3d": float(np.mean(nis_values)) if nis_values else None,
+                          "mean_nis_per_dof": float(np.mean(normalized)) if normalized else None}
     return rows, {"audit": audit, "metrics": report, "start_ns": pairs[0], "end_ns": pairs[-1]}
 
 
@@ -157,8 +168,9 @@ def main():
     p.add_argument("--output-dir", required=True, type=Path)
     p.add_argument("--max-pairs", type=int)
     p.add_argument("--skip-pairs", type=int, default=0)
+    p.add_argument("--include-structureless", action="store_true")
     args = p.parse_args()
-    rows, report = replay(args.sequence, args.max_pairs, args.skip_pairs)
+    rows, report = replay(args.sequence, args.max_pairs, args.skip_pairs, args.include_structureless)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     for method, records in rows.items():
         with (args.output_dir / f"{method}.csv").open("w", newline="") as f:
@@ -169,7 +181,7 @@ def main():
                   initialization="GT interpolated pose and velocity at first frame; zero biases",
                   revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                   opencv=cv2.__version__, numpy=np.__version__, max_pairs=args.max_pairs,
-                  skip_pairs=args.skip_pairs)
+                  skip_pairs=args.skip_pairs, include_structureless=args.include_structureless)
     result = json.dumps(report, indent=2, allow_nan=False)
     (args.output_dir / "manifest.json").write_text(result + "\n")
     print(result, flush=True)

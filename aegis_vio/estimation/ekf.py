@@ -49,6 +49,7 @@ class ErrorStateEKF:
             else np.asarray(gravity, dtype=float).reshape(3)
         )
         self.noise = noise or IMUNoise()
+        self.last_transition = np.eye(15)
         if not np.all(np.isfinite(self.gravity)):
             raise ValueError("Gravity must be finite")
 
@@ -88,6 +89,7 @@ class ErrorStateEKF:
         s.v_wb = s.v_wb + a_world * dt
         s.q_wb = quaternion_multiply(s.q_wb, small_angle_quaternion(w * dt))
         s.covariance = P
+        self.last_transition = F.copy()
         return s
 
     def visual_position_update(self, z_position: np.ndarray, R: np.ndarray) -> dict[str, float]:

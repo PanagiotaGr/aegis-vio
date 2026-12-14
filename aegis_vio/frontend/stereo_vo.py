@@ -31,6 +31,7 @@ class StereoVO:
         self.orb = cv2.ORB_create(nfeatures=1200)
         self.matcher = cv2.BFMatcher(cv2.NORM_HAMMING)
         self.anchor = None
+        self.last_stereo_observations = None
 
     def _matches(self, a, b):
         if a is None or b is None or len(b) < 2:
@@ -39,6 +40,7 @@ class StereoVO:
                 if len(pair) == 2 and pair[0].distance < 0.75 * pair[1].distance]
 
     def _frame(self, left, right):
+        self.last_stereo_observations = None
         if left.shape[::-1] != self.size or right.shape[::-1] != self.size:
             raise ValueError("Grayscale image dimensions must match calibration")
         images = [cv2.remap(im, *maps, cv2.INTER_LINEAR)
@@ -58,6 +60,8 @@ class StereoVO:
         valid &= np.isfinite(xyz).all(axis=1) & (xyz[:, 2] > 0.15) & (xyz[:, 2] < 30)
         idx = [m.queryIdx for m, keep in zip(pairs, valid) if keep]
         anchor = (xyz[valid], dl[idx]) if len(idx) >= 8 else None
+        if anchor is not None:
+            self.last_stereo_observations = (xyz[valid], dl[idx], a[valid], b[valid])
         return kl, dl, anchor
 
     def update(self, left, right):
