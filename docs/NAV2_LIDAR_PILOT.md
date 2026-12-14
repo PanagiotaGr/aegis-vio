@@ -35,3 +35,7 @@ nonnegative sampled planner-path clearance. This sampled geometric check
 does not measure contact events or continuous swept-volume clearance; other
 visual-only scenery is not a collision benchmark. No runtime success is
 claimed until a completed report is verified.
+
+## Actual failed native attempt
+
+Run [49263542078, attempt 3](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49263542078) observed 265 LiDAR scans and detected the obstacle. Navfn returned a path intersecting the benchmark box; the controller aborted with failed progress, and the final ground-truth goal error was 1.653 m. The guard prevented sampled footprint overlap (minimum sampled clearance 0.118 m). No goal success or continuous collision-free proof is claimed. Explicit per-source scan height bounds 0–2 m were added to both costmaps because the default source maximum height can exclude elevated returns (see [Nav2 obstacle layer documentation](https://docs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/costmap_2d/costmap_plugins/obstacle/)). This is a hypothesis pending a fresh native run. Original acceptance criteria unchanged.
