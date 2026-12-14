@@ -397,7 +397,7 @@
         <p class="lead el">Σύστημα οπτικο-αδρανειακής πλοήγησης με επίγνωση αβεβαιότητας για απαιτητικά περιβάλλοντα. Δεν εκτιμά μόνο τη θέση του ρομπότ· εκτιμά και πόσο αξιόπιστη είναι αυτή η εκτίμηση.</p>
         <div class="cta-row">
           <a class="button primary" href="https://github.com/PanagiotaGr/aegis-vio"><span class="en">View repository</span><span class="el">Άνοιγμα repository</span></a>
-          <a class="button secondary" href="#experiments"><span class="en">See experiment plan</span><span class="el">Πλάνο πειραμάτων</span></a>
+          <a class="button secondary" href="web/simulation.html"><span class="en">Native simulation and evidence</span><span class="el">Native προσομοίωση και αποτελέσματα</span></a>
         </div>
       </div>
 
@@ -452,8 +452,8 @@
       <div class="shell">
         <div class="section-title">
           <h2><span class="en">Experiment plan</span><span class="el">Πλάνο πειραμάτων</span></h2>
-          <p class="en">The project is evaluated under controlled synthetic degradations and real visual-inertial datasets such as EuRoC/TUM-VI.</p>
-          <p class="el">Το έργο αξιολογείται με ελεγχόμενες συνθετικές υποβαθμίσεις και πραγματικά visual-inertial datasets όπως EuRoC/TUM-VI.</p>
+          <p class="en">The project has verified native Gazebo/ROS 2 trials and recorded EuRoC dataset replays. Other datasets remain planned.</p>
+          <p class="el">Το έργο έχει επαληθευμένες εκτελέσεις Gazebo/ROS 2 και αναπαραγωγές πραγματικών δεδομένων EuRoC. Άλλα datasets παραμένουν προγραμματισμένα.</p>
         </div>
         <div class="grid-3">
           <article class="card"><h3>Nominal</h3><p class="en">Baseline trajectory with high visual quality.</p><p class="el">Βασική τροχιά με υψηλή οπτική ποιότητα.</p></article>
@@ -486,13 +486,13 @@
         </div>
         <div class="card">
           <h3><span class="en">Reproducible command</span><span class="el">Αναπαραγώγιμη εκτέλεση</span></h3>
-          <p class="en">Run synthetic experiments and export CSV/figures:</p>
-          <p class="el">Εκτέλεση συνθετικών πειραμάτων και εξαγωγή CSV/γραφημάτων:</p>
-          <pre class="code">python scripts/run_simulation.py \
-  --scenario mixed \
-  --output_dir results/simulation</pre>
-          <p class="en">Next step: repeated runs over multiple seeds and aggregate summary tables.</p>
-          <p class="el">Επόμενο βήμα: επαναλήψεις με πολλαπλά seeds και συγκεντρωτικοί πίνακες αποτελεσμάτων.</p>
+          <p class="en">Run native Gazebo and Nav2 on Ubuntu 24.04 with ROS 2 Jazzy:</p>
+          <p class="el">Εκτέλεση Gazebo και Nav2 σε Ubuntu 24.04 με ROS 2 Jazzy:</p>
+          <pre class="code">bash scripts/run_nav2_pilot.sh false true true
+bash scripts/run_slam_navigation.sh wheel false</pre>
+          <p><a href="web/simulation.html">Verified native simulation evidence / Επαληθευμένα αποτελέσματα</a></p>
+          <p class="en">These successful configurations use the LiDAR guard without requiring VIO health. Physical robot tests and VIO-gated goal completion remain unverified.</p>
+          <p class="el">Οι επιτυχημένες διαμορφώσεις χρησιμοποιούν LiDAR guard χωρίς απαίτηση VIO health. Οι δοκιμές φυσικού ρομπότ και η επίτευξη στόχου με VIO gate παραμένουν ανεπιβεβαίωτες.</p>
         </div>
       </div>
     </section>
