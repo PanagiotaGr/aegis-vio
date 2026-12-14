@@ -283,6 +283,11 @@ def main():
     args = parser.parse_args()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
+    revision = subprocess.check_output(
+        ["git", "-c", f"safe.directory={ROOT}", "rev-parse", "HEAD"], cwd=ROOT, text=True
+    ).strip()
+    if os.environ.get("GITHUB_SHA") and revision != os.environ["GITHUB_SHA"]:
+        raise ValueError("Checked-out revision differs from workflow source revision")
     cv2.setNumThreads(1)
     world, bridge = make_world(output)
     rclpy.init()
@@ -353,8 +358,7 @@ def main():
             writer.writerow(headers[key])
             writer.writerows(rows)
     report.update(evidence="new_native_gazebo_observer_camera_experiment",
-                  source_revision=subprocess.check_output(
-                      ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+                  source_revision=revision,
                   error=error, passed=bool(report["passed"] and error is None))
     # No publishable media is produced for a failed experiment.
     if report["passed"]:

@@ -57,7 +57,7 @@ specified and for offline evaluation, not ongoing estimator correction.
 |---|---|---|
 | Paired synthetic ESKF, 8 seeds | ATE 0.135 m fixed / 0.098 m adaptive | [Manifest](docs/evidence/PAIRED_ESKF_8_SEEDS.md) |
 | EuRoC V1_02_medium, 1,571 pairs | ATE 5.830 m fixed / 4.456 m adaptive | [Real replay](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49257216541/artifacts/16735034817) |
-| Native Gazebo command-guard smoke | 129 left/right images, 1,288 IMU messages, 46 visual updates | [Native run](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49256059295) |
+| Native Gazebo command-guard smoke | Both chained and structureless live jobs passed; finalized MCAP recordings | [Native run](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49264954840) |
 
 ### EuRoC development benchmark
 
@@ -84,6 +84,8 @@ In the previously recorded Gazebo experiment, the robot moved 0.910 m.
 A zero command was observed 0.360 s after the first observed active visual
 dropout. Unaligned localization ATE was 3.576 m. The smoke checks passed;
 the overall workflow did not. The original MCAP was incomplete.
+
+A subsequent native experiment completed successfully for both backends, with finalized 56.9 MiB MCAP bags. Chained VIO ATE was 2.684 m and structureless VIO ATE was 6.056 m on separate closed-loop trajectories; wheel displacement RMSE was 0.038 m and 0.028 m respectively. Both guards issued zero commands during observed visual dropout. These results validate integration, not accurate localization or collision safety. See [verified comparison](docs/evidence/GAZEBO_COMPLETED_RUNS.md).
 
 The [paired recorded-sensor benchmark](https://github.com/PanagiotaGr/aegis-vio/pull/27)
 compares five estimators on the same captured data. Wheel odometry achieved
@@ -145,7 +147,7 @@ See the [dataset protocol](docs/DATASET_PROTOCOL.md).
 |---|---|
 | Error-state EKF, adaptive covariance, synthetic experiments | Implemented; prior verified tests |
 | Real stereo / IMU EuRoC development replay | Verified |
-| Native Gazebo camera, IMU and command-guard experiment | Recorded smoke evidence; end-to-end cleanup failed |
+| Native Gazebo camera, IMU and command-guard experiment | Two successful live jobs with finalized MCAP recordings |
 | Structureless stereo pixel update | Experimental implementation; further validation required |
 | Covariance calibration and learned drift predictor | Implementation; held-out evaluation pending |
 | [Comparative Gazebo / bag supervisor](https://github.com/PanagiotaGr/aegis-vio/pull/25) | Open research PR |
