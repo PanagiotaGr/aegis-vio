@@ -81,6 +81,19 @@ remain inaccurate and substantially overconfident. The shorter 600-pair
 subset did not show an adaptive ATE improvement. This is not a held-out
 superiority result.
 
+### Additional real-data results
+
+A 600-pair V1_02_medium pilot achieved **0.132 m ATE** with the adaptive
+structureless pixel update, compared with 1.922 m for the chained adaptive
+baseline. This is a fixed development segment, not a held-out result.
+All three full room-1 chained replays completed. Post-hoc covariance
+inflation required factors over 4,000 and was overly conservative on
+the held-out sequence (100% coverage at every evaluated nominal level).
+The learned 1-second relative-drift predictor reached 94.75% recall
+but 100% false-positive rate on the held-out sequence (only 12 negatives).
+These findings do not establish reliable failure prediction or calibrated
+probabilities. See [verified reports](docs/evidence/REAL_DATA_RESULTS_2026_12_14.md).
+
 ### Native simulator evidence
 
 In the previously recorded Gazebo experiment, the robot moved 0.910 m.
@@ -94,7 +107,9 @@ The [paired recorded-sensor benchmark](https://github.com/PanagiotaGr/aegis-vio/
 compares five estimators on the same captured data. Wheel odometry achieved
 0.038 m ATE, outperforming all tested VIO backends on that trajectory.
 These retrospective results identify a localization problem rather than
-demonstrating successful autonomy.
+demonstrating successful autonomy. A subsequent three-backend matrix also
+passed all smoke checks, including the ground-constrained estimator; ATE
+remains poor and varies across separate closed-loop trajectories.
 
 ## Quick start
 
@@ -150,12 +165,12 @@ See the [dataset protocol](docs/DATASET_PROTOCOL.md).
 |---|---|
 | Error-state EKF, adaptive covariance, synthetic experiments | Implemented; prior verified tests |
 | Real stereo / IMU EuRoC development replay | Verified |
-| Native Gazebo camera, IMU and command-guard experiment | Two successful live jobs with finalized MCAP recordings |
-| Structureless stereo pixel update | Experimental implementation; further validation required |
-| Covariance calibration and learned drift predictor | Implementation; held-out evaluation pending |
-| [Comparative Gazebo / bag supervisor](https://github.com/PanagiotaGr/aegis-vio/pull/25) | Open research PR |
-| [LiDAR / Nav2 planner-controller pilot](https://github.com/PanagiotaGr/aegis-vio/pull/26) | Open research PR; no successful Nav2 run yet |
-| [Ground-constrained VIO and recorded-sensor replay](https://github.com/PanagiotaGr/aegis-vio/pull/27) | Open research PR; retrospective evidence |
+| Native Gazebo camera, IMU and command-guard experiment | Two- and three-backend live matrices passed; native 720p demo published |
+| Structureless stereo pixel update | Real EuRoC segment pilot passed; live Gazebo accuracy poor |
+| Covariance calibration and learned drift predictor | Same-room sequence-disjoint audit completed; held-out false-positive rate 100% |
+| [Comparative Gazebo / bag supervisor](https://github.com/PanagiotaGr/aegis-vio/pull/25) | Merged; live integration checks passed |
+| [LiDAR / Nav2 planner-controller pilot](https://github.com/PanagiotaGr/aegis-vio/pull/26) | Open PR; obstacle-aware path after costmap fix, controller aborted |
+| [Ground-constrained VIO and recorded-sensor replay](https://github.com/PanagiotaGr/aegis-vio/pull/27) | Merged; live integration passed, accuracy not validated |
 | TUM-VI, physical robot and safety certification | Not demonstrated |
 
 ## Documentation

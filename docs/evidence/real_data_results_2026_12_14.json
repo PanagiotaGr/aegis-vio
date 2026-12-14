@@ -1,0 +1,1018 @@
+{
+  "covariance_calibration": {
+    "run_id": 49259571620,
+    "artifact_id": 16743505273,
+    "report": {
+      "evidence": "real_euroc_sequence_disjoint_covariance_audit",
+      "split": {
+        "V1_01_easy": "calibration",
+        "V1_02_medium": "development",
+        "V1_03_difficult": "held_out"
+      },
+      "calibration_target": 0.95,
+      "position_dof": 3,
+      "scales": {
+        "fixed": 6476.426886175809,
+        "adaptive": 4121.029288075776
+      },
+      "results": {
+        "V1_01_easy": {
+          "fixed": {
+            "raw": {
+              "samples": 2771,
+              "mean_nees": 13752.079864052057,
+              "median_nees": 7727.130210781599,
+              "inflation": 1,
+              "coverage": {
+                "0.5": 0.004330566582461205,
+                "0.9": 0.010465535907614579,
+                "0.95": 0.01154817755322988,
+                "0.99": 0.012991699747383616
+              }
+            },
+            "scaled": {
+              "samples": 2771,
+              "mean_nees": 2.1234054063678873,
+              "median_nees": 1.193116257866736,
+              "inflation": 6476.426886175809,
+              "coverage": {
+                "0.5": 0.6546373150487189,
+                "0.9": 0.9011187297004691,
+                "0.95": 0.9501984843016962,
+                "0.99": 1
+              }
+            },
+            "trajectory_metrics_unchanged": {
+              "ate_rmse_m_unaligned": 3.9160220987990044,
+              "translation_increment_rmse_m": 0.031873998655486784,
+              "ground_truth_path_length_m": 58.34400023719053,
+              "ground_truth_pairs": 2771,
+              "camera_pairs": 2771,
+              "visual_updates": 2770,
+              "visual_update_fraction": 0.9996391194514616,
+              "mean_position_nees_3d": 13752.079864052057,
+              "mean_nis_3d": 3.7986799004413547
+            }
+          },
+          "adaptive": {
+            "raw": {
+              "samples": 2771,
+              "mean_nees": 8793.679078101884,
+              "median_nees": 4351.497090203497,
+              "inflation": 1,
+              "coverage": {
+                "0.5": 0.004330566582461205,
+                "0.9": 0.012991699747383616,
+                "0.95": 0.013713460844460484,
+                "0.99": 0.015156983038614218
+              }
+            },
+            "scaled": {
+              "samples": 2771,
+              "mean_nees": 2.1338550307192548,
+              "median_nees": 1.0559248153840062,
+              "inflation": 4121.029288075776,
+              "coverage": {
+                "0.5": 0.6849512811259473,
+                "0.9": 0.9083363406712378,
+                "0.95": 0.9501984843016962,
+                "0.99": 0.9996391194514616
+              }
+            },
+            "trajectory_metrics_unchanged": {
+              "ate_rmse_m_unaligned": 3.926975014460486,
+              "translation_increment_rmse_m": 0.032050531166893284,
+              "ground_truth_path_length_m": 58.34400023719053,
+              "ground_truth_pairs": 2771,
+              "camera_pairs": 2771,
+              "visual_updates": 2770,
+              "visual_update_fraction": 0.9996391194514616,
+              "mean_position_nees_3d": 8793.679078101884,
+              "mean_nis_3d": 2.664826781292519
+            }
+          }
+        },
+        "V1_02_medium": {
+          "fixed": {
+            "raw": {
+              "samples": 1571,
+              "mean_nees": 2107.6299684568044,
+              "median_nees": 684.7164553495658,
+              "inflation": 1,
+              "coverage": {
+                "0.5": 0.006365372374283896,
+                "0.9": 0.01782304264799491,
+                "0.95": 0.02991725015913431,
+                "0.99": 0.052196053469127944
+              }
+            },
+            "scaled": {
+              "samples": 1571,
+              "mean_nees": 0.32543098308661905,
+              "median_nees": 0.10572441677850487,
+              "inflation": 6476.426886175809,
+              "coverage": {
+                "0.5": 1,
+                "0.9": 1,
+                "0.95": 1,
+                "0.99": 1
+              }
+            },
+            "trajectory_metrics_unchanged": {
+              "ate_rmse_m_unaligned": 5.83029263143434,
+              "translation_increment_rmse_m": 0.5326039936192786,
+              "ground_truth_path_length_m": 75.4004998426779,
+              "ground_truth_pairs": 1571,
+              "camera_pairs": 1571,
+              "visual_updates": 1027,
+              "visual_update_fraction": 0.6537237428389561,
+              "mean_position_nees_3d": 2107.6299684568044,
+              "mean_nis_3d": 2.6875916116574183
+            }
+          },
+          "adaptive": {
+            "raw": {
+              "samples": 1571,
+              "mean_nees": 1320.9623787765452,
+              "median_nees": 424.46504745907316,
+              "inflation": 1,
+              "coverage": {
+                "0.5": 0.02991725015913431,
+                "0.9": 0.051559516231699555,
+                "0.95": 0.0916613621896881,
+                "0.99": 0.20305537873965626
+              }
+            },
+            "scaled": {
+              "samples": 1571,
+              "mean_nees": 0.32054185652083517,
+              "median_nees": 0.10299976481294744,
+              "inflation": 4121.029288075776,
+              "coverage": {
+                "0.5": 1,
+                "0.9": 1,
+                "0.95": 1,
+                "0.99": 1
+              }
+            },
+            "trajectory_metrics_unchanged": {
+              "ate_rmse_m_unaligned": 4.455523973198629,
+              "translation_increment_rmse_m": 0.3884438838343824,
+              "ground_truth_path_length_m": 75.4004998426779,
+              "ground_truth_pairs": 1571,
+              "camera_pairs": 1571,
+              "visual_updates": 1027,
+              "visual_update_fraction": 0.6537237428389561,
+              "mean_position_nees_3d": 1320.9623787765452,
+              "mean_nis_3d": 1.7325176462008873
+            }
+          }
+        },
+        "V1_03_difficult": {
+          "fixed": {
+            "raw": {
+              "samples": 1994,
+              "mean_nees": 2113.0294865447686,
+              "median_nees": 571.6366046864588,
+              "inflation": 1,
+              "coverage": {
+                "0.5": 0.0050150451354062184,
+                "0.9": 0.007021063189568706,
+                "0.95": 0.00802407221664995,
+                "0.99": 0.009528585757271816
+              }
+            },
+            "scaled": {
+              "samples": 1994,
+              "mean_nees": 0.32626470176867334,
+              "median_nees": 0.08826419486131154,
+              "inflation": 6476.426886175809,
+              "coverage": {
+                "0.5": 1,
+                "0.9": 1,
+                "0.95": 1,
+                "0.99": 1
+              }
+            },
+            "trajectory_metrics_unchanged": {
+              "ate_rmse_m_unaligned": 100.97556696049627,
+              "translation_increment_rmse_m": 8.694564374005454,
+              "ground_truth_path_length_m": 78.90792750066467,
+              "ground_truth_pairs": 1994,
+              "camera_pairs": 1994,
+              "visual_updates": 1040,
+              "visual_update_fraction": 0.5215646940822467,
+              "mean_position_nees_3d": 2113.0294865447686,
+              "mean_nis_3d": 26.84015302362218
+            }
+          },
+          "adaptive": {
+            "raw": {
+              "samples": 1994,
+              "mean_nees": 1251.3631588941146,
+              "median_nees": 354.4654468912553,
+              "inflation": 1,
+              "coverage": {
+                "0.5": 0.006519558676028084,
+                "0.9": 0.010030090270812437,
+                "0.95": 0.011033099297893681,
+                "0.99": 0.013039117352056168
+              }
+            },
+            "scaled": {
+              "samples": 1994,
+              "mean_nees": 0.3036530612667427,
+              "median_nees": 0.08601381405293654,
+              "inflation": 4121.029288075776,
+              "coverage": {
+                "0.5": 1,
+                "0.9": 1,
+                "0.95": 1,
+                "0.99": 1
+              }
+            },
+            "trajectory_metrics_unchanged": {
+              "ate_rmse_m_unaligned": 107.12826435516575,
+              "translation_increment_rmse_m": 9.216571381362064,
+              "ground_truth_path_length_m": 78.90792750066467,
+              "ground_truth_pairs": 1994,
+              "camera_pairs": 1994,
+              "visual_updates": 1040,
+              "visual_update_fraction": 0.5215646940822467,
+              "mean_position_nees_3d": 1251.3631588941146,
+              "mean_nis_3d": 14.931213385799001
+            }
+          }
+        }
+      },
+      "inputs": {
+        "V1_01_easy": {
+          "replay": {
+            "audit": {
+              "sequence": "V1_01_easy",
+              "evidence": "dataset_structure_audit_only",
+              "streams": {
+                "cam0": {
+                  "samples": 2912,
+                  "duration_s": 145.55000012800002,
+                  "median_hz": 19.99994880013107,
+                  "max_gap_s": 0.050000128000000005
+                },
+                "cam1": {
+                  "samples": 2912,
+                  "duration_s": 145.55000012800002,
+                  "median_hz": 19.99994880013107,
+                  "max_gap_s": 0.050000128000000005
+                },
+                "imu0": {
+                  "samples": 29120,
+                  "duration_s": 145.595000064,
+                  "median_hz": 200.00256003276843,
+                  "max_gap_s": 0.0050001920000000005
+                },
+                "gt": {
+                  "samples": 28712,
+                  "duration_s": 143.555000064,
+                  "median_hz": 200.00256003276843,
+                  "max_gap_s": 0.0050001920000000005
+                }
+              },
+              "exact_stereo_pairs": 2912,
+              "pairs_in_common_overlap": 2871,
+              "stereo_baseline_m": 0.1100778421917373,
+              "overlap_start_ns": 1403715274302143000,
+              "overlap_end_ns": 1403715417857143000
+            },
+            "metrics": {
+              "fixed": {
+                "ate_rmse_m_unaligned": 3.9160220987990044,
+                "translation_increment_rmse_m": 0.031873998655486784,
+                "ground_truth_path_length_m": 58.34400023719053,
+                "ground_truth_pairs": 2771,
+                "camera_pairs": 2771,
+                "visual_updates": 2770,
+                "visual_update_fraction": 0.9996391194514616,
+                "mean_position_nees_3d": 13752.079864052057,
+                "mean_nis_3d": 3.7986799004413547
+              },
+              "adaptive": {
+                "ate_rmse_m_unaligned": 3.926975014460486,
+                "translation_increment_rmse_m": 0.032050531166893284,
+                "ground_truth_path_length_m": 58.34400023719053,
+                "ground_truth_pairs": 2771,
+                "camera_pairs": 2771,
+                "visual_updates": 2770,
+                "visual_update_fraction": 0.9996391194514616,
+                "mean_position_nees_3d": 8793.679078101884,
+                "mean_nis_3d": 2.664826781292519
+              }
+            },
+            "start_ns": 1403715279312143000,
+            "end_ns": 1403715417812143000,
+            "evidence": "real_euroc_stereo_imu_development_replay",
+            "initialization": "GT interpolated pose and velocity at first frame; zero biases",
+            "revision": "fe73be792320f0c39bcaf6bb4e4f6d35f0b520eb",
+            "opencv": "4.14.0",
+            "numpy": "2.4.6",
+            "max_pairs": null,
+            "skip_pairs": 100
+          },
+          "acquisition": {
+            "sequence": "V1_01_easy",
+            "mirror": "https://huggingface.co/datasets/GlowBond/EuRoC_MAV_Dataset/resolve/29d08aeb1c8d9dc5c30497cc538d9cc61f872bb7/vicon_room1.zip",
+            "member": "vicon_room1/V1_01_easy/V1_01_easy.zip",
+            "archive_sha256": "a920fe5b5e69a6ad19b32f1cfaf90ac2f59d45dfd1ca18cc9722e07684ba45fa",
+            "independent_expected_sha256": null,
+            "integrity": "observed_sha256_and_zip_crc"
+          }
+        },
+        "V1_02_medium": {
+          "replay": {
+            "audit": {
+              "sequence": "V1_02_medium",
+              "evidence": "dataset_structure_audit_only",
+              "streams": {
+                "cam0": {
+                  "samples": 1710,
+                  "duration_s": 85.449999872,
+                  "median_hz": 20.00005120013107,
+                  "max_gap_s": 0.050000128000000005
+                },
+                "cam1": {
+                  "samples": 1711,
+                  "duration_s": 85.5,
+                  "median_hz": 20,
+                  "max_gap_s": 0.050000128000000005
+                },
+                "imu0": {
+                  "samples": 17100,
+                  "duration_s": 85.494999808,
+                  "median_hz": 200.00256003276843,
+                  "max_gap_s": 0.0050001920000000005
+                },
+                "gt": {
+                  "samples": 16702,
+                  "duration_s": 83.504999936,
+                  "median_hz": 200.00256003276843,
+                  "max_gap_s": 0.0050001920000000005
+                }
+              },
+              "exact_stereo_pairs": 1710,
+              "pairs_in_common_overlap": 1671,
+              "stereo_baseline_m": 0.1100778421917373,
+              "overlap_start_ns": 1403715524907143200,
+              "overlap_end_ns": 1403715608412143000
+            },
+            "metrics": {
+              "fixed": {
+                "ate_rmse_m_unaligned": 5.83029263143434,
+                "translation_increment_rmse_m": 0.5326039936192786,
+                "ground_truth_path_length_m": 75.4004998426779,
+                "ground_truth_pairs": 1571,
+                "camera_pairs": 1571,
+                "visual_updates": 1027,
+                "visual_update_fraction": 0.6537237428389561,
+                "mean_position_nees_3d": 2107.6299684568044,
+                "mean_nis_3d": 2.6875916116574183
+              },
+              "adaptive": {
+                "ate_rmse_m_unaligned": 4.455523973198629,
+                "translation_increment_rmse_m": 0.3884438838343824,
+                "ground_truth_path_length_m": 75.4004998426779,
+                "ground_truth_pairs": 1571,
+                "camera_pairs": 1571,
+                "visual_updates": 1027,
+                "visual_update_fraction": 0.6537237428389561,
+                "mean_position_nees_3d": 1320.9623787765452,
+                "mean_nis_3d": 1.7325176462008873
+              }
+            },
+            "start_ns": 1403715529912143000,
+            "end_ns": 1403715608412143000,
+            "evidence": "real_euroc_stereo_imu_development_replay",
+            "initialization": "GT interpolated pose and velocity at first frame; zero biases",
+            "revision": "fe73be792320f0c39bcaf6bb4e4f6d35f0b520eb",
+            "opencv": "4.14.0",
+            "numpy": "2.4.6",
+            "max_pairs": null,
+            "skip_pairs": 100
+          },
+          "acquisition": {
+            "sequence": "V1_02_medium",
+            "mirror": "https://huggingface.co/datasets/GlowBond/EuRoC_MAV_Dataset/resolve/29d08aeb1c8d9dc5c30497cc538d9cc61f872bb7/vicon_room1.zip",
+            "member": "vicon_room1/V1_02_medium/V1_02_medium.zip",
+            "archive_sha256": "0cf5d44baf7aac5d6d705dfb6c5abdd097139bc95aa252dc0c00c66d479ebfc2",
+            "independent_expected_sha256": "0cf5d44baf7aac5d6d705dfb6c5abdd097139bc95aa252dc0c00c66d479ebfc2",
+            "integrity": "expected_sha256_and_zip_crc"
+          }
+        },
+        "V1_03_difficult": {
+          "replay": {
+            "audit": {
+              "sequence": "V1_03_difficult",
+              "evidence": "dataset_structure_audit_only",
+              "streams": {
+                "cam0": {
+                  "samples": 2149,
+                  "duration_s": 107.4,
+                  "median_hz": 20,
+                  "max_gap_s": 0.050000128000000005
+                },
+                "cam1": {
+                  "samples": 2149,
+                  "duration_s": 107.4,
+                  "median_hz": 20,
+                  "max_gap_s": 0.050000128000000005
+                },
+                "imu0": {
+                  "samples": 21500,
+                  "duration_s": 107.494999808,
+                  "median_hz": 200.00256003276843,
+                  "max_gap_s": 0.0050001920000000005
+                },
+                "gt": {
+                  "samples": 20932,
+                  "duration_s": 104.655000064,
+                  "median_hz": 200.00256003276843,
+                  "max_gap_s": 0.0050001920000000005
+                }
+              },
+              "exact_stereo_pairs": 2149,
+              "pairs_in_common_overlap": 2094,
+              "stereo_baseline_m": 0.1100778421917373,
+              "overlap_start_ns": 1403715888379058000,
+              "overlap_end_ns": 1403715993034058000
+            },
+            "metrics": {
+              "fixed": {
+                "ate_rmse_m_unaligned": 100.97556696049627,
+                "translation_increment_rmse_m": 8.694564374005454,
+                "ground_truth_path_length_m": 78.90792750066467,
+                "ground_truth_pairs": 1994,
+                "camera_pairs": 1994,
+                "visual_updates": 1040,
+                "visual_update_fraction": 0.5215646940822467,
+                "mean_position_nees_3d": 2113.0294865447686,
+                "mean_nis_3d": 26.84015302362218
+              },
+              "adaptive": {
+                "ate_rmse_m_unaligned": 107.12826435516575,
+                "translation_increment_rmse_m": 9.216571381362064,
+                "ground_truth_path_length_m": 78.90792750066467,
+                "ground_truth_pairs": 1994,
+                "camera_pairs": 1994,
+                "visual_updates": 1040,
+                "visual_update_fraction": 0.5215646940822467,
+                "mean_position_nees_3d": 1251.3631588941146,
+                "mean_nis_3d": 14.931213385799001
+              }
+            },
+            "start_ns": 1403715893384058000,
+            "end_ns": 1403715993034058000,
+            "evidence": "real_euroc_stereo_imu_development_replay",
+            "initialization": "GT interpolated pose and velocity at first frame; zero biases",
+            "revision": "fe73be792320f0c39bcaf6bb4e4f6d35f0b520eb",
+            "opencv": "4.14.0",
+            "numpy": "2.4.6",
+            "max_pairs": null,
+            "skip_pairs": 100
+          },
+          "acquisition": {
+            "sequence": "V1_03_difficult",
+            "mirror": "https://huggingface.co/datasets/GlowBond/EuRoC_MAV_Dataset/resolve/29d08aeb1c8d9dc5c30497cc538d9cc61f872bb7/vicon_room1.zip",
+            "member": "vicon_room1/V1_03_difficult/V1_03_difficult.zip",
+            "archive_sha256": "3a29beda3c9467dcab08bfa181ed924c3397c2bdb3a780baaef6eb12955d82a4",
+            "independent_expected_sha256": null,
+            "integrity": "observed_sha256_and_zip_crc"
+          }
+        }
+      },
+      "limitations": "Post-hoc reported covariance only; no trajectory or filter change. Correlated samples; same-room held-out sequence, no generalization guarantee."
+    }
+  },
+  "drift_prediction": {
+    "run_id": 49259571620,
+    "artifact_id": 16742871184,
+    "report": {
+      "evidence": "real_euroc_future_relative_drift_prediction",
+      "inputs": {
+        "train": {
+          "sequence": "V1_02_medium",
+          "revision": "fe73be792320f0c39bcaf6bb4e4f6d35f0b520eb"
+        },
+        "calibration": {
+          "sequence": "V1_01_easy",
+          "revision": "fe73be792320f0c39bcaf6bb4e4f6d35f0b520eb"
+        },
+        "test": {
+          "sequence": "V1_03_difficult",
+          "revision": "fe73be792320f0c39bcaf6bb4e4f6d35f0b520eb"
+        }
+      },
+      "horizon_s": 1,
+      "threshold_m": 0.15,
+      "feature_names": [
+        "risk",
+        "visual_quality",
+        "log_nis",
+        "missing_nis",
+        "update",
+        "risk_mean",
+        "quality_mean",
+        "missing_update_fraction",
+        "estimated_speed"
+      ],
+      "history_s": 0.5,
+      "max_calibration_fpr": 0.1,
+      "class_counts": {
+        "train": {
+          "0": 35,
+          "1": 1516,
+          "-1": 20
+        },
+        "calibration": {
+          "0": 579,
+          "1": 2172,
+          "-1": 20
+        },
+        "test": {
+          "0": 12,
+          "1": 1962,
+          "-1": 20
+        }
+      },
+      "limitations": "One train, one calibration, one same-room test sequence; correlated frames. Scores not calibrated probabilities. No absolute-error or navigation safety claim.",
+      "status": "trained",
+      "cutoff": 0.9623354242066169,
+      "metrics": {
+        "train": {
+          "model": {
+            "eligible_samples": 1551,
+            "excluded_samples": 20,
+            "positives": 1516,
+            "negatives": 35,
+            "tp": 1195,
+            "fp": 14,
+            "tn": 21,
+            "fn": 321,
+            "precision": 0.9884201819685691,
+            "recall": 0.7882585751978892,
+            "false_positive_rate": 0.4,
+            "f1": 0.8770642201834863,
+            "roc_auc": 0.7889370523935167,
+            "average_precision": 0.9942878346583828,
+            "cutoff": 0.9623354242066169
+          },
+          "risk_baseline": {
+            "eligible_samples": 1551,
+            "excluded_samples": 20,
+            "positives": 1516,
+            "negatives": 35,
+            "tp": 538,
+            "fp": 0,
+            "tn": 35,
+            "fn": 978,
+            "precision": 1,
+            "recall": 0.3548812664907652,
+            "false_positive_rate": 0,
+            "f1": 0.5238558909444986,
+            "roc_auc": 0.7632868450810403,
+            "average_precision": 0.9927719952979744,
+            "cutoff": 0.75
+          },
+          "visual_degradation_baseline": {
+            "eligible_samples": 1551,
+            "excluded_samples": 20,
+            "positives": 1516,
+            "negatives": 35,
+            "tp": 545,
+            "fp": 0,
+            "tn": 35,
+            "fn": 971,
+            "precision": 1,
+            "recall": 0.35949868073878627,
+            "false_positive_rate": 0,
+            "f1": 0.5288694808345463,
+            "roc_auc": 0.7159630606860158,
+            "average_precision": 0.991180911485762,
+            "cutoff": 0.75
+          },
+          "brier_score": 0.02162220912784398
+        },
+        "calibration": {
+          "model": {
+            "eligible_samples": 2751,
+            "excluded_samples": 20,
+            "positives": 2172,
+            "negatives": 579,
+            "tp": 1294,
+            "fp": 57,
+            "tn": 522,
+            "fn": 878,
+            "precision": 0.9578090303478904,
+            "recall": 0.5957642725598526,
+            "false_positive_rate": 0.09844559585492228,
+            "f1": 0.7346011921657678,
+            "roc_auc": 0.7993341221449314,
+            "average_precision": 0.9355383750756544,
+            "cutoff": 0.9623354242066169
+          },
+          "risk_baseline": {
+            "eligible_samples": 2751,
+            "excluded_samples": 20,
+            "positives": 2172,
+            "negatives": 579,
+            "tp": 1,
+            "fp": 0,
+            "tn": 579,
+            "fn": 2171,
+            "precision": 1,
+            "recall": 0.00046040515653775324,
+            "false_positive_rate": 0,
+            "f1": 0.0009203865623561896,
+            "roc_auc": 0.7250912063410274,
+            "average_precision": 0.9095847559309649,
+            "cutoff": 0.75
+          },
+          "visual_degradation_baseline": {
+            "eligible_samples": 2751,
+            "excluded_samples": 20,
+            "positives": 2172,
+            "negatives": 579,
+            "tp": 1,
+            "fp": 0,
+            "tn": 579,
+            "fn": 2171,
+            "precision": 1,
+            "recall": 0.00046040515653775324,
+            "false_positive_rate": 0,
+            "f1": 0.0009203865623561896,
+            "roc_auc": 0.5121963631968498,
+            "average_precision": 0.8007580126428349,
+            "cutoff": 0.75
+          },
+          "brier_score": 0.1925829573856926
+        },
+        "test": {
+          "model": {
+            "eligible_samples": 1974,
+            "excluded_samples": 20,
+            "positives": 1962,
+            "negatives": 12,
+            "tp": 1859,
+            "fp": 12,
+            "tn": 0,
+            "fn": 103,
+            "precision": 0.9935863174772849,
+            "recall": 0.9475025484199796,
+            "false_positive_rate": 1,
+            "f1": 0.969997391077485,
+            "roc_auc": 0.7481736323479443,
+            "average_precision": 0.9981998293801002,
+            "cutoff": 0.9623354242066169
+          },
+          "risk_baseline": {
+            "eligible_samples": 1974,
+            "excluded_samples": 20,
+            "positives": 1962,
+            "negatives": 12,
+            "tp": 921,
+            "fp": 0,
+            "tn": 12,
+            "fn": 1041,
+            "precision": 1,
+            "recall": 0.4694189602446483,
+            "false_positive_rate": 0,
+            "f1": 0.6389177939646202,
+            "roc_auc": 0.7240061162079511,
+            "average_precision": 0.9979817051739793,
+            "cutoff": 0.75
+          },
+          "visual_degradation_baseline": {
+            "eligible_samples": 1974,
+            "excluded_samples": 20,
+            "positives": 1962,
+            "negatives": 12,
+            "tp": 938,
+            "fp": 0,
+            "tn": 12,
+            "fn": 1024,
+            "precision": 1,
+            "recall": 0.4780835881753313,
+            "false_positive_rate": 0,
+            "f1": 0.646896551724138,
+            "roc_auc": 0.7406133197417601,
+            "average_precision": 0.9980894985640718,
+            "cutoff": 0.75
+          },
+          "brier_score": 0.006129768851565486
+        }
+      }
+    }
+  },
+  "structureless_euroc": {
+    "run_id": 49258825804,
+    "artifact_id": 16741039453,
+    "report": {
+      "audit": {
+        "sequence": "V1_02_medium",
+        "evidence": "dataset_structure_audit_only",
+        "streams": {
+          "cam0": {
+            "samples": 1710,
+            "duration_s": 85.449999872,
+            "median_hz": 20.00005120013107,
+            "max_gap_s": 0.050000128000000005
+          },
+          "cam1": {
+            "samples": 1711,
+            "duration_s": 85.5,
+            "median_hz": 20,
+            "max_gap_s": 0.050000128000000005
+          },
+          "imu0": {
+            "samples": 17100,
+            "duration_s": 85.494999808,
+            "median_hz": 200.00256003276843,
+            "max_gap_s": 0.0050001920000000005
+          },
+          "gt": {
+            "samples": 16702,
+            "duration_s": 83.504999936,
+            "median_hz": 200.00256003276843,
+            "max_gap_s": 0.0050001920000000005
+          }
+        },
+        "exact_stereo_pairs": 1710,
+        "pairs_in_common_overlap": 1671,
+        "stereo_baseline_m": 0.1100778421917373,
+        "overlap_start_ns": 1403715524907143200,
+        "overlap_end_ns": 1403715608412143000
+      },
+      "metrics": {
+        "fixed": {
+          "ate_rmse_m_unaligned": 1.9155342793536152,
+          "translation_increment_rmse_m": 0.023846915878160516,
+          "ground_truth_path_length_m": 31.420093866423173,
+          "ground_truth_pairs": 600,
+          "camera_pairs": 600,
+          "visual_updates": 599,
+          "visual_update_fraction": 0.9983333333333333,
+          "mean_position_nees_3d": 2575.26860226967,
+          "mean_nis_3d": 3.0946865992834094,
+          "mean_nis_per_dof": 1.0315621997611364
+        },
+        "adaptive": {
+          "ate_rmse_m_unaligned": 1.9216495934742501,
+          "translation_increment_rmse_m": 0.02398698112900756,
+          "ground_truth_path_length_m": 31.420093866423173,
+          "ground_truth_pairs": 600,
+          "camera_pairs": 600,
+          "visual_updates": 599,
+          "visual_update_fraction": 0.9983333333333333,
+          "mean_position_nees_3d": 1715.670025909153,
+          "mean_nis_3d": 2.0180679514303965,
+          "mean_nis_per_dof": 0.6726893171434657
+        },
+        "pixel_fixed": {
+          "ate_rmse_m_unaligned": 0.13933690531313678,
+          "translation_increment_rmse_m": 0.008818305323434757,
+          "ground_truth_path_length_m": 31.420093866423173,
+          "ground_truth_pairs": 600,
+          "camera_pairs": 600,
+          "visual_updates": 300,
+          "visual_update_fraction": 0.5,
+          "mean_position_nees_3d": 1.789483427819334,
+          "mean_nis_3d": null,
+          "mean_nis_per_dof": 0.0684118067690346
+        },
+        "pixel_adaptive": {
+          "ate_rmse_m_unaligned": 0.13196136292397476,
+          "translation_increment_rmse_m": 0.009146209859787896,
+          "ground_truth_path_length_m": 31.420093866423173,
+          "ground_truth_pairs": 600,
+          "camera_pairs": 600,
+          "visual_updates": 300,
+          "visual_update_fraction": 0.5,
+          "mean_position_nees_3d": 1.2545929335096064,
+          "mean_nis_3d": null,
+          "mean_nis_per_dof": 0.04897953214537856
+        }
+      },
+      "start_ns": 1403715529912143000,
+      "end_ns": 1403715559862143000,
+      "evidence": "real_euroc_stereo_imu_development_replay",
+      "initialization": "GT interpolated pose and velocity at first frame; zero biases",
+      "revision": "46997b8baf152c10445c5a88d667d702e41431a3",
+      "opencv": "4.14.0",
+      "numpy": "2.4.6",
+      "max_pairs": 600,
+      "skip_pairs": 100,
+      "include_structureless": true
+    }
+  },
+  "live_three_backend": {
+    "run_id": 49270834016,
+    "source_revision": "e63a4a2b1f2b222a8d2d0c16e2f9ab0c24094060",
+    "jobs": [
+      {
+        "job_id": 151588472236,
+        "artifact_id": 16740774788,
+        "report": {
+          "evidence": "gazebo_physics_ros2_sensor_integration",
+          "backend": "structureless",
+          "sensor_messages": {
+            "left": 123,
+            "right": 123,
+            "imu": 1222
+          },
+          "wheel_samples": 610,
+          "odometry_comparison": {
+            "unique_estimator_samples": 241,
+            "absolute_associations": 241,
+            "paired_associations": 241,
+            "max_gap_ns": 100000000,
+            "estimator_absolute": {
+              "rmse_m": 4.05076793346243,
+              "median_m": 1.5371785693597635,
+              "max_m": 10.235863980231938,
+              "final_m": 10.235863980231938
+            },
+            "paired_displacement": {
+              "estimator": {
+                "rmse_m": 4.050767936354767,
+                "median_m": 1.5371785744137763,
+                "max_m": 10.235863984604718,
+                "final_m": 10.235863984604718
+              },
+              "wheel_odometry": {
+                "rmse_m": 0.03458943609195764,
+                "median_m": 0.03869638072797484,
+                "max_m": 0.06723760855268392,
+                "final_m": 0.03869638072797484
+              },
+              "stationary": {
+                "rmse_m": 0.45822561878904544,
+                "median_m": 0.5106863151477397,
+                "max_m": 0.5120132759372421,
+                "final_m": 0.5106863151477397
+              },
+              "ground_truth_path_m": 0.6104407896660855
+            }
+          },
+          "visual_updates": 13,
+          "ground_truth_samples": 359,
+          "estimate_samples": 241,
+          "nonzero_commands": 58,
+          "zero_after_motion": true,
+          "halt_during_dropout": true,
+          "ate_rmse_m_unaligned": 4.05076793346243,
+          "ground_truth_associated_estimates": 241,
+          "ground_truth_displacement_m": 0.5106863151477397,
+          "duration_complete": true,
+          "passed": true
+        }
+      },
+      {
+        "job_id": 151588472492,
+        "artifact_id": 16741384979,
+        "report": {
+          "evidence": "gazebo_physics_ros2_sensor_integration",
+          "backend": "chained",
+          "sensor_messages": {
+            "left": 123,
+            "right": 122,
+            "imu": 1222
+          },
+          "wheel_samples": 610,
+          "odometry_comparison": {
+            "unique_estimator_samples": 241,
+            "absolute_associations": 241,
+            "paired_associations": 241,
+            "max_gap_ns": 100000000,
+            "estimator_absolute": {
+              "rmse_m": 6.842322925811706,
+              "median_m": 1.3069921557736905,
+              "max_m": 19.5143476568052,
+              "final_m": 19.5143476568052
+            },
+            "paired_displacement": {
+              "estimator": {
+                "rmse_m": 6.842322923202496,
+                "median_m": 1.3069921557223596,
+                "max_m": 19.514347652343915,
+                "final_m": 19.514347652343915
+              },
+              "wheel_odometry": {
+                "rmse_m": 0.03793931004792487,
+                "median_m": 0.044575860037669966,
+                "max_m": 0.06813806763729603,
+                "final_m": 0.05027589428469047
+              },
+              "stationary": {
+                "rmse_m": 0.7656576084844675,
+                "median_m": 0.9228816811281613,
+                "max_m": 0.9400216154555591,
+                "final_m": 0.9370165494911014
+              },
+              "ground_truth_path_m": 1.0243257411627722
+            }
+          },
+          "visual_updates": 47,
+          "ground_truth_samples": 359,
+          "estimate_samples": 241,
+          "nonzero_commands": 106,
+          "zero_after_motion": true,
+          "halt_during_dropout": true,
+          "ate_rmse_m_unaligned": 6.842322925811706,
+          "ground_truth_associated_estimates": 241,
+          "ground_truth_displacement_m": 0.9370165494911014,
+          "duration_complete": true,
+          "passed": true
+        }
+      },
+      {
+        "job_id": 151588472569,
+        "artifact_id": 16743320181,
+        "report": {
+          "evidence": "gazebo_physics_ros2_sensor_integration",
+          "backend": "ground",
+          "sensor_messages": {
+            "left": 130,
+            "right": 130,
+            "imu": 1295
+          },
+          "wheel_samples": 647,
+          "odometry_comparison": {
+            "unique_estimator_samples": 240,
+            "absolute_associations": 240,
+            "paired_associations": 240,
+            "max_gap_ns": 100000000,
+            "estimator_absolute": {
+              "rmse_m": 2.6643230742704946,
+              "median_m": 0.8254169151428805,
+              "max_m": 5.765189893762245,
+              "final_m": 5.765189893762245
+            },
+            "paired_displacement": {
+              "estimator": {
+                "rmse_m": 2.6643230719762068,
+                "median_m": 0.8254169120954558,
+                "max_m": 5.765189890285985,
+                "final_m": 5.765189890285985
+              },
+              "wheel_odometry": {
+                "rmse_m": 0.038318116426496164,
+                "median_m": 0.048396605754546906,
+                "max_m": 0.06861494880477259,
+                "final_m": 0.04839660575454701
+              },
+              "stationary": {
+                "rmse_m": 0.6635668018495378,
+                "median_m": 0.7864800603560609,
+                "max_m": 0.790124749942592,
+                "final_m": 0.786803395865158
+              },
+              "ground_truth_path_m": 0.8809179782864379
+            }
+          },
+          "visual_updates": 39,
+          "ground_truth_samples": 380,
+          "estimate_samples": 240,
+          "nonzero_commands": 88,
+          "zero_after_motion": true,
+          "halt_during_dropout": true,
+          "ate_rmse_m_unaligned": 2.6643230742704946,
+          "ground_truth_associated_estimates": 240,
+          "ground_truth_displacement_m": 0.786803395865158,
+          "duration_complete": true,
+          "passed": true
+        }
+      }
+    ]
+  },
+  "nav2_second_attempt": {
+    "run_id": 49271189108,
+    "artifact_id": 16741834196,
+    "report": {
+      "evidence": "native_nav2_planner_controller_gazebo_lidar",
+      "localization_source": "wheel_odometry",
+      "require_vio": false,
+      "goal_xy": [
+        2.2,
+        0
+      ],
+      "action_status": 6,
+      "error": null,
+      "scan_messages": 258,
+      "front_obstacle_observed": true,
+      "ground_truth_samples": 759,
+      "path_poses": 117,
+      "goal_error_m": 1.9901136558519736,
+      "sampled_box_clearance_m": 0.4521675370412983,
+      "planned_box_clearance_m": 0.06540610843362382,
+      "nonzero_commands": 438,
+      "passed": false
+    }
+  }
+}
