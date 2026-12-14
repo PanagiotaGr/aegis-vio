@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -eo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+source /opt/ros/jazzy/setup.bash
+export PYTHONPATH="$ROOT:${PYTHONPATH:-}" LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 ROS_DOMAIN_ID=74 GZ_PARTITION=aegis_nav
+mkdir -p results/nav2
+cd ros2_ws
+colcon build --packages-select aegis_vio_ros
+source install/setup.bash
+cd "$ROOT"
+launcher=""
+cleanup() {
+  local status=$?
+  trap - EXIT
+  if [ -n "$launcher" ]; then
+    kill -INT -- "-$launcher" 2>/dev/null || true
+    for _ in $(seq 1 10); do
+      kill -0 -- "-$launcher" 2>/dev/null || break
+      sleep 1
+    done
+    kill -TERM -- "-$launcher" 2>/dev/null || true
+    sleep 2
+    kill -KILL -- "-$launcher" 2>/dev/null || true
+    wait "$launcher" 2>/dev/null || true
+  fi
+  tail -n 150 results/nav2/launch.log || true
+  exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+MODE="${1:-true}"
+case "$MODE" in true|false) ;; *) exit 2 ;; esac
+setsid ros2 launch aegis_vio_ros nav2_lab.launch.py require_vio:="$MODE" >results/nav2/launch.log 2>&1 &
+launcher=$!
+timeout --signal=INT --kill-after=15s 310s ros2 run aegis_vio_ros nav_pilot --output "$ROOT/results/nav2" --require-vio "$MODE" --ros-args -p use_sim_time:=true

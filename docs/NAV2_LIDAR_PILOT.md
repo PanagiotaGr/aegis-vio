@@ -1,0 +1,37 @@
+# Native Nav2 / Gazebo LiDAR pilot
+
+This separate research experiment uses Jazzy Nav2 Planner Server (Navfn A*)
+and Controller Server (DWB), managed by the actual Nav2 lifecycle manager,
+with ComputePathToPose and FollowPath actions. The physical Gazebo world
+contains a collidable obstacle at (1.1,0) of size 0.36 x 0.70 m and a 360-degree
+GPU LiDAR. Rolling obstacle and inflation costmaps use actual simulated scan
+data. The goal is (2.2,0) in the initial wheel-odometry frame. No global
+map, AMCL, SLAM, or NavigateToPose behavior-tree/recovery claim is made.
+
+Wheel odometry is the localization baseline because previous VIO ATE was
+unacceptably high. The wheel relay publishes planar odom->base_link and a
+fixed base_scan transform; ground truth is subscribed only by the evaluator.
+The controller publishes requested velocity, and the separate guard is the
+only publisher of the bridged /cmd_vel. It checks stale scans and commands,
+forward corridor clearance, radial proximity and optionally VIO risk.
+This is a low-speed simulation-only heuristic, not certified safety.
+
+```bash
+sudo apt install ros-jazzy-navigation2 ros-jazzy-ros-gz ros-jazzy-cv-bridge ros-jazzy-tf2-ros python3-opencv python3-numpy python3-colcon-common-extensions
+bash scripts/run_nav2_pilot.sh false
+```
+
+The CI baseline uses explicit require_vio=false to isolate Nav2/laser
+integration; the guard still enforces scan and command freshness and proximity.
+The default launch and shell mode require_vio=true keeps the VIO health gate:
+`bash scripts/run_nav2_pilot.sh true`. A failure to reach the goal under
+that gate is reported as a failure, not silently bypassed. The two conditions
+are separate closed-loop experiments.
+
+Acceptance requires actual action success, observed obstacle scan, command
+traffic, final independent GT position within 0.30 m of goal, nonnegative
+sampled clearance of a 0.25 m circular footprint from the obstacle, and
+nonnegative sampled planner-path clearance. This sampled geometric check
+does not measure contact events or continuous swept-volume clearance; other
+visual-only scenery is not a collision benchmark. No runtime success is
+claimed until a completed report is verified.
