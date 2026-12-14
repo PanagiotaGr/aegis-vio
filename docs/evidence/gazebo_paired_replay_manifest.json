@@ -1,0 +1,80 @@
+{
+  "evidence": "offline_replay_of_actual_gazebo_mcap_prefix",
+  "source_run": 49256059295,
+  "artifact": 16737847365,
+  "archive_sha256": "b6bbfb380cac01d7dc109b84eecc4faf61a7166e608abca789aec54e2d02427d",
+  "prefix_uncompressed_bytes": 62878571,
+  "input_stereo_pairs": 131,
+  "input_imu_samples": 1301,
+  "ground_truth_samples": 382,
+  "wheel_samples": 650,
+  "dropout_elapsed_s": [
+    5,
+    7
+  ],
+  "paired_samples": 122,
+  "paired_start_ns": 800000000,
+  "paired_end_ns": 12900000000,
+  "opencv": "4.13.0",
+  "numpy": "2.3.5",
+  "source_blobs": {
+    "stereo_vo.py": "5970c37b1a2d02c3d9e6d3431ff924116e46a6c1",
+    "stereo_inertial.py": "62230b6f3e1b88f2ce3f5d54f44c10f1191a1bd7",
+    "structureless_inertial.py": "56618b4199f6c5c598401240f03511d85a0bbcc9",
+    "ground_inertial.py": "ed3b0069555a51b68dad937f6e2db8e6f204df94",
+    "ekf.py": "113480320e575219424b1af1e40ac5ff72529e11",
+    "structureless.py": "0ea287968c4659d64fe440a1b19d3d1feecbadcc",
+    "reprojection.py": "f5d2217d9556d25c9fdedcad80c9637c7aec2659",
+    "ground_constraints.py": "a86350e892322cd2babd6ce8c6ad611a1d775b2b",
+    "state.py": "a692849ad6f67b030b4fde24a0dc13e75866236c",
+    "metrics.py": "47adb44d0e901c05c85197482442e3f7e8de515a"
+  },
+  "metrics": {
+    "chained_fixed": {
+      "ate_rmse_m": 2.672488650855065,
+      "final_error_m": 7.057708015513082,
+      "mean_nees_3d": 29.16048693767847,
+      "visual_updates_total": 47,
+      "visual_updates_matched": 40
+    },
+    "chained_adaptive": {
+      "ate_rmse_m": 2.5658283030756475,
+      "final_error_m": 6.809789014653958,
+      "mean_nees_3d": 20.022760948312865,
+      "visual_updates_total": 47,
+      "visual_updates_matched": 40
+    },
+    "structureless_fixed": {
+      "ate_rmse_m": 4.916946037631667,
+      "final_error_m": 13.088913395736622,
+      "mean_nees_3d": 106.52998984086636,
+      "visual_updates_total": 24,
+      "visual_updates_matched": 20
+    },
+    "structureless_adaptive": {
+      "ate_rmse_m": 4.837084405501257,
+      "final_error_m": 12.885408561489005,
+      "mean_nees_3d": 87.27410395453116,
+      "visual_updates_total": 24,
+      "visual_updates_matched": 20
+    },
+    "ground_adaptive": {
+      "ate_rmse_m": 2.6871386414591028,
+      "final_error_m": 9.015868896488739,
+      "mean_nees_3d": 38.71279420876212,
+      "visual_updates_total": 39,
+      "visual_updates_matched": 39,
+      "ground_updates": 38,
+      "ground_rejected": 84
+    },
+    "wheel": {
+      "ate_rmse_m": 0.03781647131280333,
+      "final_error_m": 0.04976067248387208
+    },
+    "stationary": {
+      "ate_rmse_m": 0.7456609757931371,
+      "final_error_m": 0.9096156532901559
+    }
+  },
+  "limitations": "Same previously recorded closed-loop trajectory, not new live simulation; chronological replay differs from live arrival/dropout timing; no tuned ground truth, same-room development only; wheel known spawn z offset."
+}
