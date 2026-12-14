@@ -8,10 +8,22 @@ export PYTHONPATH="$ROOT:${PYTHONPATH:-}" LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFOR
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 ROS_DOMAIN_ID=82 GZ_PARTITION=aegis_dynamic
 SOURCE="${1:-wheel}"
 MODE="${2:-false}"
+BACKEND="${3:-ground}"
+SCENE="${4:-baseline}"
+case "$BACKEND" in chained|structureless|ground) ;; *) exit 2 ;; esac
+case "$SCENE" in baseline|enriched) ;; *) exit 2 ;; esac
 case "$SOURCE:$MODE" in wheel:false|wheel:true|vio:true) ;; *) echo "Invalid experiment mode" >&2; exit 2 ;; esac
 OUT="$ROOT/results/dynamic/${SOURCE}-vio-${MODE}"
+if [ "$SCENE" != baseline ] || [ "$BACKEND" != ground ]; then OUT="$OUT-$BACKEND-$SCENE"; fi
 mkdir -p "$(dirname "$OUT")"
 mkdir "$OUT"
+world_arg=()
+if [ "$SCENE" = enriched ]; then
+  python3 scripts/enrich_nav_world.py "$ROOT/ros2_ws/src/aegis_vio_ros/worlds/aegis_nav_dynamic.sdf" "$OUT/world.sdf"
+  sha256sum "$OUT/world.sdf" > "$OUT/world.sha256"
+  world_arg=("world:=$OUT/world.sdf")
+fi
+printf "backend=%s\nscene=%s\n" "$BACKEND" "$SCENE" > "$OUT/configuration.txt"
 cd ros2_ws
 colcon build --packages-select aegis_vio_ros
 source install/setup.bash
@@ -51,8 +63,8 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 git -c safe.directory="$ROOT" rev-parse HEAD >"$OUT/revision.txt"
-setsid ros2 launch aegis_vio_ros dynamic_slam_lab.launch.py odom_source:="$SOURCE" require_vio:="$MODE" >"$OUT/launch.log" 2>&1 &
+setsid ros2 launch aegis_vio_ros dynamic_slam_lab.launch.py odom_source:="$SOURCE" require_vio:="$MODE" backend:="$BACKEND" "${world_arg[@]}" >"$OUT/launch.log" 2>&1 &
 launcher=$!
-setsid ros2 bag record -s mcap -o "$OUT/bag" /clock /scan /imu/data /camera/left/image_raw /camera/right/image_raw /wheel/odom /aegis/odom /nav/odom /tf /tf_static /map /plan /cmd_vel /aegis/requested_cmd_vel /aegis/risk /aegis/visual_updates /aegis/nav_guard_diagnostics /ground_truth/odom /crossing_obstacle/cmd_vel /crossing_obstacle/ground_truth >"$OUT/record.log" 2>&1 &
+setsid ros2 bag record -s mcap -o "$OUT/bag" /clock /scan /scan_slam /imu/data /camera/left/image_raw /camera/right/image_raw /wheel/odom /aegis/odom /nav/odom /tf /tf_static /map /plan /cmd_vel /aegis/requested_cmd_vel /aegis/risk /aegis/visual_updates /aegis/nav_guard_diagnostics /ground_truth/odom /crossing_obstacle/cmd_vel /crossing_obstacle/ground_truth >"$OUT/record.log" 2>&1 &
 recorder=$!
 timeout --signal=INT --kill-after=15s 340s ros2 run aegis_vio_ros slam_pilot --output "$OUT" --slam --dynamic --odom-source "$SOURCE" --use-amcl false --require-vio "$MODE" --ros-args -p use_sim_time:=true
