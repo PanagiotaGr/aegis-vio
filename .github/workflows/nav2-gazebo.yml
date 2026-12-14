@@ -1,0 +1,44 @@
+name: Native Nav2 LiDAR Gazebo pilot
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'ros2_ws/src/aegis_vio_ros/**'
+      - 'aegis_vio/navigation/scan_guard.py'
+      - 'scripts/run_nav2_pilot.sh'
+      - '.github/workflows/nav2-gazebo.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'ros2_ws/src/aegis_vio_ros/launch/nav2_lab.launch.py'
+      - 'aegis_vio/navigation/scan_guard.py'
+      - '.github/workflows/nav2-gazebo.yml'
+concurrency:
+  group: nav2-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  nav2:
+    strategy:
+      fail-fast: false
+      matrix:
+        amcl: ['false', 'true']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container: ros:jazzy-ros-base
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native ROS Nav2 and Gazebo
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ros-jazzy-ros-gz ros-jazzy-cv-bridge ros-jazzy-navigation2 ros-jazzy-tf2-ros ros-jazzy-rviz2 python3-opencv python3-numpy python3-colcon-common-extensions libgl1-mesa-dri libegl1 libegl-mesa0
+      - name: Full NavigateToPose with live LiDAR and known map
+        timeout-minutes: 8
+        run: bash scripts/run_nav2_pilot.sh false ${{ matrix.amcl }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-nav2-lidar-amcl-${{ matrix.amcl }}
+          path: results/nav2/

@@ -1,0 +1,23 @@
+{
+  "evidence": "native_nav2_planner_controller_gazebo_lidar",
+  "run_id": 49263542078,
+  "attempt": 3,
+  "job_id": 151586954094,
+  "artifact_id": 16742945706,
+  "localization_source": "wheel_odometry",
+  "require_vio": false,
+  "goal_xy": [
+    2.2,
+    0
+  ],
+  "action_status": 6,
+  "scan_messages": 265,
+  "front_obstacle_observed": true,
+  "ground_truth_samples": 783,
+  "path_poses": 86,
+  "goal_error_m": 1.6529789688113237,
+  "sampled_box_clearance_m": 0.11843741495061794,
+  "planned_box_clearance_m": -0.42999999999999955,
+  "nonzero_commands": 58,
+  "passed": false
+}
