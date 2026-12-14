@@ -1,0 +1,36 @@
+name: Real EuRoC Machine Hall cross-environment VIO
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/download_euroc_machine_hall.py'
+      - '.github/workflows/euroc-machine-hall.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence: [MH_04_difficult, MH_05_difficult]
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --no-cache-dir -e . remotezip
+      - name: Fetch real ASL images, IMU and reference trajectory
+        run: python scripts/download_euroc_machine_hall.py --sequence ${{ matrix.sequence }} --manifest results/machine_hall/${{ matrix.sequence }}/acquisition.json
+      - name: Replay all synchronized pairs after fixed startup
+        run: python scripts/run_euroc_stereo_inertial.py --sequence datasets/euroc/${{ matrix.sequence }} --skip-pairs 100 --include-structureless --output-dir results/machine_hall/${{ matrix.sequence }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: machine-hall-${{ matrix.sequence }}
+          path: results/machine_hall/${{ matrix.sequence }}/
+          if-no-files-found: error

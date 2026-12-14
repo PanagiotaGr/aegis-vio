@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Native Jazzy/Gazebo/SLAM benchmark. Never overwrites an earlier run.
+set -eo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+source /opt/ros/jazzy/setup.bash
+export PYTHONPATH="$ROOT:${PYTHONPATH:-}" LIBGL_ALWAYS_SOFTWARE=1 QT_QPA_PLATFORM=offscreen
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 ROS_DOMAIN_ID=76 GZ_PARTITION=aegis_slam
+SOURCE="${1:-wheel}"
+MODE="${2:-false}"
+case "$SOURCE:$MODE" in wheel:false|wheel:true|vio:true) ;; *) echo "Invalid experiment mode" >&2; exit 2 ;; esac
+OUT="$ROOT/results/slam/${SOURCE}-vio-${MODE}"
+mkdir -p "$(dirname "$OUT")"
+mkdir "$OUT"
+cd ros2_ws
+colcon build --packages-select aegis_vio_ros
+source install/setup.bash
+cd "$ROOT"
+launcher=""
+recorder=""
+stop_group() {
+  local pid="$1"
+  [ -n "$pid" ] || return 0
+  kill -INT -- "-$pid" 2>/dev/null || true
+  for _ in $(seq 1 15); do
+    kill -0 -- "-$pid" 2>/dev/null || break
+    sleep 1
+  done
+  kill -TERM -- "-$pid" 2>/dev/null || true
+  sleep 1
+  kill -KILL -- "-$pid" 2>/dev/null || true
+  wait "$pid" 2>/dev/null || true
+}
+cleanup() {
+  local status=$?
+  trap - EXIT
+  stop_group "$recorder"
+  stop_group "$launcher"
+  tail -n 100 "$OUT/launch.log" || true
+  if [ "$status" = 0 ]; then
+    if [ ! -s "$OUT/bag/metadata.yaml" ]; then
+      echo "Missing finalized ROS bag metadata" >&2
+      status=1
+    elif ! ros2 bag info "$OUT/bag" >"$OUT/bag_info.txt"; then
+      status=1
+    fi
+  fi
+  exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+git rev-parse HEAD >"$OUT/revision.txt"
+setsid ros2 launch aegis_vio_ros slam_nav_lab.launch.py odom_source:="$SOURCE" require_vio:="$MODE" >"$OUT/launch.log" 2>&1 &
+launcher=$!
+setsid ros2 bag record -s mcap -o "$OUT/bag" /clock /scan /imu/data /camera/left/image_raw /camera/right/image_raw /wheel/odom /aegis/odom /nav/odom /tf /tf_static /map /plan /cmd_vel /aegis/requested_cmd_vel /aegis/risk /aegis/visual_updates /aegis/nav_guard_diagnostics /ground_truth/odom >"$OUT/record.log" 2>&1 &
+recorder=$!
+timeout --signal=INT --kill-after=15s 340s ros2 run aegis_vio_ros slam_pilot --output "$OUT" --slam --odom-source "$SOURCE" --use-amcl false --require-vio "$MODE" --ros-args -p use_sim_time:=true

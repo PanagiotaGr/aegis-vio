@@ -55,8 +55,12 @@ class Estimator(Node):
         self.events = []
         self.counter = itertools.count()
         self.latest_imu = None
+        self.last_gyro = np.zeros(3)
         self.origin = None
         self.failed = False
+        self.image_counts = [0, 0]
+        self.pair_count = self.processed_pairs = 0
+        self.create_timer(5.0, self.log_sensor_health)
         self.pub = self.create_publisher(Odometry, "/aegis/odom", 10)
         self.risk_pub = self.create_publisher(Float64, "/aegis/risk", 10)
         self.count_pub = self.create_publisher(UInt64, "/aegis/visual_updates", 10)
@@ -67,6 +71,13 @@ class Estimator(Node):
                                      lambda msg, index=i: self.on_image(msg, index),
                                      qos_profile_sensor_data)
         self.create_timer(0.05, self.process)
+
+    def log_sensor_health(self):
+        self.get_logger().info(
+            f"sensor_health left={self.image_counts[0]} right={self.image_counts[1]} "
+            f"paired={self.pair_count} processed={self.processed_pairs} "
+            f"accepted={self.engine.visual_updates} quality={self.engine.quality:.3f} "
+            f"risk={self.engine.risk():.3f} failed={self.failed}")
 
     def enqueue(self, t, kind, value):
         heapq.heappush(self.events, (t, kind, next(self.counter), value))
@@ -79,10 +90,12 @@ class Estimator(Node):
 
     def on_image(self, msg, index):
         t = stamp_ns(msg.header)
+        self.image_counts[index] += 1
         self.pending[index][t] = msg
         other = self.pending[1-index]
         if t in other:
             pair = [self.pending[i].pop(t) for i in range(2)]
+            self.pair_count += 1
             self.enqueue(t, 1, pair)
         for cache in self.pending:
             for old in list(cache):
@@ -101,6 +114,7 @@ class Estimator(Node):
                     continue
                 if kind == 0:
                     self.engine.push_imu(t, *value)
+                    self.last_gyro = np.asarray(value[1], dtype=float)
                     if self.origin is None:
                         self.origin = t
                 elif self.origin is not None:
@@ -108,6 +122,7 @@ class Estimator(Node):
                     if self.dropout and 5 <= elapsed < 7:
                         continue
                     images = [self.bridge.imgmsg_to_cv2(m, desired_encoding="mono8") for m in value]
+                    self.processed_pairs += 1
                     self.engine.push_stereo(t, *images)
         except Exception as exc:
             self.failed = True
@@ -133,6 +148,16 @@ class Estimator(Node):
         idx = [0, 1, 2, 6, 7, 8]
         # Rotate local angular errors to world-frame orientation coordinates.
         from aegis_vio.estimation.ekf import rotation_matrix
+        R = rotation_matrix(s.q_wb)
+        vb = R.T @ s.v_wb
+        wb = self.last_gyro - s.b_g
+        msg.twist.twist.linear.x, msg.twist.twist.linear.y, msg.twist.twist.linear.z = map(float, vb)
+        msg.twist.twist.angular.x, msg.twist.twist.angular.y, msg.twist.twist.angular.z = map(float, wb)
+        # Marginal approximation; not a calibrated twist uncertainty.
+        twist_cov = np.zeros((6, 6))
+        twist_cov[:3, :3] = R.T @ s.covariance[3:6, 3:6] @ R
+        twist_cov[3:, 3:] = s.covariance[9:12, 9:12] + np.eye(3) * .01
+        msg.twist.covariance = twist_cov.ravel().tolist()
         J = np.eye(6)
         J[3:, 3:] = rotation_matrix(s.q_wb)
         msg.pose.covariance = (J @ s.covariance[np.ix_(idx, idx)] @ J.T).ravel().tolist()

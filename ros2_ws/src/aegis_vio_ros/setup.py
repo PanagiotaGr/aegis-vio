@@ -19,5 +19,6 @@ setup(
         "nav_relay = aegis_vio_ros.nav_relay:main",
         "nav_guard = aegis_vio_ros.nav_guard:main",
         "nav_pilot = aegis_vio_ros.nav_pilot:main",
+        "slam_pilot = aegis_vio_ros.slam_pilot:main",
     ]},
 )
