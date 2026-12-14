@@ -1,0 +1,76 @@
+name: Real EuRoC calibrated ROS2 DDS estimator replay
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/replay_euroc_ros2.py'
+      - 'scripts/evaluate_euroc_ros2.py'
+      - '.github/workflows/euroc-ros2-replay.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      ROS_DOMAIN_ID: "81"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native ROS2 image and MCAP dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ros-jazzy-rosbag2 ros-jazzy-rosbag2-storage-mcap python3-opencv python3-numpy python3-yaml python3-venv python3-scipy
+          python3 -m venv --system-site-packages /tmp/aegis-data
+          /tmp/aegis-data/bin/pip install remotezip
+      - name: Acquire actual EuRoC and convert measurements
+        run: |
+          /tmp/aegis-data/bin/python scripts/download_euroc_room1.py --sequence V1_02_medium --manifest results/euroc_dds/acquisition.json
+          source /opt/ros/jazzy/setup.bash
+          export PYTHONPATH="$PWD:${PYTHONPATH:-}"
+          python3 scripts/euroc_to_rosbag.py --sequence datasets/euroc/V1_02_medium --output results/euroc_dds/conversion
+          python3 scripts/evaluate_euroc_ros2.py prepare --sequence datasets/euroc/V1_02_medium --conversion results/euroc_dds/conversion --output results/euroc_dds/init.json
+      - name: Replay real bag over native ROS2 DDS and evaluate
+        timeout-minutes: 12
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          export PYTHONPATH="$PWD:${PYTHONPATH:-}"
+          OUT=results/euroc_dds
+          cat >"$OUT/qos.yaml" <<'EOF'
+          /imu/data:
+            reliability: reliable
+            history: keep_last
+            depth: 256
+          /camera/left/image_raw:
+            reliability: reliable
+            history: keep_last
+            depth: 256
+          /camera/right/image_raw:
+            reliability: reliable
+            history: keep_last
+            depth: 256
+          EOF
+          python3 scripts/replay_euroc_ros2.py --config "$OUT/init.json" --calibration "$OUT/conversion/calibration" --output "$OUT/replay" >"$OUT/node.log" 2>&1 &
+          PID=$!
+          trap 'kill "$PID" 2>/dev/null || true; cat "$OUT/node.log"' EXIT
+          timeout 30 bash -c 'until test -f results/euroc_dds/replay/ready; do sleep .2; done'
+          timeout 250 ros2 bag play "$OUT/conversion/bag" --rate 0.5 --delay 3 --qos-profile-overrides-path "$OUT/qos.yaml" --topics /imu/data /camera/left/image_raw /camera/right/image_raw >"$OUT/play.log" 2>&1
+          wait "$PID"
+          python3 scripts/evaluate_euroc_ros2.py evaluate --sequence datasets/euroc/V1_02_medium --replay "$OUT/replay"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calibrated-real-euroc-dds-evidence
+          path: |
+            results/euroc_dds/acquisition.json
+            results/euroc_dds/conversion/report.json
+            results/euroc_dds/init.json
+            results/euroc_dds/replay/
+            results/euroc_dds/node.log
+            results/euroc_dds/play.log
+          if-no-files-found: warn
