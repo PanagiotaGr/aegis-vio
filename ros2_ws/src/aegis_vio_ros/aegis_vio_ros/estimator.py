@@ -7,6 +7,8 @@ import time
 import cv2
 import numpy as np
 import rclpy
+from rclpy.executors import ExternalShutdownException
+from rclpy.impl.implementation_singleton import rclpy_implementation
 from cv_bridge import CvBridge
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
@@ -201,6 +203,10 @@ class Estimator(Node):
                     d = self.engine.vo.frame_diagnostics
                     self.frontend_pub.publish(Float64MultiArray(data=[float(d[k]) for k in ("left", "right", "ratio_matches", "epipolar_matches", "landmarks")]))
         except Exception as exc:
+            # A publisher can race context invalidation during normal teardown.
+            if (isinstance(exc, rclpy_implementation.RCLError)
+                    and not self.context.ok() and "context is invalid" in str(exc)):
+                raise
             self.failed = True
             self.failure_reason = f"{exc}; event_ns={t} kind={kind} state_ns={self.engine.time_ns} latest_imu_ns={self.latest_imu}"
             self.get_logger().error(f"Estimator failed; guard remains halted: {self.failure_reason}")
@@ -254,6 +260,11 @@ def main():
     node = Estimator()
     try:
         rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    except rclpy_implementation.RCLError as exc:
+        if node.context.ok() or "context is invalid" not in str(exc):
+            raise
     finally:
         node.destroy_node()
         rclpy.try_shutdown()
