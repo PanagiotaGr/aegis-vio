@@ -48,3 +48,23 @@ The uncertainty risk score combines covariance growth, innovation consistency, a
 ```
 
 Pose alone is insufficient for safe autonomy because a robot can publish plausible poses under blur, low light, or feature dropout while covariance and innovations indicate growing inconsistency. A safe robot should slow down, increase safety margin, or halt when estimator risk exceeds a navigation threshold.
+
+## Inertial implementation conventions
+
+The quaternion maps body vectors into the world frame. Accelerometers measure
+specific force, not world acceleration. The propagation therefore uses
+`a_world = R_WB(q_mid) @ (a_m - b_a) + g_world`, with midpoint attitude
+and constant IMU inputs over a sample interval. The local attitude error is
+right-multiplicative, whereas position and velocity errors are world-frame.
+
+The continuous error Jacobian includes velocity/attitude coupling
+`-R_WB [a]_x`, velocity/accelerometer-bias coupling `-R_WB`,
+and attitude terms `-[omega]_x` and `-I` for gyro bias.
+Noise values are continuous-time density amplitudes (not per-sample standard
+deviations). With frozen midpoint Jacobian A, noise mapping L and density Qc,
+the implementation approximates F by I + A dt + (A dt)^2/2 and Qd by
+dt/2 times (L Qc L^T + F L Qc L^T F^T). This is a small-step approximation,
+not exact discretization; use native IMU sampling intervals.
+The Joseph update is followed by a first-order attitude error reset.
+NIS is computed before correction. Camera projection, extrinsic calibration,
+time synchronization and feature constraints remain separate open work.
