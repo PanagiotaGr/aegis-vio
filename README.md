@@ -14,7 +14,15 @@ stereo vision, inertial state estimation, consistency diagnostics and a
 risk-conditioned motion guard. This is an experimental research system, not a
 production or safety-certified navigation stack.
 
-## Native ROS 2 / Gazebo demonstration
+## Gazebo Sim GUI + live ROS 2
+
+<!-- GUI_DEMO_START -->
+The native desktop recording workflow opens the actual Gazebo Sim GUI and a live
+ROS 2 CLI terminal. It publishes screen-captured video only after a new successful
+run. [GUI capture workflow](https://github.com/PanagiotaGr/aegis-vio/actions/workflows/gazebo-gui-demo.yml).
+<!-- GUI_DEMO_END -->
+
+## Native ROS 2 / Gazebo sensor demonstration
 
 <!-- NATIVE_DEMO_START -->
 <p align="center">

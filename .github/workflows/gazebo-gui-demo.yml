@@ -1,0 +1,61 @@
+name: Real Gazebo GUI and ROS 2 desktop
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/gazebo-gui-demo.yml'
+      - 'scripts/run_gui_demo.sh'
+      - 'scripts/run_gui_demo.py'
+      - 'scripts/ros2_demo_terminal.sh'
+      - 'scripts/publish_gui_demo.py'
+concurrency:
+  group: gazebo-gui-demo-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container: ros:jazzy-ros-base
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native Gazebo, ROS 2 and desktop capture tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ros-jazzy-ros-gz ros-jazzy-cv-bridge python3-opencv python3-numpy python3-yaml python3-colcon-common-extensions libgl1-mesa-dri libegl1 libegl-mesa0 ffmpeg xvfb xauth openbox wmctrl xterm fonts-dejavu-core libxcb-cursor0
+      - name: Native GUI recording
+        timeout-minutes: 10
+        run: bash scripts/run_gui_demo.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-gazebo-gui-ros2
+          path: results/gui_demo/
+  publish:
+    needs: record
+    if: github.ref == 'refs/heads/main' && success()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: real-gazebo-gui-ros2
+          path: /tmp/gui-demo
+      - name: Verify and publish real desktop recording
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/publish_gui_demo.py --source /tmp/gui-demo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md assets/readme/gazebo_gui.mp4 assets/readme/gazebo_gui.gif assets/readme/gazebo_gui_poster.png assets/readme/gui_windows.txt assets/readme/gazebo_gui_report.json
+          git commit -m "Publish actual Gazebo GUI and ROS 2 desktop capture"
+          git push origin HEAD:main
