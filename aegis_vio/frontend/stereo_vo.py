@@ -32,6 +32,7 @@ class StereoVO:
         self.matcher = cv2.BFMatcher(cv2.NORM_HAMMING)
         self.anchor = None
         self.last_stereo_observations = None
+        self.frame_diagnostics = dict(left=0, right=0, ratio_matches=0, epipolar_matches=0, landmarks=0)
 
     def _matches(self, a, b):
         if a is None or b is None or len(b) < 2:
@@ -47,8 +48,10 @@ class StereoVO:
                   for im, maps in zip((left, right), self.maps)]
         (kl, dl), (kr, dr) = [self.orb.detectAndCompute(im, None) for im in images]
         pairs = self._matches(dl, dr)
+        self.frame_diagnostics = dict(left=len(kl), right=len(kr), ratio_matches=len(pairs), epipolar_matches=0, landmarks=0)
         pairs = [m for m in pairs if abs(kl[m.queryIdx].pt[1] - kr[m.trainIdx].pt[1]) < 2
                  and kl[m.queryIdx].pt[0] - kr[m.trainIdx].pt[0] > 0.5]
+        self.frame_diagnostics["epipolar_matches"] = len(pairs)
         if len(pairs) < 8:
             return kl, dl, None
         a = np.array([kl[m.queryIdx].pt for m in pairs], float)
@@ -59,6 +62,7 @@ class StereoVO:
         xyz[valid] = (x[:3, valid] / x[3, valid]).T
         valid &= np.isfinite(xyz).all(axis=1) & (xyz[:, 2] > 0.15) & (xyz[:, 2] < 30)
         idx = [m.queryIdx for m, keep in zip(pairs, valid) if keep]
+        self.frame_diagnostics["landmarks"] = len(idx)
         anchor = (xyz[valid], dl[idx]) if len(idx) >= 8 else None
         if anchor is not None:
             self.last_stereo_observations = (xyz[valid], dl[idx], a[valid], b[valid])
