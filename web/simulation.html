@@ -1,82 +1,55 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AEGIS-VIO Robot Simulation</title>
-  <link rel="stylesheet" href="styles.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AEGIS-VIO | Native simulation evidence</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#111e30;--muted:#aab8ca;--line:#34465d;--accent:#77e1ed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eaf1f8;font:16px/1.6 system-ui,sans-serif}
+main{max-width:1050px;margin:auto;padding:28px 20px 60px}a{color:var(--accent)}h1{font-size:clamp(2rem,4vw,3rem);line-height:1.15;margin:12px 0}h2{font-size:1.35rem;margin-top:32px}
+.sub{color:var(--muted);max-width:78ch}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+article{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:16px}article strong{display:block;font-size:1.6rem}article span,small{color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted)}.table{overflow-x:auto}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#040a14;padding:16px;border:1px solid var(--line);border-radius:8px}code{font-family:ui-monospace,monospace}.pass{color:#86efac}.fail{color:#fca5a5}
+</style>
 </head>
-<body>
-  <main class="app">
-    <section class="hero">
-      <div>
-        <p class="eyebrow">AEGIS-VIO • Visual-Inertial Demo</p>
-        <h1>Robot navigation under uncertainty</h1>
-        <p>
-          The robot follows a path through a synthetic lab. When camera quality drops or IMU noise rises,
-          covariance grows, the risk score increases, and the controller slows down or enters recovery.
-        </p>
-      </div>
-      <div class="hero-card">
-        <span>Mission</span>
-        <strong>Reach the goal safely</strong>
-        <small>risk-aware speed and safety margin</small>
-      </div>
-    </section>
-
-    <section class="layout">
-      <article class="panel canvas-panel">
-        <div class="canvas-toolbar">
-          <span class="dot normal"></span> Ground truth
-          <span class="dot estimate"></span> Estimated pose
-          <span class="dot goal"></span> Goal
-        </div>
-        <canvas id="simCanvas" width="980" height="620" aria-label="2D robot simulation"></canvas>
-      </article>
-
-      <aside class="panel controls">
-        <div class="mode-card" id="modeCard">
-          <span class="label">Navigation mode</span>
-          <strong id="modeText">NORMAL</strong>
-          <small id="modeHint">Full speed. Localization is trusted.</small>
-        </div>
-
-        <div class="telemetry-grid">
-          <div class="telemetry"><span>Risk</span><strong id="riskValue">0.00</strong></div>
-          <div class="telemetry"><span>Speed</span><strong id="speedValue">1.00x</strong></div>
-          <div class="telemetry"><span>Error</span><strong id="errorValue">0.0 m</strong></div>
-          <div class="telemetry"><span>Covariance</span><strong id="covValue">0.04</strong></div>
-        </div>
-
-        <div class="metric">
-          <span>Risk score</span>
-          <div class="bar"><div id="riskBar"></div></div>
-        </div>
-
-        <div class="metric">
-          <span>Visual quality</span>
-          <strong id="qualityValue">1.00</strong>
-          <div class="bar"><div id="qualityBar"></div></div>
-        </div>
-
-        <label>Motion blur<input id="blurSlider" type="range" min="0" max="1" step="0.01" value="0.22" /></label>
-        <label>Low light<input id="lightSlider" type="range" min="0" max="1" step="0.01" value="0.18" /></label>
-        <label>IMU noise<input id="imuSlider" type="range" min="0" max="1" step="0.01" value="0.18" /></label>
-
-        <div class="buttons">
-          <button id="startBtn">Start</button>
-          <button id="pauseBtn" class="secondary">Pause</button>
-          <button id="resetBtn" class="secondary">Reset</button>
-        </div>
-
-        <div class="explain">
-          <strong>What changes in the robot?</strong>
-          <p>Higher degradation increases the uncertainty bubble, reduces speed, and changes the mode.</p>
-        </div>
-      </aside>
-    </section>
-  </main>
-
-  <script src="simulation.js"></script>
-</body>
-</html>
+<body><main>
+<a href="../index.html">AEGIS-VIO project home</a>
+<h1>Native robotics simulation</h1>
+<p class="sub">Measured results from ROS 2 Jazzy, Gazebo Harmonic, Nav2 and SLAM Toolbox. This page presents archived experimental evidence; it does not generate a synthetic trajectory or pretend to run Gazebo in the browser. Last evidence snapshot: 14 December 2026.</p>
+<h2>Verified native SLAM navigation</h2>
+<div class="grid">
+<article><span>Goal position error</span><strong>0.1589 m</strong><small>Independent simulated ground truth</small></article>
+<article><span>Minimum sampled box clearance</span><strong>0.3333 m</strong><small>Circular footprint approximation</small></article>
+<article><span>Live occupancy map</span><strong>11,409 free</strong><small>542 occupied cells</small></article>
+<article><span>Nav2 action</span><strong class="pass">Succeeded</strong><small>Wheel odometry, VIO gate off</small></article>
+</div>
+<p><a href="https://github.com/PanagiotaGr/aegis-vio/actions/runs/49289919843/job/151654369818">Native SLAM job log</a> · <a href="https://github.com/PanagiotaGr/aegis-vio/actions/runs/49289919843">Run artifacts and native MCAP</a></p>
+<h2>Native Gazebo and RViz desktop recording</h2>
+<p>The verified desktop run used AMCL and wheel odometry, reached its goal with 0.1611 m error, and recorded 533 frames at 12 fps. Download the original recording artifact from GitHub Actions (sign-in may be required); no generated substitute video is displayed.</p>
+<p><a href="https://github.com/PanagiotaGr/aegis-vio/actions/runs/49275573948/artifacts/16744592091">Original Gazebo/RViz recording artifact</a> · <a href="https://github.com/PanagiotaGr/aegis-vio/actions/runs/49275573948">Desktop run logs</a></p>
+<h2>Real-world recorded stereo and IMU data</h2>
+<div class="grid">
+<article><span>Calibrated ROS 2 DDS replay ATE</span><strong>0.4324 m</strong><small>EuRoC V1_02_medium; half-speed replay</small></article>
+<article><span>Actual MCAP message count</span><strong>23,385</strong><small>Original image / IMU timestamps, 83.5 s</small></article>
+</div>
+<p><a href="https://github.com/PanagiotaGr/aegis-vio/actions/runs/49289748065">DDS estimator run</a> · <a href="https://github.com/PanagiotaGr/aegis-vio/actions/runs/49288926578">MCAP integrity run</a>. Reference pose and velocity were provided once at initialization, not as continuing corrections.</p>
+<h2>Experimental status — all outcomes retained</h2>
+<div class="table"><table><thead><tr><th>Native configuration</th><th>Outcome</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>Known map + wheel odometry + LiDAR guard</td><td class="pass">Succeeded</td><td><a href="https://github.com/PanagiotaGr/aegis-vio/actions/runs/49276578519">CI</a></td></tr>
+<tr><td>Known map + AMCL + LiDAR guard</td><td class="pass">Succeeded</td><td><a href="https://github.com/PanagiotaGr/aegis-vio/actions/runs/49276578519">CI</a></td></tr>
+<tr><td>Live SLAM + wheel odometry + LiDAR guard</td><td class="pass">Succeeded</td><td><a href="https://github.com/PanagiotaGr/aegis-vio/actions/runs/49289919843/job/151654369818">CI</a></td></tr>
+<tr><td>Live SLAM + wheel odometry + VIO health gate</td><td class="fail">Goal timeout; zero nonzero commands</td><td><a href="https://github.com/PanagiotaGr/aegis-vio/actions/runs/49289919843/job/151654369114">CI</a></td></tr>
+<tr><td>Live SLAM + VIO odometry + VIO health gate</td><td class="fail">Readiness timeout</td><td><a href="https://github.com/PanagiotaGr/aegis-vio/actions/runs/49289919843/job/151654369815">CI</a></td></tr>
+</tbody></table></div>
+<h2>Run actual simulation locally</h2>
+<p>Ubuntu 24.04 with ROS 2 Jazzy and Gazebo Harmonic. Install the dependencies described in the repository documentation, then run native processes rather than the browser animation.</p>
+<pre><code>git clone https://github.com/PanagiotaGr/aegis-vio.git
+cd aegis-vio
+bash scripts/run_nav2_pilot.sh false true true
+# Or run live SLAM mapping and record native MCAP:
+bash scripts/run_slam_navigation.sh wheel false</code></pre>
+<p><a href="https://github.com/PanagiotaGr/aegis-vio/blob/main/docs/ROS2_GAZEBO.md">Installation instructions</a> · <a href="https://github.com/PanagiotaGr/aegis-vio/blob/main/docs/evidence/NAV2_SUCCESS_2026_12_14.md">Evidence and limitations</a></p>
+<p class="sub">Simulation measurements are not measurements from a physical robot. Real EuRoC recordings are a distinct dataset experiment. No physical deployment or successful VIO-gated navigation is claimed here.</p>
+</main></body></html>
