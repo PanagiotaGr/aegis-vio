@@ -1,5 +1,6 @@
 """Select wheel or experimental VIO odometry, never ground truth."""
 import math
+from aegis_vio.navigation.scan_sync import ScanSync
 
 import rclpy
 from geometry_msgs.msg import TransformStamped
@@ -17,11 +18,15 @@ class Relay(Node):
         self.static = StaticTransformBroadcaster(self)
         self.odom_pub = self.create_publisher(Odometry, "/nav/odom", 10)
         self.scan_pub = self.create_publisher(LaserScan, "/scan", qos_profile_sensor_data)
+        self.slam_scan_pub = self.create_publisher(LaserScan, "/scan_slam", qos_profile_sensor_data)
         self.declare_parameter("odom_source", "wheel")
         source = self.get_parameter("odom_source").value
         if source not in ("wheel", "vio"):
             raise ValueError("odom_source must be wheel or vio")
         self.last_stamp = -1
+        self.source = source
+        self.sync = ScanSync()
+        self.create_timer(5., self.log_sync)
         self.create_subscription(Odometry, "/wheel/odom" if source == "wheel" else "/aegis/odom", self.odom, qos_profile_sensor_data)
         self.create_subscription(LaserScan, "/scan_raw", self.scan, qos_profile_sensor_data)
         transform = TransformStamped()
@@ -54,12 +59,32 @@ class Relay(Node):
         transform.transform.rotation = q
         self.tf.sendTransform(transform)
         self.odom_pub.publish(msg)
+        if self.source == "vio":
+            self.flush_scans()
 
     def scan(self, msg):
         # This topic is exclusively bridged from the fixed base-mounted lidar.
         msg.header.frame_id = "base_scan"
+        # The safety guard and Nav2 costmaps always get the original scan immediately.
         self.scan_pub.publish(msg)
+        if self.source == "wheel":
+            self.slam_scan_pub.publish(msg)
+            return
+        stamp = msg.header.stamp.sec * 10**9 + msg.header.stamp.nanosec
+        self.sync.append(stamp, msg)
+        self.flush_scans()
 
+    def flush_scans(self):
+        for _, msg in self.sync.release(self.last_stamp, self.get_clock().now().nanoseconds):
+            self.slam_scan_pub.publish(msg)
+
+    def log_sync(self):
+        if self.source == "vio":
+            self.flush_scans()
+            self.get_logger().info(
+                f"scan_sync queued={len(self.sync.pending)} forwarded={self.sync.forwarded} "
+                f"dropped={self.sync.dropped} last_odom_ns={self.last_stamp} "
+                f"last_scan_ns={self.sync.latest_scan}")
 
 def main():
     rclpy.init()

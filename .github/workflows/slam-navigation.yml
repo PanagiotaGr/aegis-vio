@@ -5,6 +5,10 @@ on:
     paths:
       - '.github/workflows/slam-navigation.yml'
       - 'scripts/run_slam_navigation.sh'
+      - 'aegis_vio/navigation/scan_sync.py'
+      - 'ros2_ws/src/aegis_vio_ros/aegis_vio_ros/nav_relay.py'
+      - 'ros2_ws/src/aegis_vio_ros/config/slam_lab.yaml'
+      - 'ros2_ws/src/aegis_vio_ros/aegis_vio_ros/estimator.py'
       - 'ros2_ws/src/aegis_vio_ros/launch/slam_nav_lab.launch.py'
       - 'ros2_ws/src/aegis_vio_ros/aegis_vio_ros/slam_pilot.py'
 permissions:
