@@ -1,0 +1,61 @@
+name: Real EuRoC covariance calibration
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/calibrated-uncertainty]
+    paths:
+      - '.github/workflows/euroc-calibration.yml'
+      - 'scripts/download_euroc_room1.py'
+      - 'scripts/report_covariance_calibration.py'
+      - 'aegis_vio/evaluation/covariance_calibration.py'
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        sequence: [V1_01_easy, V1_02_medium, V1_03_difficult]
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --no-cache-dir -e . remotezip
+      - name: Fetch and record real archive provenance
+        run: python scripts/download_euroc_room1.py --sequence ${{ matrix.sequence }} --manifest results/euroc/${{ matrix.sequence }}/acquisition.json
+      - name: Replay remaining sequence after fixed 100-pair startup
+        run: python scripts/run_euroc_stereo_inertial.py --sequence datasets/euroc/${{ matrix.sequence }} --skip-pairs 100 --output-dir results/euroc/${{ matrix.sequence }}
+      - name: Ground-truth diagnostic report
+        run: python scripts/report_real_replay.py --replay results/euroc/${{ matrix.sequence }} --output results/euroc/${{ matrix.sequence }}/report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-${{ matrix.sequence }}
+          path: results/euroc/${{ matrix.sequence }}/
+  calibration:
+    needs: replay
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --no-cache-dir -e .
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: replay-*
+          path: results/collected
+      - run: |
+          mkdir -p results/euroc
+          for sequence in V1_01_easy V1_02_medium V1_03_difficult; do
+            mv "results/collected/replay-$sequence" "results/euroc/$sequence"
+          done
+          python scripts/report_covariance_calibration.py --root results/euroc --output results/calibration
+      - uses: actions/upload-artifact@v4
+        with:
+          name: covariance-calibration-evidence
+          path: results/calibration/
