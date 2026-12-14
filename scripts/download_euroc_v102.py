@@ -33,8 +33,11 @@ def main():
             temp.replace(archive)
         finally:
             temp.unlink(missing_ok=True)
+    h = hashlib.sha256()
     with archive.open("rb") as f:
-        digest = hashlib.file_digest(f, "sha256").hexdigest()
+        for chunk in iter(lambda: f.read(8 * 1024 * 1024), b""):
+            h.update(chunk)
+    digest = h.hexdigest()
     if digest != SHA256:
         raise ValueError(f"Archive checksum mismatch: {digest}")
     target = args.root / "V1_02_medium"

@@ -5,6 +5,8 @@ on:
     branches: [research/estimator-validation]
     paths:
       - 'scripts/download_euroc_v102.py'
+      - 'scripts/run_euroc_stereo_inertial.py'
+      - 'aegis_vio/frontend/stereo_vo.py'
       - '.github/workflows/euroc-real.yml'
 jobs:
   euroc:
@@ -19,7 +21,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install estimator and range download
-        run: pip install -e . remotezip
+        run: pip install --no-cache-dir -e . remotezip
       - name: Fetch and verify real ASL sequence
         run: python scripts/download_euroc_v102.py
       - name: Run real camera and IMU replay

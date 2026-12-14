@@ -13,7 +13,9 @@ class StereoVO:
     def __init__(self, K0, D0, K1, D1, T_b_c0, T_b_c1, size, T_w_b):
         T_10 = np.linalg.inv(T_b_c1) @ T_b_c0
         R1, R2, P1, P2, _, _, _ = cv2.stereoRectify(
-            K0, D0, K1, D1, tuple(size), T_10[:3, :3], T_10[:3, 3],
+            K0, np.asarray(D0).reshape(-1, 1), K1, np.asarray(D1).reshape(-1, 1),
+            tuple(size), np.ascontiguousarray(T_10[:3, :3]),
+            np.ascontiguousarray(T_10[:3, 3].reshape(3, 1)),
             flags=cv2.CALIB_ZERO_DISPARITY, alpha=0,
         )
         self.maps = [
