@@ -18,6 +18,7 @@ class Relay(Node):
         self.static = StaticTransformBroadcaster(self)
         self.odom_pub = self.create_publisher(Odometry, "/nav/odom", 10)
         self.scan_pub = self.create_publisher(LaserScan, "/scan", qos_profile_sensor_data)
+        self.slam_scan_pub = self.create_publisher(LaserScan, "/scan_slam", qos_profile_sensor_data)
         self.declare_parameter("odom_source", "wheel")
         source = self.get_parameter("odom_source").value
         if source not in ("wheel", "vio"):
@@ -67,8 +68,10 @@ class Relay(Node):
     def scan(self, msg):
         # This topic is exclusively bridged from the fixed base-mounted lidar.
         msg.header.frame_id = "base_scan"
+        # The safety guard and Nav2 costmaps always get the original scan immediately.
+        self.scan_pub.publish(msg)
         if self.source == "wheel":
-            self.scan_pub.publish(msg)
+            self.slam_scan_pub.publish(msg)
             return
         stamp = msg.header.stamp.sec * 10**9 + msg.header.stamp.nanosec
         if stamp <= self.last_scan_stamp:
@@ -90,7 +93,7 @@ class Relay(Node):
             if not 0 <= now - stamp < 500_000_000:
                 self.scan_dropped += 1
                 continue
-            self.scan_pub.publish(msg)
+            self.slam_scan_pub.publish(msg)
             self.scan_forwarded += 1
 
     def log_sync(self):
