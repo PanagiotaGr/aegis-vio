@@ -1,6 +1,8 @@
 """Live camera/IMU ROS node; never subscribes to ground truth or wheel odometry."""
 import heapq
 import itertools
+import time
+import math
 
 import cv2
 import numpy as np
@@ -8,7 +10,7 @@ import rclpy
 from cv_bridge import CvBridge
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
+from rclpy.qos import QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
 from sensor_msgs.msg import Image, Imu
 from std_msgs.msg import Bool, Float64, Float64MultiArray, UInt64
 
@@ -27,6 +29,7 @@ def stamp_ns(header):
 class Estimator(Node):
     def __init__(self):
         super().__init__("aegis_estimator")
+        cv2.setNumThreads(1)
         self.declare_parameter("dropout", True)
         self.declare_parameter("backend", "chained")
         self.declare_parameter("blur_pixels", 0)
@@ -63,6 +66,10 @@ class Estimator(Node):
         self.events = []
         self.counter = itertools.count()
         self.latest_imu = None
+        self.imu_received = 0
+        self.max_imu_arrival_gap_ns = 0
+        self.late_events = 0
+        self.failure_reason = None
         self.last_gyro = np.zeros(3)
         self.origin = None
         self.failed = False
@@ -74,7 +81,9 @@ class Estimator(Node):
         self.count_pub = self.create_publisher(UInt64, "/aegis/visual_updates", 10)
         self.frontend_pub = self.create_publisher(Float64MultiArray, "/aegis/frontend_diagnostics", 10)
         self.dropout_pub = self.create_publisher(Bool, "/aegis/visual_dropout", 10)
-        self.create_subscription(Imu, "/imu/data", self.on_imu, qos_profile_sensor_data)
+        # Gazebo bridge advertises reliable IMU; allow a bounded backlog during vision work.
+        imu_qos = QoSProfile(depth=256, reliability=ReliabilityPolicy.RELIABLE)
+        self.create_subscription(Imu, "/imu/data", self.on_imu, imu_qos)
         for i, side in enumerate(("left", "right")):
             self.create_subscription(Image, f"/camera/{side}/image_raw",
                                      lambda msg, index=i: self.on_image(msg, index),
@@ -90,11 +99,22 @@ class Estimator(Node):
             f"sensor_health left={self.image_counts[0]} right={self.image_counts[1]} "
             f"paired={self.pair_count} processed={self.processed_pairs} "
             f"accepted={self.engine.visual_updates} quality={self.engine.quality:.3f} "
-            f"risk={self.engine.risk():.3f} failed={self.failed} "
+            f"risk={self.effective_risk():.3f} failed={self.failed} "
+            f"imu_received={self.imu_received} max_imu_arrival_gap_ns={self.max_imu_arrival_gap_ns} "
+            f"late_events={self.late_events} event_queue={len(self.events)} failure={self.failure_reason!r} "
             f"visual_age_s={age:.3f} position_cov_trace_m2={trace:.6g} "
             f"estimate_lag_s={lag:.3f} nis={self.engine.nis} "
             f"nis_dof={getattr(self.engine, 'nis_dof', 3)} "
             f"frontend={self.engine.vo.frame_diagnostics}")
+
+    def effective_risk(self):
+        now = self.get_clock().now().nanoseconds
+        if self.failed or self.latest_imu is None or self.engine.time_ns is None:
+            return 1.0
+        if not (0 <= now-self.latest_imu < 500_000_000 and 0 <= now-self.engine.time_ns < 500_000_000):
+            return 1.0
+        risk = self.engine.risk()
+        return float(risk) if math.isfinite(risk) and 0 <= risk <= 1 else 1.0
 
     def enqueue(self, t, kind, value):
         heapq.heappush(self.events, (t, kind, next(self.counter), value))
@@ -102,6 +122,9 @@ class Estimator(Node):
     def on_imu(self, msg):
         t = stamp_ns(msg.header)
         a, w = msg.linear_acceleration, msg.angular_velocity
+        self.imu_received += 1
+        if self.latest_imu is not None:
+            self.max_imu_arrival_gap_ns = max(self.max_imu_arrival_gap_ns, t-self.latest_imu)
         self.enqueue(t, 0, ([a.x, a.y, a.z], [w.x, w.y, w.z]))
         self.latest_imu = max(t, self.latest_imu or t)
 
@@ -125,9 +148,14 @@ class Estimator(Node):
             return
         watermark = self.latest_imu - 150_000_000
         try:
-            while self.events and self.events[0][0] <= watermark:
+            # Yield to DDS callbacks instead of draining an unbounded vision backlog.
+            budget = time.monotonic() + .025
+            while self.events and self.events[0][0] <= watermark and time.monotonic() < budget:
                 t, kind, _, value = heapq.heappop(self.events)
-                if self.failed or (self.engine.time_ns is not None and t < self.engine.time_ns):
+                if self.failed:
+                    continue
+                if self.engine.time_ns is not None and t < self.engine.time_ns:
+                    self.late_events += 1
                     continue
                 if kind == 0:
                     self.engine.push_imu(t, *value)
@@ -152,16 +180,17 @@ class Estimator(Node):
                     self.frontend_pub.publish(Float64MultiArray(data=[float(d[k]) for k in ("left", "right", "ratio_matches", "epipolar_matches", "landmarks")]))
         except Exception as exc:
             self.failed = True
-            self.get_logger().error(f"Estimator failed; guard remains halted: {exc}")
-        risk = 1.0 if self.failed else self.engine.risk()
-        if self.get_clock().now().nanoseconds - self.latest_imu > 500_000_000:
-            risk = 1.0
+            self.failure_reason = f"{exc}; event_ns={t} kind={kind} state_ns={self.engine.time_ns} latest_imu_ns={self.latest_imu}"
+            self.get_logger().error(f"Estimator failed; guard remains halted: {self.failure_reason}")
+        risk = self.effective_risk()
         self.risk_pub.publish(Float64(data=float(risk)))
         self.count_pub.publish(UInt64(data=self.engine.visual_updates))
         active = (self.dropout and self.origin is not None and self.engine.time_ns is not None
                   and 5 <= (self.engine.time_ns - self.origin) * 1e-9 < 7)
         self.dropout_pub.publish(Bool(data=bool(active)))
-        if self.engine.time_ns is None:
+        if self.engine.time_ns is None or self.failed:
+            return
+        if not 0 <= self.get_clock().now().nanoseconds-self.engine.time_ns < 500_000_000:
             return
         s = self.engine.ekf.state
         msg = Odometry()
