@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        backend: [chained, structureless]
+        backend: [chained, structureless, ground]
     container: ros:jazzy-ros-base
     defaults:
       run:

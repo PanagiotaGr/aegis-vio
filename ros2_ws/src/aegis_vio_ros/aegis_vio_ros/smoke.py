@@ -79,7 +79,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--duration", type=float, default=12)
-    parser.add_argument("--backend", choices=("chained", "structureless"), default="chained")
+    parser.add_argument("--backend", choices=("chained", "structureless", "ground"), default="chained")
     args, ros_args = parser.parse_known_args()
     args.output.mkdir(parents=True, exist_ok=True)
     rclpy.init(args=ros_args)
