@@ -22,6 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         amcl: ['false', 'true']
+        require_vio: ['false', 'true']
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     container: ros:jazzy-ros-base
@@ -36,9 +37,9 @@ jobs:
           apt-get install -y --no-install-recommends ros-jazzy-ros-gz ros-jazzy-cv-bridge ros-jazzy-navigation2 ros-jazzy-tf2-ros ros-jazzy-rviz2 python3-opencv python3-numpy python3-colcon-common-extensions libgl1-mesa-dri libegl1 libegl-mesa0
       - name: Full NavigateToPose with live LiDAR and known map
         timeout-minutes: 8
-        run: bash scripts/run_nav2_pilot.sh false ${{ matrix.amcl }}
+        run: bash scripts/run_nav2_pilot.sh ${{ matrix.require_vio }} ${{ matrix.amcl }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-nav2-lidar-amcl-${{ matrix.amcl }}
+          name: native-nav2-lidar-amcl-${{ matrix.amcl }}-vio-${{ matrix.require_vio }}
           path: results/nav2/
