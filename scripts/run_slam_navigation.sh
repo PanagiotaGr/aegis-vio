@@ -10,11 +10,17 @@ SOURCE="${1:-wheel}"
 MODE="${2:-false}"
 BACKEND="${3:-ground}"
 SCENE="${4:-baseline}"
+DROPOUT="${AEGIS_NAV_DROPOUT:-false}"
+START="${AEGIS_NAV_DROPOUT_START_S:-12.0}"
+DURATION="${AEGIS_NAV_DROPOUT_DURATION_S:-2.0}"
+case "$DROPOUT" in true|false) ;; *) exit 2 ;; esac
+if [ "$DROPOUT" = true ] && [ "$SOURCE:$MODE" != vio:true ]; then echo "Dropout experiment requires guarded VIO localization" >&2; exit 2; fi
 case "$BACKEND" in chained|structureless|ground) ;; *) exit 2 ;; esac
 case "$SCENE" in baseline|enriched) ;; *) exit 2 ;; esac
 case "$SOURCE:$MODE" in wheel:false|wheel:true|vio:true) ;; *) echo "Invalid experiment mode" >&2; exit 2 ;; esac
 OUT="$ROOT/results/slam/${SOURCE}-vio-${MODE}"
 if [ "$SCENE" != baseline ] || [ "$BACKEND" != ground ]; then OUT="$OUT-$BACKEND-$SCENE"; fi
+if [ "$DROPOUT" = true ]; then OUT="$OUT-dropout-$START-$DURATION"; fi
 mkdir -p "$(dirname "$OUT")"
 mkdir "$OUT"
 world_arg=()
@@ -23,7 +29,7 @@ if [ "$SCENE" = enriched ]; then
   sha256sum "$OUT/world.sdf" > "$OUT/world.sha256"
   world_arg=("world:=$OUT/world.sdf")
 fi
-printf "backend=%s\nscene=%s\n" "$BACKEND" "$SCENE" > "$OUT/configuration.txt"
+printf "backend=%s\nscene=%s\ndropout=%s\ndropout_start_s=%s\ndropout_duration_s=%s\n" "$BACKEND" "$SCENE" "$DROPOUT" "$START" "$DURATION" > "$OUT/configuration.txt"
 cd ros2_ws
 colcon build --packages-select aegis_vio_ros
 source install/setup.bash
@@ -65,8 +71,8 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 git -c safe.directory="$ROOT" rev-parse HEAD >"$OUT/revision.txt"
-setsid ros2 launch aegis_vio_ros slam_nav_lab.launch.py odom_source:="$SOURCE" require_vio:="$MODE" backend:="$BACKEND" "${world_arg[@]}" >"$OUT/launch.log" 2>&1 &
+setsid ros2 launch aegis_vio_ros slam_nav_lab.launch.py odom_source:="$SOURCE" require_vio:="$MODE" backend:="$BACKEND" dropout:="$DROPOUT" dropout_start_s:="$START" dropout_duration_s:="$DURATION" "${world_arg[@]}" >"$OUT/launch.log" 2>&1 &
 launcher=$!
-setsid ros2 bag record -s mcap -o "$OUT/bag" /clock /scan /scan_slam /imu/data /camera/left/image_raw /camera/right/image_raw /wheel/odom /aegis/odom /nav/odom /tf /tf_static /map /plan /cmd_vel /aegis/requested_cmd_vel /aegis/risk /aegis/visual_updates /aegis/frontend_diagnostics /aegis/nav_guard_diagnostics /ground_truth/odom >"$OUT/record.log" 2>&1 &
+setsid ros2 bag record -s mcap -o "$OUT/bag" /clock /scan /scan_slam /imu/data /camera/left/image_raw /camera/right/image_raw /wheel/odom /aegis/odom /nav/odom /tf /tf_static /map /plan /cmd_vel /aegis/requested_cmd_vel /aegis/risk /aegis/visual_dropout /aegis/visual_updates /aegis/frontend_diagnostics /aegis/nav_guard_diagnostics /ground_truth/odom >"$OUT/record.log" 2>&1 &
 recorder=$!
 timeout --signal=INT --kill-after=15s 340s ros2 run aegis_vio_ros slam_pilot --output "$OUT" --slam --odom-source "$SOURCE" --use-amcl false --require-vio "$MODE" --ros-args -p use_sim_time:=true
