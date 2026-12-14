@@ -1,0 +1,52 @@
+[
+  {
+    "run": 49255433011,
+    "artifact": 16737178593,
+    "job": 151535749836,
+    "report": {
+      "evidence": "gazebo_physics_ros2_sensor_integration",
+      "sensor_messages": {
+        "left": 131,
+        "right": 129,
+        "imu": 1281
+      },
+      "visual_updates": 46,
+      "ground_truth_samples": 382,
+      "estimate_samples": 241,
+      "nonzero_commands": 105,
+      "zero_after_motion": true,
+      "halt_during_dropout": true,
+      "ate_rmse_m_unaligned": 8.116131867302116,
+      "ground_truth_associated_estimates": 241,
+      "ground_truth_displacement_m": 0.9117265052429008,
+      "duration_complete": true,
+      "passed": true
+    },
+    "workflow_conclusion": "cancelled_after_smoke_report"
+  },
+  {
+    "run": 49256059295,
+    "artifact": 16737847365,
+    "job": 151537896484,
+    "report": {
+      "evidence": "gazebo_physics_ros2_sensor_integration",
+      "sensor_messages": {
+        "left": 129,
+        "right": 129,
+        "imu": 1288
+      },
+      "visual_updates": 46,
+      "ground_truth_samples": 379,
+      "estimate_samples": 240,
+      "nonzero_commands": 104,
+      "zero_after_motion": true,
+      "halt_during_dropout": true,
+      "ate_rmse_m_unaligned": 3.5758616465019104,
+      "ground_truth_associated_estimates": 240,
+      "ground_truth_displacement_m": 0.9096156532619633,
+      "duration_complete": true,
+      "passed": true
+    },
+    "workflow_conclusion": "cancelled_after_smoke_report"
+  }
+]

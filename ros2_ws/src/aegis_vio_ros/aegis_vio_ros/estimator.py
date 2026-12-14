@@ -13,7 +13,9 @@ from std_msgs.msg import Bool, Float64, UInt64
 
 from aegis_vio.core.state import VIOState
 from aegis_vio.estimation.ekf import ErrorStateEKF
+from aegis_vio.estimation.ground_inertial import GroundConstrainedInertial
 from aegis_vio.estimation.stereo_inertial import StereoInertial
+from aegis_vio.estimation.structureless_inertial import StructurelessInertial
 from aegis_vio.frontend.stereo_vo import StereoVO
 
 
@@ -25,6 +27,10 @@ class Estimator(Node):
     def __init__(self):
         super().__init__("aegis_estimator")
         self.declare_parameter("dropout", True)
+        self.declare_parameter("backend", "chained")
+        backend = self.get_parameter("backend").value
+        if backend not in ("chained", "structureless", "ground"):
+            raise ValueError("Unknown estimator backend")
         self.dropout = self.get_parameter("dropout").value
         # Known initial simulated spawn pose, not subscribed ground truth.
         state = VIOState(p_wb=np.array([0., 0., 0.15]))
@@ -40,7 +46,10 @@ class Estimator(Node):
         f = 160 / np.tan(1.1 / 2)
         K = np.array([[f, 0, 159.5], [0, f, 119.5], [0, 0, 1.]])
         vo = StereoVO(K, np.zeros(5), K, np.zeros(5), *transforms, (320, 240), T_w_b)
-        self.engine = StereoInertial(vo, ErrorStateEKF(state))
+        cls = {"structureless": StructurelessInertial, "chained": StereoInertial,
+               "ground": GroundConstrainedInertial}[backend]
+        self.engine = cls(vo, ErrorStateEKF(state))
+        self.get_logger().info(f"Estimator backend: {backend}")
         self.bridge = CvBridge()
         self.pending = [{}, {}]
         self.events = []
