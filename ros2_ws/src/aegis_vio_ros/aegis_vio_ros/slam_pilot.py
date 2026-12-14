@@ -20,6 +20,7 @@ from std_msgs.msg import Float64, Float64MultiArray, UInt64
 
 from aegis_vio.navigation.scan_guard import box_clearance
 from aegis_vio.navigation.dynamic_clearance import moving_clearance
+from aegis_vio.navigation.occlusion_trial import CROSS_END_S, RETREAT_END_S, obstacle_velocity, visual_recovery
 
 GOAL = (2.2, 0.)
 
@@ -33,8 +34,9 @@ def angle_delta(a, b):
 
 
 class Pilot(Node):
-    def __init__(self):
+    def __init__(self, obstacle_schedule="park"):
         super().__init__("nav2_pilot")
+        self.obstacle_schedule = obstacle_schedule
         self.nav = ActionClient(self, NavigateToPose, "/navigate_to_pose")
         self.plans = []
         self.amcl_seen = False
@@ -84,9 +86,8 @@ class Pilot(Node):
             return
         elapsed = (self.get_clock().now().nanoseconds-self.crossing_start)*1e-9
         cmd = Twist()
-        if 0 <= elapsed < 12.:
-            cmd.linear.y = .25
-        elif elapsed >= 12. and self.crossing_end is None:
+        cmd.linear.x, cmd.linear.y = obstacle_velocity(elapsed, self.obstacle_schedule)
+        if elapsed >= CROSS_END_S and self.crossing_end is None:
             self.crossing_end = self.get_clock().now().nanoseconds
         self.obstacle_cmd.publish(cmd)
 
@@ -196,11 +197,12 @@ def main():
     p.add_argument("--use-amcl", choices=("true", "false"), default="true")
     p.add_argument("--slam", action="store_true")
     p.add_argument("--dynamic", action="store_true")
+    p.add_argument("--obstacle-schedule", choices=("park", "retreat"), default="park")
     p.add_argument("--odom-source", choices=("wheel", "vio"), default="wheel")
     args, ros_args = p.parse_known_args()
     args.output.mkdir(parents=True, exist_ok=True)
     rclpy.init(args=ros_args)
-    node = Pilot()
+    node = Pilot(args.obstacle_schedule)
     status, error, active = None, None, None
     try:
         deadline = time.monotonic()+80
@@ -290,7 +292,16 @@ def main():
                 dynamic_stats = moving_clearance(robot_rows, obstacle_rows)
             except ValueError as exc:
                 dynamic_stats = {"error": str(exc)}
+        recovery = (visual_recovery(node.frontend_rows, node.risks, node.commands, node.crossing_start)
+                    if node.crossing_start is not None else None)
+        retreat = None
+        if args.dynamic and args.obstacle_schedule == "retreat" and node.crossing_start is not None:
+            samples = [r for r in node.obstacle_gt if r[0] >= node.crossing_start]
+            retreat = {"measured_x_displacement_m": samples[-1][1]-samples[0][1] if len(samples) >= 2 else None,
+                       "schedule_elapsed": node.get_clock().now().nanoseconds-node.crossing_start >= RETREAT_END_S*1e9}
         result = {"dynamic_obstacle": dynamic_stats,
+                  "obstacle_schedule": args.obstacle_schedule if args.dynamic else None,
+                  "visual_recovery": recovery, "retreat": retreat,
                   "evidence": "native_nav2_planner_controller_gazebo_lidar",
                   "controller": "regulated_pure_pursuit", "guard_diagnostic_samples": len(node.guard_diagnostics),
                   "localization_source": (f"slam_toolbox_{args.odom_source}" if args.slam else
@@ -330,6 +341,10 @@ def main():
                 and dynamic_stats["obstacle_crossed_y_zero"]
                 and dynamic_stats["min_center_distance_m"] <= 1.0
                 and dynamic_stats["min_sampled_clearance_m"] >= 0.)
+        if args.dynamic and args.obstacle_schedule == "retreat":
+            result["passed"] = bool(result["passed"] and retreat is not None
+                and retreat["schedule_elapsed"] and retreat["measured_x_displacement_m"] is not None
+                and retreat["measured_x_displacement_m"] >= 1.0)
         (args.output/"report.json").write_text(json.dumps(result, indent=2, allow_nan=False)+"\n")
         print(json.dumps(result, indent=2, allow_nan=False), flush=True)
         node.destroy_node()
