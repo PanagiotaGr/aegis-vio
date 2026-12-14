@@ -31,6 +31,12 @@ class Estimator(Node):
         super().__init__("aegis_estimator")
         cv2.setNumThreads(1)
         self.declare_parameter("dropout", True)
+        self.declare_parameter("dropout_start_s", 5.0)
+        self.declare_parameter("dropout_duration_s", 2.0)
+        self.dropout_start = float(self.get_parameter("dropout_start_s").value)
+        self.dropout_duration = float(self.get_parameter("dropout_duration_s").value)
+        if not (0 <= self.dropout_start <= 120 and 0 < self.dropout_duration <= 10):
+            raise ValueError("Invalid simulation dropout interval")
         self.declare_parameter("backend", "chained")
         self.declare_parameter("blur_pixels", 0)
         self.blur_pixels = self.get_parameter("blur_pixels").value
@@ -178,7 +184,7 @@ class Estimator(Node):
                         self.origin = t
                 elif self.origin is not None:
                     elapsed = (t - self.origin) * 1e-9
-                    if self.dropout and 5 <= elapsed < 7:
+                    if self.dropout and self.dropout_start <= elapsed < self.dropout_start+self.dropout_duration:
                         continue
                     images = [self.bridge.imgmsg_to_cv2(m, desired_encoding="mono8") for m in value]
                     self.processed_pairs += 1
@@ -200,7 +206,8 @@ class Estimator(Node):
         self.risk_pub.publish(Float64(data=float(risk)))
         self.count_pub.publish(UInt64(data=self.engine.visual_updates))
         active = (self.dropout and self.origin is not None and self.engine.time_ns is not None
-                  and 5 <= (self.engine.time_ns - self.origin) * 1e-9 < 7)
+                  and self.dropout_start <= (self.engine.time_ns - self.origin) * 1e-9
+                  < self.dropout_start+self.dropout_duration)
         self.dropout_pub.publish(Bool(data=bool(active)))
         if self.engine.time_ns is None or self.failed:
             return
