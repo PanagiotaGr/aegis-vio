@@ -153,8 +153,8 @@ def check_maneuver(node):
                      "negative_gt_yaw_rad": angle_delta(mid[0], after[0]),
                      "negative_nav_odom_yaw_rad": angle_delta(mid[1], after[1])}
     node.maneuver["passed"] = bool(
-        min(node.maneuver["positive_gt_yaw_rad"], node.maneuver["positive_wheel_yaw_rad"]) > .25
-        and max(node.maneuver["negative_gt_yaw_rad"], node.maneuver["negative_wheel_yaw_rad"]) < -.25)
+        min(node.maneuver["positive_gt_yaw_rad"], node.maneuver["positive_nav_odom_yaw_rad"]) > .25
+        and max(node.maneuver["negative_gt_yaw_rad"], node.maneuver["negative_nav_odom_yaw_rad"]) < -.25)
     print("Physical turn preflight:", json.dumps(node.maneuver), flush=True)
     if not node.maneuver["passed"]:
         raise RuntimeError("Physical turn preflight failed")
