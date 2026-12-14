@@ -81,6 +81,10 @@ clone and feature nullspace elimination. Neither is yet a validated full
 MSCKF or SLAM system. Ground truth is reserved for initialization where
 specified and for offline evaluation, not ongoing estimator correction.
 
+## First VIO-localized live SLAM navigation
+
+On 14 December 2026, the enriched native Gazebo environment achieved Nav2 goal success using structureless VIO odometry, live LiDAR SLAM Toolbox mapping and the active VIO uncertainty guard: **0.1462 m final goal error**, **0.3450 m minimum sampled static clearance**, 142 visual updates. A separate dynamic obstacle trial with wheel odometry and the active VIO guard achieved 0.1686 m goal error and 0.1147 m sampled moving clearance. The VIO-only dynamic trial failed during startup due to an estimator IMU continuity error; no unsafe motion was observed. [All seven outcomes, original logs and artifacts](docs/evidence/VIO_NAVIGATION_SUCCESS_2026_12_14.md). These are single native simulation trials in a controlled enriched scene, not physical-robot safety certification.
+
 ## Verified Nav2 goal navigation
 
 Native Gazebo Harmonic and ROS 2 Jazzy Nav2 NavigateToPose succeeded on 14 December 2026 with wheel odometry and with AMCL/LiDAR localization. Final independent ground-truth goal error was 0.282 m and 0.175 m respectively; the actual Gazebo/RViz desktop run achieved 0.161 m. All three used `require_vio=false`. These are known-map simulation experiments, not VIO-localized navigation or physical robot validation. [Verified logs, reports and desktop recording](docs/evidence/NAV2_SUCCESS_2026_12_14.md).
