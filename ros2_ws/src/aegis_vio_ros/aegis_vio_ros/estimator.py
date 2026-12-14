@@ -1,0 +1,136 @@
+"""Live camera/IMU ROS node; never subscribes to ground truth or wheel odometry."""
+import heapq
+import itertools
+
+import numpy as np
+import rclpy
+from cv_bridge import CvBridge
+from nav_msgs.msg import Odometry
+from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
+from sensor_msgs.msg import Image, Imu
+from std_msgs.msg import Float64, UInt64
+
+from aegis_vio.core.state import VIOState
+from aegis_vio.estimation.ekf import ErrorStateEKF
+from aegis_vio.estimation.stereo_inertial import StereoInertial
+from aegis_vio.frontend.stereo_vo import StereoVO
+
+
+def stamp_ns(header):
+    return header.stamp.sec * 10**9 + header.stamp.nanosec
+
+
+class Estimator(Node):
+    def __init__(self):
+        super().__init__("aegis_estimator")
+        self.declare_parameter("dropout", True)
+        self.dropout = self.get_parameter("dropout").value
+        # Known initial simulated spawn pose, not subscribed ground truth.
+        state = VIOState(p_wb=np.array([0., 0., 0.15]))
+        T_w_b = np.eye(4)
+        T_w_b[:3, 3] = state.p_wb
+        optical = np.array([[0., 0., 1.], [-1., 0., 0.], [0., -1., 0.]])
+        transforms = []
+        for y in (0.06, -0.06):
+            T = np.eye(4)
+            T[:3, :3] = optical
+            T[:3, 3] = [0.19, y, 0.08]
+            transforms.append(T)
+        f = 160 / np.tan(1.1 / 2)
+        K = np.array([[f, 0, 159.5], [0, f, 119.5], [0, 0, 1.]])
+        vo = StereoVO(K, np.zeros(5), K, np.zeros(5), *transforms, (320, 240), T_w_b)
+        self.engine = StereoInertial(vo, ErrorStateEKF(state))
+        self.bridge = CvBridge()
+        self.pending = [{}, {}]
+        self.events = []
+        self.counter = itertools.count()
+        self.latest_imu = None
+        self.origin = None
+        self.failed = False
+        self.pub = self.create_publisher(Odometry, "/aegis/odom", 10)
+        self.risk_pub = self.create_publisher(Float64, "/aegis/risk", 10)
+        self.count_pub = self.create_publisher(UInt64, "/aegis/visual_updates", 10)
+        self.create_subscription(Imu, "/imu/data", self.on_imu, qos_profile_sensor_data)
+        for i, side in enumerate(("left", "right")):
+            self.create_subscription(Image, f"/camera/{side}/image_raw",
+                                     lambda msg, index=i: self.on_image(msg, index),
+                                     qos_profile_sensor_data)
+        self.create_timer(0.05, self.process)
+
+    def enqueue(self, t, kind, value):
+        heapq.heappush(self.events, (t, kind, next(self.counter), value))
+
+    def on_imu(self, msg):
+        t = stamp_ns(msg.header)
+        a, w = msg.linear_acceleration, msg.angular_velocity
+        self.enqueue(t, 0, ([a.x, a.y, a.z], [w.x, w.y, w.z]))
+        self.latest_imu = max(t, self.latest_imu or t)
+
+    def on_image(self, msg, index):
+        t = stamp_ns(msg.header)
+        self.pending[index][t] = msg
+        other = self.pending[1-index]
+        if t in other:
+            pair = [self.pending[i].pop(t) for i in range(2)]
+            self.enqueue(t, 1, pair)
+        for cache in self.pending:
+            for old in list(cache):
+                if old < t - 500_000_000:
+                    del cache[old]
+
+    def process(self):
+        if self.latest_imu is None:
+            self.risk_pub.publish(Float64(data=1.0))
+            return
+        watermark = self.latest_imu - 150_000_000
+        try:
+            while self.events and self.events[0][0] <= watermark:
+                t, kind, _, value = heapq.heappop(self.events)
+                if self.failed or (self.engine.time_ns is not None and t < self.engine.time_ns):
+                    continue
+                if kind == 0:
+                    self.engine.push_imu(t, *value)
+                    if self.origin is None:
+                        self.origin = t
+                elif self.origin is not None:
+                    elapsed = (t - self.origin) * 1e-9
+                    if self.dropout and 5 <= elapsed < 7:
+                        continue
+                    images = [self.bridge.imgmsg_to_cv2(m, desired_encoding="mono8") for m in value]
+                    self.engine.push_stereo(t, *images)
+        except Exception as exc:
+            self.failed = True
+            self.get_logger().error(f"Estimator failed; guard remains halted: {exc}")
+        risk = 1.0 if self.failed else self.engine.risk()
+        if self.get_clock().now().nanoseconds - self.latest_imu > 500_000_000:
+            risk = 1.0
+        self.risk_pub.publish(Float64(data=float(risk)))
+        self.count_pub.publish(UInt64(data=self.engine.visual_updates))
+        if self.engine.time_ns is None:
+            return
+        s = self.engine.ekf.state
+        msg = Odometry()
+        msg.header.stamp.sec = self.engine.time_ns // 10**9
+        msg.header.stamp.nanosec = self.engine.time_ns % 10**9
+        msg.header.frame_id, msg.child_frame_id = "aegis_world", "base_link"
+        msg.pose.pose.position.x, msg.pose.pose.position.y, msg.pose.pose.position.z = map(float, s.p_wb)
+        q = msg.pose.pose.orientation
+        q.w, q.x, q.y, q.z = map(float, s.q_wb)
+        idx = [0, 1, 2, 6, 7, 8]
+        # Rotate local angular errors to world-frame orientation coordinates.
+        from aegis_vio.estimation.ekf import rotation_matrix
+        J = np.eye(6)
+        J[3:, 3:] = rotation_matrix(s.q_wb)
+        msg.pose.covariance = (J @ s.covariance[np.ix_(idx, idx)] @ J.T).ravel().tolist()
+        self.pub.publish(msg)
+
+
+def main():
+    rclpy.init()
+    node = Estimator()
+    try:
+        rclpy.spin(node)
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
