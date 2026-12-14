@@ -14,13 +14,21 @@ from nav2_msgs.action import NavigateToPose
 from nav_msgs.msg import OccupancyGrid, Odometry, Path as RosPath
 from rclpy.action import ActionClient
 from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Float64MultiArray
 
 from aegis_vio.navigation.scan_guard import box_clearance
 
 GOAL = (2.2, 0.)
+
+
+def yaw(q):
+    return math.atan2(2*(q.w*q.z+q.x*q.y), 1-2*(q.y*q.y+q.z*q.z))
+
+
+def angle_delta(a, b):
+    return math.atan2(math.sin(b-a), math.cos(b-a))
 
 
 class Pilot(Node):
@@ -31,6 +39,9 @@ class Pilot(Node):
         self.amcl_seen = False
         self.map_seen = False
         self.gt, self.commands, self.path = [], [], []
+        self.gt_yaw, self.wheel_yaw = [], []
+        self.maneuver = None
+        self.request = self.create_publisher(Twist, "/aegis/requested_cmd_vel", 10)
         self.guard_diagnostics = []
         self.scan_count = 0
         self.front_obstacle = False
@@ -40,8 +51,10 @@ class Pilot(Node):
         self.create_subscription(LaserScan, "/scan", self.on_scan, qos_profile_sensor_data)
         self.create_subscription(Twist, "/cmd_vel", self.on_cmd, 10)
         self.create_subscription(RosPath, "/plan", self.on_path, 10)
-        self.create_subscription(PoseWithCovarianceStamped, "/amcl_pose", self.on_amcl, 10)
-        self.create_subscription(OccupancyGrid, "/global_costmap/costmap", self.on_map, 10)
+        retained = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
+                              durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.create_subscription(PoseWithCovarianceStamped, "/amcl_pose", self.on_amcl, retained)
+        self.create_subscription(OccupancyGrid, "/global_costmap/costmap", self.on_map, retained)
         self.create_subscription(Float64MultiArray, "/aegis/nav_guard_diagnostics",
                                  self.on_guard, 10)
 
@@ -60,13 +73,16 @@ class Pilot(Node):
         if len(msg.data) == 7:
             self.guard_diagnostics.append([self.get_clock().now().nanoseconds, *msg.data])
 
-    def on_wheel(self, _):
+    def on_wheel(self, msg):
         self.wheel_seen = True
+        t = msg.header.stamp
+        self.wheel_yaw.append([t.sec*10**9+t.nanosec, yaw(msg.pose.pose.orientation)])
 
     def on_gt(self, msg):
         p = msg.pose.pose.position
         t = msg.header.stamp
         self.gt.append([t.sec*10**9+t.nanosec, p.x, p.y, p.z])
+        self.gt_yaw.append([t.sec*10**9+t.nanosec, yaw(msg.pose.pose.orientation)])
 
     def on_scan(self, msg):
         self.scan_count += 1
@@ -86,6 +102,45 @@ def wait(node, future, deadline):
     if not future.done():
         raise TimeoutError("Nav2 action timed out")
     return future.result()
+
+
+def turn_command(node, seconds, w):
+    """Fixed-duration command, independent of GT or odometry feedback."""
+    start = node.get_clock().now().nanoseconds
+    deadline = time.monotonic()+15
+    next_cmd = 0.
+    while node.get_clock().now().nanoseconds-start < seconds*1e9:
+        if time.monotonic() > deadline:
+            raise TimeoutError("Turn preflight timed out")
+        if time.monotonic() >= next_cmd:
+            cmd = Twist()
+            cmd.angular.z = w
+            node.request.publish(cmd)
+            next_cmd = time.monotonic()+.08
+        rclpy.spin_once(node, timeout_sec=.03)
+
+
+def check_maneuver(node):
+    """Test actual physical and wheel yaw response; GT is evaluator only."""
+    if not node.gt_yaw or not node.wheel_yaw:
+        raise RuntimeError("Missing odometry for maneuver preflight")
+    before = [node.gt_yaw[-1][1], node.wheel_yaw[-1][1]]
+    turn_command(node, 2., .4)
+    turn_command(node, .5, 0.)
+    mid = [node.gt_yaw[-1][1], node.wheel_yaw[-1][1]]
+    turn_command(node, 2., -.4)
+    turn_command(node, .5, 0.)
+    after = [node.gt_yaw[-1][1], node.wheel_yaw[-1][1]]
+    node.maneuver = {"positive_gt_yaw_rad": angle_delta(before[0], mid[0]),
+                     "positive_wheel_yaw_rad": angle_delta(before[1], mid[1]),
+                     "negative_gt_yaw_rad": angle_delta(mid[0], after[0]),
+                     "negative_wheel_yaw_rad": angle_delta(mid[1], after[1])}
+    node.maneuver["passed"] = bool(
+        min(node.maneuver["positive_gt_yaw_rad"], node.maneuver["positive_wheel_yaw_rad"]) > .25
+        and max(node.maneuver["negative_gt_yaw_rad"], node.maneuver["negative_wheel_yaw_rad"]) < -.25)
+    print("Physical turn preflight:", json.dumps(node.maneuver), flush=True)
+    if not node.maneuver["passed"]:
+        raise RuntimeError("Physical turn preflight failed")
 
 
 def main():
@@ -114,6 +169,8 @@ def main():
                 ready_at = None
         else:
             raise TimeoutError("Nav2 or sensor readiness failed")
+        if args.require_vio == "false":
+            check_maneuver(node)
         goal = PoseStamped()
         goal.header.frame_id = "map"
         goal.header.stamp = node.get_clock().now().to_msg()
@@ -140,6 +197,8 @@ def main():
             ("ground_truth", node.gt, ["timestamp_ns", "x", "y", "z"]),
             ("commands", node.commands, ["timestamp_ns", "v", "w"]),
             ("nav2_path", node.path, ["x", "y"]),
+            ("ground_truth_yaw", node.gt_yaw, ["timestamp_ns", "yaw_rad"]),
+            ("wheel_yaw", node.wheel_yaw, ["timestamp_ns", "yaw_rad"]),
             ("guard_diagnostics", node.guard_diagnostics,
              ["timestamp_ns", "requested_v", "requested_w", "applied_v", "applied_w",
               "radial_clearance", "forward_clearance", "fresh"]),
@@ -157,6 +216,7 @@ def main():
                   "controller": "regulated_pure_pursuit", "guard_diagnostic_samples": len(node.guard_diagnostics),
                   "localization_source": "amcl_lidar_map" if args.use_amcl == "true" else "wheel_odometry_known_map",
                   "navigation_action": "NavigateToPose", "plan_count": len(node.plans),
+                  "physical_turn_preflight": node.maneuver,
                   "map_seen": node.map_seen, "amcl_seen": node.amcl_seen, "require_vio": args.require_vio == "true",
                   "goal_xy": GOAL, "action_status": status, "error": error,
                   "scan_messages": node.scan_count, "front_obstacle_observed": node.front_obstacle,

@@ -67,6 +67,7 @@ global_costmap:
       robot_radius: 0.25
       track_unknown_space: false
       update_frequency: 5.0
+      always_send_full_costmap: true
       publish_frequency: 2.0
       transform_tolerance: 0.4
       plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
@@ -105,6 +106,7 @@ local_costmap:
       robot_radius: 0.25
       track_unknown_space: false
       update_frequency: 10.0
+      always_send_full_costmap: true
       publish_frequency: 5.0
       transform_tolerance: 0.4
       plugins: ["obstacle_layer", "inflation_layer"]
