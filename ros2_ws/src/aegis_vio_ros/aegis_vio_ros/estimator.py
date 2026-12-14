@@ -55,6 +55,7 @@ class Estimator(Node):
         self.events = []
         self.counter = itertools.count()
         self.latest_imu = None
+        self.last_gyro = np.zeros(3)
         self.origin = None
         self.failed = False
         self.pub = self.create_publisher(Odometry, "/aegis/odom", 10)
@@ -101,6 +102,7 @@ class Estimator(Node):
                     continue
                 if kind == 0:
                     self.engine.push_imu(t, *value)
+                    self.last_gyro = np.asarray(value[1], dtype=float)
                     if self.origin is None:
                         self.origin = t
                 elif self.origin is not None:
@@ -133,6 +135,16 @@ class Estimator(Node):
         idx = [0, 1, 2, 6, 7, 8]
         # Rotate local angular errors to world-frame orientation coordinates.
         from aegis_vio.estimation.ekf import rotation_matrix
+        R = rotation_matrix(s.q_wb)
+        vb = R.T @ s.v_wb
+        wb = self.last_gyro - s.b_g
+        msg.twist.twist.linear.x, msg.twist.twist.linear.y, msg.twist.twist.linear.z = map(float, vb)
+        msg.twist.twist.angular.x, msg.twist.twist.angular.y, msg.twist.twist.angular.z = map(float, wb)
+        # Marginal approximation; not a calibrated twist uncertainty.
+        twist_cov = np.zeros((6, 6))
+        twist_cov[:3, :3] = R.T @ s.covariance[3:6, 3:6] @ R
+        twist_cov[3:, 3:] = s.covariance[9:12, 9:12] + np.eye(3) * .01
+        msg.twist.covariance = twist_cov.ravel().tolist()
         J = np.eye(6)
         J[3:, 3:] = rotation_matrix(s.q_wb)
         msg.pose.covariance = (J @ s.covariance[np.ix_(idx, idx)] @ J.T).ravel().tolist()
