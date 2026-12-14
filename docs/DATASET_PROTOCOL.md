@@ -34,3 +34,15 @@ Adapter pending.
 
 See configs/dataset_registry.yaml for a proposed sequence-level split. Keep
 held-out sequences frozen and do not tune on test results.
+
+## Camera front-end replay
+
+```bash
+python scripts/run_euroc_frontend.py --sequence datasets/euroc/MH_01_easy --output-dir results/euroc/MH_01_easy/frontend
+```
+
+This actually reads the left camera images, runs the existing ORB/RANSAC
+front-end and records quality, feature counts and causal IMU timestamp
+association. It does not estimate a trajectory or fuse visual/inertial
+measurements. The generated-image fixture verifies the replay interface;
+public dataset measurements remain pending until run on downloaded data.

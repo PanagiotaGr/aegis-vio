@@ -190,7 +190,7 @@ pytest -q
 ## Reproduce the synthetic research path
 
 ```bash
-python scripts/run_simulation.py --config configs/synthetic_nominal.yaml
+python scripts/run_simulation.py --scenario nominal --output_dir results/synthetic_nominal
 python scripts/evaluate_results.py \
   --csv results/synthetic_nominal/trajectory.csv \
   --output results/synthetic_nominal/metrics.json
@@ -200,6 +200,21 @@ python scripts/make_demo_gif.py --output assets/demo.gif
 Expected artifacts include trajectory data, uncertainty diagnostics, metric summaries, and an illustrative animation. These outputs are classified as **Synthetic Validation**.
 
 ---
+
+## Reproduce estimator and geometry experiments
+
+```bash
+python scripts/run_paired_eskf.py --seeds 7 11 23 37 53 71 89 101
+python scripts/run_known_map_sim.py --seeds 7 11 23 37
+```
+
+[Verified paired synthetic results](docs/evidence/PAIRED_ESKF_8_SEEDS.md) |
+[Known-map simulation](docs/KNOWN_MAP_SIMULATION.md) |
+[Dataset acquisition and replay](docs/DATASET_PROTOCOL.md).
+
+The paired experiment uses synthetic position observations; the geometric
+experiment uses known 3D landmarks and projected noisy pixels. Neither
+establishes unknown-map real-world VIO performance.
 
 ## Evaluation framework
 
