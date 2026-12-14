@@ -80,10 +80,16 @@ def main():
     node = Recorder()
     origin = None
     deadline = time.monotonic() + 180
+    next_heartbeat = time.monotonic()
     try:
         while time.monotonic() < deadline:
             rclpy.spin_once(node, timeout_sec=0.1)
             now = node.get_clock().now().nanoseconds
+            if time.monotonic() >= next_heartbeat:
+                print(f"heartbeat: sim_ns={now} sensors={node.counts} "
+                      f"gt={len(node.gt)} est={len(node.est)} updates={node.updates} "
+                      f"risk={node.risk} dropout={node.dropout}", flush=True)
+                next_heartbeat = time.monotonic() + 10
             if origin is None and min(node.counts.values()) > 0 and node.gt and node.est:
                 origin = now
             if origin is not None and (now - origin) / 1e9 >= args.duration:

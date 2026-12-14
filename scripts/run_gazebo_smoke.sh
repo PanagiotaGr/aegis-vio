@@ -10,20 +10,48 @@ export OPENBLAS_NUM_THREADS=1
 export OMP_NUM_THREADS=1
 export ROS_DOMAIN_ID=73
 export GZ_PARTITION=aegis_ci
-mkdir -p results/gazebo
+export ROS_LOG_DIR="$ROOT/results/gazebo/ros_logs"
+mkdir -p "$ROS_LOG_DIR"
 cd ros2_ws
 colcon build --packages-select aegis_vio_ros
 source install/setup.bash
 cd "$ROOT"
-ros2 bag record --storage mcap -o "$ROOT/results/gazebo/bag_$(date +%s)" /clock /camera/left/image_raw /camera/right/image_raw /imu/data /aegis/odom /aegis/risk /aegis/visual_updates /aegis/visual_dropout /aegis/requested_cmd_vel /cmd_vel /ground_truth/odom /wheel/odom >results/gazebo/bag.log 2>&1 &
-bagger=$!
-ros2 launch aegis_vio_ros gazebo.launch.py >results/gazebo/launch.log 2>&1 &
-launcher=$!
+bagger=""
+launcher=""
+# Each process gets its own group, including child Gazebo server and ROS nodes.
+# Bound shutdown even if an external plugin or rosbag refuses to exit.
+stop_group() {
+  local pid="$1"
+  [ -n "$pid" ] || return 0
+  kill -INT -- "-$pid" 2>/dev/null || true
+  for _ in $(seq 1 10); do
+    kill -0 -- "-$pid" 2>/dev/null || break
+    sleep 1
+  done
+  kill -TERM -- "-$pid" 2>/dev/null || true
+  sleep 2
+  kill -KILL -- "-$pid" 2>/dev/null || true
+  wait "$pid" 2>/dev/null || true
+}
 cleanup() {
-  kill -INT "$bagger" 2>/dev/null || true
-  wait "$bagger" || true
-  kill -INT "$launcher" 2>/dev/null || true
-  wait "$launcher" || true
+  local status=$?
+  trap - EXIT
+  stop_group "$bagger"
+  stop_group "$launcher"
+  echo "=== Gazebo launch log tail ==="
+  tail -n 120 results/gazebo/launch.log || true
+  echo "=== ROS bag log tail ==="
+  tail -n 60 results/gazebo/bag.log || true
+  if [ -f results/gazebo/report.json ]; then
+    cat results/gazebo/report.json
+  fi
+  exit "$status"
 }
 trap cleanup EXIT
-ros2 run aegis_vio_ros smoke --output "$ROOT/results/gazebo" --ros-args -p use_sim_time:=true
+trap 'exit 130' INT
+trap 'exit 143' TERM
+setsid ros2 bag record --storage mcap -o "$ROOT/results/gazebo/bag_$(date +%s)" /clock /camera/left/image_raw /camera/right/image_raw /imu/data /aegis/odom /aegis/risk /aegis/visual_updates /aegis/visual_dropout /aegis/requested_cmd_vel /cmd_vel /ground_truth/odom /wheel/odom >results/gazebo/bag.log 2>&1 &
+bagger=$!
+setsid ros2 launch aegis_vio_ros gazebo.launch.py >results/gazebo/launch.log 2>&1 &
+launcher=$!
+timeout --signal=INT --kill-after=15s 210s ros2 run aegis_vio_ros smoke --output "$ROOT/results/gazebo" --ros-args -p use_sim_time:=true

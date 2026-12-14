@@ -15,7 +15,7 @@ on:
 jobs:
   gazebo:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 18
     container: ros:jazzy-ros-base
     defaults:
       run:
@@ -27,6 +27,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends ros-jazzy-ros-gz ros-jazzy-cv-bridge python3-opencv python3-numpy python3-colcon-common-extensions libgl1-mesa-dri libegl1 libegl-mesa0 ros-jazzy-rosbag2 ros-jazzy-rosbag2-storage-mcap
       - name: Run real ROS 2 Gazebo headless sensor experiment
+        timeout-minutes: 6
         run: bash scripts/run_gazebo_smoke.sh
       - name: Upload diagnostics even on failure
         if: always()
