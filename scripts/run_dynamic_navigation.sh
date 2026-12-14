@@ -54,13 +54,12 @@ cleanup() {
   echo "=== Estimator and scan synchronization diagnostics ==="
   grep -E "Estimator failed|IMU continuity failure|sensor_health|scan_sync|event queue exceeded" "$OUT/launch.log" | tail -n 80 || true
   tail -n 100 "$OUT/launch.log" || true
-  if [ "$status" = 0 ]; then
-    if [ ! -s "$OUT/bag/metadata.yaml" ]; then
-      echo "Missing finalized ROS bag metadata" >&2
-      status=1
-    elif ! ros2 bag info "$OUT/bag" >"$OUT/bag_info.txt"; then
-      status=1
-    fi
+  # Preserve finalized bag metadata even when the mission itself fails.
+  if [ ! -s "$OUT/bag/metadata.yaml" ]; then
+    echo "Missing finalized ROS bag metadata" >&2
+    if [ "$status" = 0 ]; then status=1; fi
+  elif ! ros2 bag info "$OUT/bag" >"$OUT/bag_info.txt"; then
+    if [ "$status" = 0 ]; then status=1; fi
   fi
   exit "$status"
 }
@@ -70,6 +69,6 @@ trap 'exit 143' TERM
 git -c safe.directory="$ROOT" rev-parse HEAD >"$OUT/revision.txt"
 setsid ros2 launch aegis_vio_ros dynamic_slam_lab.launch.py odom_source:="$SOURCE" require_vio:="$MODE" backend:="$BACKEND" gui:="${AEGIS_NAV_GUI:-false}" rviz:="${AEGIS_NAV_GUI:-false}" "${world_arg[@]}" >"$OUT/launch.log" 2>&1 &
 launcher=$!
-setsid ros2 bag record -s mcap -o "$OUT/bag" /clock /scan /scan_slam /imu/data /camera/left/image_raw /camera/right/image_raw /wheel/odom /aegis/odom /nav/odom /tf /tf_static /map /plan /cmd_vel /aegis/requested_cmd_vel /aegis/risk /aegis/visual_health /aegis/visual_updates /aegis/frontend_diagnostics /aegis/nav_guard_diagnostics /ground_truth/odom /crossing_obstacle/cmd_vel /crossing_obstacle/ground_truth >"$OUT/record.log" 2>&1 &
+setsid ros2 bag record -s mcap -o "$OUT/bag" /clock /scan /scan_slam /imu/data /camera/left/image_raw /camera/right/image_raw /wheel/odom /aegis/odom /nav/odom /tf /tf_static /map /global_costmap/costmap /local_costmap/costmap /plan /cmd_vel /aegis/requested_cmd_vel /aegis/risk /aegis/visual_health /aegis/visual_updates /aegis/frontend_diagnostics /aegis/nav_guard_diagnostics /ground_truth/odom /crossing_obstacle/cmd_vel /crossing_obstacle/ground_truth >"$OUT/record.log" 2>&1 &
 recorder=$!
 timeout --signal=INT --kill-after=15s 340s ros2 run aegis_vio_ros slam_pilot --output "$OUT" --slam --dynamic --obstacle-schedule "$SCHEDULE" --odom-source "$SOURCE" --use-amcl false --require-vio "$MODE" --ros-args -p use_sim_time:=true

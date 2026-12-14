@@ -19,6 +19,7 @@ from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Float64, Float64MultiArray, UInt64
 
 from aegis_vio.navigation.scan_guard import box_clearance
+from aegis_vio.navigation.plan_diagnostics import sampled_grid_values
 from aegis_vio.navigation.dynamic_clearance import moving_clearance
 from aegis_vio.navigation.occlusion_trial import CROSS_END_S, RETREAT_END_S, obstacle_velocity, visual_recovery
 
@@ -40,6 +41,9 @@ class Pilot(Node):
         self.nav = ActionClient(self, NavigateToPose, "/navigate_to_pose")
         self.plans = []
         self.plan_metadata = []
+        self.plan_costmaps = []
+        self.latest_costmap = None
+        self.costmap_receipt_ns = None
         self.amcl_seen = False
         self.map_seen = False
         self.generated_map = None
@@ -112,11 +116,15 @@ class Pilot(Node):
             self.plans.append(self.path)
             self.plan_metadata.append((msg.header.stamp.sec*10**9 + msg.header.stamp.nanosec,
                                        self.get_clock().now().nanoseconds, msg.header.frame_id))
+            # Keep only references to the grid current at receipt; analysis runs after mission.
+            self.plan_costmaps.append((self.latest_costmap, self.costmap_receipt_ns))
 
     def on_amcl(self, _):
         self.amcl_seen = True
 
     def on_map(self, msg):
+        self.latest_costmap = msg
+        self.costmap_receipt_ns = self.get_clock().now().nanoseconds
         self.map_seen = any(value >= 99 for value in msg.data)
 
     def on_guard(self, msg):
@@ -283,6 +291,33 @@ def main():
                 distances = box_clearance(plan)
                 nearest = int(np.argmin(distances))
                 writer.writerow([index, *metadata, float(distances[nearest]), *plan[nearest]])
+        # Diagnostic only: a recent received costmap is not a synchronized
+        # footprint collision test and does not replace the original criterion.
+        with (args.output/"plan_grid_samples.csv").open("w", newline="") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(["plan_index", "point_index", "plan_stamp_ns", "plan_receipt_ns",
+                             "costmap_stamp_ns", "costmap_receipt_age_ns", "map_x", "map_y",
+                             "published_grid_value"])
+            for index, (plan, metadata, snapshot) in enumerate(
+                    zip(node.plans, node.plan_metadata, node.plan_costmaps)):
+                stamp, receipt, frame = metadata
+                grid, grid_receipt = snapshot
+                age = receipt-grid_receipt if grid_receipt is not None else None
+                values = [None]*len(plan)
+                grid_stamp = None
+                if grid is not None:
+                    grid_stamp = grid.header.stamp.sec*10**9 + grid.header.stamp.nanosec
+                    if frame == grid.header.frame_id and age is not None and 0 <= age <= 500_000_000:
+                        try:
+                            info = grid.info
+                            values = sampled_grid_values(
+                                plan, grid.data, info.width, info.height, info.resolution,
+                                (info.origin.position.x, info.origin.position.y),
+                                yaw(info.origin.orientation)).tolist()
+                        except ValueError:
+                            pass
+                for point, ((x, y), value) in enumerate(zip(plan, values)):
+                    writer.writerow([index, point, stamp, receipt, grid_stamp, age, x, y, value])
         path_clearance = min(float(box_clearance(p).min()) for p in node.plans) if node.plans else None
         map_stats = None
         if args.slam and node.generated_map is not None:
