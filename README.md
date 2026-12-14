@@ -81,6 +81,10 @@ clone and feature nullspace elimination. Neither is yet a validated full
 MSCKF or SLAM system. Ground truth is reserved for initialization where
 specified and for offline evaluation, not ongoing estimator correction.
 
+## First VIO-only dynamic obstacle navigation
+
+Native repeatability [workflow 49300610823](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49300610823) achieved two successful missions out of three with structureless VIO odometry, live SLAM Toolbox, Nav2 and the active uncertainty/LiDAR guard. Goal errors were 0.1365 m and 0.1554 m, and sampled moving clearances 0.1920 m and 0.1065 m. The third mission aborted after sustained stereo occlusion; it is retained in the results. [All three original artifacts and occlusion analysis](docs/evidence/VIO_DYNAMIC_REPEAT_2026_12_14.md). The new park/retreat comparison is pending native verification. These are controlled Gazebo trials, not physical robot validation.
+
 ## First VIO-localized live SLAM navigation
 
 On 14 December 2026, the enriched native Gazebo environment achieved Nav2 goal success using structureless VIO odometry, live LiDAR SLAM Toolbox mapping and the active VIO uncertainty guard: **0.1462 m final goal error**, **0.3450 m minimum sampled static clearance**, 142 visual updates. A separate dynamic obstacle trial with wheel odometry and the active VIO guard achieved 0.1686 m goal error and 0.1147 m sampled moving clearance. The VIO-only dynamic trial failed during startup due to an estimator IMU continuity error; no unsafe motion was observed. [All seven outcomes, original logs and artifacts](docs/evidence/VIO_NAVIGATION_SUCCESS_2026_12_14.md). These are single native simulation trials in a controlled enriched scene, not physical-robot safety certification.
