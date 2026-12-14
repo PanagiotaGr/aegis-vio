@@ -8,7 +8,7 @@
   <a href="https://github.com/PanagiotaGr/aegis-vio/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/PanagiotaGr/aegis-vio/actions/workflows/ci.yml/badge.svg" /></a>
   <img alt="Python" src="https://img.shields.io/badge/Python-3.9%2B-blue" />
   <img alt="Status" src="https://img.shields.io/badge/status-research%20prototype-orange" />
-  <img alt="Evidence" src="https://img.shields.io/badge/evidence-synthetic%20%2B%20unit%20tests-purple" />
+  <img alt="Evidence" src="https://img.shields.io/badge/evidence-EuRoC%20%2B%20Gazebo-purple" />
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green" />
 </p>
 
@@ -20,6 +20,42 @@
 
 > **Research question**  
 > How can a visual–inertial estimator quantify its own reliability, anticipate unsafe degradation, and convert estimator health into protective navigation behavior before localization failure becomes safety critical?
+
+---
+
+## Real ROS 2 / Gazebo demo
+
+<p align="center">
+  <img src="assets/readme/ros2_gazebo_recorded.gif" alt="Animated preview of actual Gazebo left and right cameras, recorded risk and commanded velocity" width="512" />
+</p>
+
+<p align="center"><em>Recorded stereo frames from native ROS 2 Jazzy / Gazebo Harmonic. R = risk score, v = linear command (m/s), * = observed visual dropout. Downsampled grayscale preview; not an artist's rendering or a Nav2 demonstration.</em></p>
+
+![Recorded Gazebo diagnostics, position error, risk and commands](assets/readme/gazebo_recorded_diagnostics.svg)
+
+The simulator published 129 left/right camera messages each, 1,288 IMU messages and 379 independent ground-truth samples; the estimator applied 46 visual updates. The robot displaced 0.910 m and the guard issued a zero command during the injected camera dropout. The smoke checks passed, but the overall workflow was cancelled during cleanup and the MCAP was not finalized. Localization accuracy was poor (3.576 m unaligned ATE RMSE). The observed 360 ms from dropout observation to first zero command is not a physical stopping-distance or certified safety result.
+
+**Evidence:** [native Gazebo run](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49256059295) · [original ROS artifact](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49256059295/artifacts/16737847365) · [demo provenance](docs/evidence/GAZEBO_DEMO.md) · [ROS 2 launch instructions](docs/ROS2_GAZEBO.md).
+
+### Real public-dataset benchmark
+
+| EuRoC V1_02_medium (development) | Fixed ESKF | Adaptive ESKF |
+|---|---:|---:|
+| Unaligned ATE RMSE (1,571 stereo pairs) | 5.830 m | 4.456 m |
+| Mean 3D position NEES | 2107.63 | 1320.96 |
+| Accepted visual updates | 1,027 | 1,027 |
+
+The full remaining sequence after the fixed startup skip contains 75.40 m of ground-truth path. Adaptive ATE is 23.6% lower on this development replay, but both estimators are severely overconfident. These are not held-out superiority results. See [verified EuRoC manifest](docs/evidence/EUROC_V102_REMAINING_SEQUENCE.md) and [original workflow artifact](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49257216541/artifacts/16735034817).
+
+### Research work in progress
+
+| Component | Status |
+|---|---|
+| Structureless stereo pixel update | Experimental code in main; real-data validation pending |
+| Covariance calibration and learned drift predictor | Code in main; sequence-disjoint runtime results pending |
+| [Comparative Gazebo validation / recording supervisor](https://github.com/PanagiotaGr/aegis-vio/pull/25) | Open PR; actual previous recording analyzed |
+| [LiDAR + Nav2 planner/controller](https://github.com/PanagiotaGr/aegis-vio/pull/26) | Open PR; new runtime not verified |
+| [Ground-constrained VIO and paired recorded-sensor replay](https://github.com/PanagiotaGr/aegis-vio/pull/27) | Open PR; retrospective replay results available, not live navigation |
 
 ---
 
@@ -55,8 +91,8 @@ This repository is a **research prototype**. It does not claim production VIO, c
 | Consistency monitoring | NIS, NEES and covariance summaries | Implemented |
 | Risk-aware command policy | continue, slow, halt, relocalize | Implemented scaffold |
 | Synthetic experiments | deterministic configurations and outputs | Synthetic validation |
-| EuRoC / TUM-VI evaluation | real EuRoC stereo/IMU replay; TUM-VI adapter pending | Pending dataset run evidence |
-| ROS 2 integration | Jazzy/Harmonic stereo/IMU estimator and command guard | Pending Gazebo runtime evidence |
+| EuRoC / TUM-VI evaluation | real EuRoC stereo/IMU replay; TUM-VI adapter pending | Verified development replay; held-out pending |
+| ROS 2 integration | Jazzy/Harmonic stereo/IMU estimator and command guard | Native smoke checks passed; workflow cleanup failed |
 | Hardware and formal safety | not demonstrated | Not claimed |
 
 ---
@@ -235,9 +271,9 @@ Injected degradation should not automatically be treated as estimator failure. F
 
 ## Public datasets and ROS 2
 
-The new [real EuRoC replay](docs/DATASET_PROTOCOL.md) triangulates unknown landmarks from stereo images and fuses chained VO position measurements with timestamped IMU. The [ROS 2 Jazzy / Gazebo Harmonic experiment](docs/ROS2_GAZEBO.md) runs the same estimator in a physics simulator with rendered stereo cameras, IMU, health-gated commands, independent ground truth and ROS bag recording. Both are loosely coupled prototypes; runtime evidence must come from completed workflows. Neither provides certified safety or full tightly coupled VIO.
+The new [real EuRoC replay](docs/DATASET_PROTOCOL.md) triangulates unknown landmarks from stereo images and fuses chained VO position measurements with timestamped IMU. The [ROS 2 Jazzy / Gazebo Harmonic experiment](docs/ROS2_GAZEBO.md) runs the same estimator in a physics simulator with rendered stereo cameras, IMU, health-gated commands, independent ground truth and ROS bag recording. The baseline is loosely coupled; a structureless pixel-update research pilot also exists. The completed EuRoC development replay and Gazebo smoke report are linked above; the overall Gazebo workflow was cancelled in cleanup. Neither provides certified safety or full tightly coupled VIO.
 
-The repository contains scaffolding for dataset and ROS 2 research, but these paths must be interpreted conservatively.
+These paths are executable research prototypes. Actual recorded evidence must be interpreted conservatively.
 
 ### Dataset evidence requirements
 
@@ -254,7 +290,7 @@ No public benchmark value is claimed without those artifacts.
 
 ### ROS 2 evidence requirements
 
-ROS 2 remains a prototype scaffold until the repository documents topics, timestamps, coordinate frames, parameters, launch files, bag data, latency, navigation interfaces, and repeatable robot experiments.
+ROS 2 remains a research prototype: see the native simulator launch, bridge configuration and evidence above. Clean bag recording, repeatable live runs, accurate localization, and Nav2 navigation validation are outstanding.
 
 ---
 
@@ -290,7 +326,7 @@ results/              generated experiment outputs
 - The current backend is a research prototype rather than a production VIO system.
 - Synthetic validation does not establish real-world robustness.
 - Risk scores are not automatically calibrated failure probabilities.
-- Public-dataset and ROS 2 workflows remain incomplete until evidence artifacts are committed.
+- Real development dataset and native Gazebo evidence exist, but held-out calibration, clean simulator shutdown, and autonomous navigation validation remain incomplete.
 - Hardware validation, formal guarantees, and safety certification are not claimed.
 - External systems such as OpenVINS or VINS-Fusion should be treated as comparison targets, not as implemented components of this repository.
 
@@ -320,7 +356,7 @@ The broader goal is not only to estimate where a robot is, but to determine whet
   title = {AEGIS-VIO: Uncertainty-Aware Visual-Inertial Odometry for Self-Monitoring and Risk-Aware Robotic Navigation},
   year = {2026},
   url = {https://github.com/PanagiotaGr/aegis-vio},
-  note = {Research prototype; synthetic and unit-test validation}
+  note = {Research prototype; synthetic tests, EuRoC development replay and native Gazebo smoke evidence}
 }
 ```
 
