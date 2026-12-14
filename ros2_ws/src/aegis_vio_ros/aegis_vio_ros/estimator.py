@@ -10,7 +10,7 @@ from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Image, Imu
-from std_msgs.msg import Bool, Float64, UInt64
+from std_msgs.msg import Bool, Float64, Float64MultiArray, UInt64
 
 from aegis_vio.core.state import VIOState
 from aegis_vio.estimation.ekf import ErrorStateEKF
@@ -72,6 +72,7 @@ class Estimator(Node):
         self.pub = self.create_publisher(Odometry, "/aegis/odom", 10)
         self.risk_pub = self.create_publisher(Float64, "/aegis/risk", 10)
         self.count_pub = self.create_publisher(UInt64, "/aegis/visual_updates", 10)
+        self.frontend_pub = self.create_publisher(Float64MultiArray, "/aegis/frontend_diagnostics", 10)
         self.dropout_pub = self.create_publisher(Bool, "/aegis/visual_dropout", 10)
         self.create_subscription(Imu, "/imu/data", self.on_imu, qos_profile_sensor_data)
         for i, side in enumerate(("left", "right")):
@@ -92,7 +93,8 @@ class Estimator(Node):
             f"risk={self.engine.risk():.3f} failed={self.failed} "
             f"visual_age_s={age:.3f} position_cov_trace_m2={trace:.6g} "
             f"estimate_lag_s={lag:.3f} nis={self.engine.nis} "
-            f"nis_dof={getattr(self.engine, 'nis_dof', 3)}")
+            f"nis_dof={getattr(self.engine, 'nis_dof', 3)} "
+            f"frontend={self.engine.vo.frame_diagnostics}")
 
     def enqueue(self, t, kind, value):
         heapq.heappush(self.events, (t, kind, next(self.counter), value))
@@ -146,6 +148,8 @@ class Estimator(Node):
                             pub.publish(filtered)
                         self.filtered_count += 1
                     self.engine.push_stereo(t, *images)
+                    d = self.engine.vo.frame_diagnostics
+                    self.frontend_pub.publish(Float64MultiArray(data=[float(d[k]) for k in ("left", "right", "ratio_matches", "epipolar_matches", "landmarks")]))
         except Exception as exc:
             self.failed = True
             self.get_logger().error(f"Estimator failed; guard remains halted: {exc}")

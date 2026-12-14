@@ -49,6 +49,8 @@ class Pilot(Node):
         self.request = self.create_publisher(Twist, "/aegis/requested_cmd_vel", 10)
         self.guard_diagnostics = []
         self.risks, self.visual_updates = [], []
+        self.frontend_rows = []
+        self.create_subscription(Float64MultiArray, "/aegis/frontend_diagnostics", self.on_frontend, 10)
         self.create_subscription(Float64, "/aegis/risk", self.on_risk, 10)
         self.create_subscription(UInt64, "/aegis/visual_updates", self.on_visual_updates, 10)
         self.obstacle_gt = []
@@ -91,6 +93,10 @@ class Pilot(Node):
     def on_generated_map(self, msg):
         if msg.header.frame_id == "map" and len(msg.data) == msg.info.width * msg.info.height:
             self.generated_map = msg
+
+    def on_frontend(self, msg):
+        if len(msg.data) == 5:
+            self.frontend_rows.append([self.get_clock().now().nanoseconds, *msg.data])
 
     def on_risk(self, msg):
         self.risks.append([self.get_clock().now().nanoseconds, float(msg.data)])
@@ -249,6 +255,7 @@ def main():
             ("ground_truth_yaw", node.gt_yaw, ["timestamp_ns", "yaw_rad"]),
             ("wheel_yaw", node.wheel_yaw, ["timestamp_ns", "yaw_rad"]),
             ("vio_risk", node.risks, ["timestamp_ns", "risk"]),
+            ("frontend", node.frontend_rows, ["receipt_timestamp_ns", "left", "right", "ratio_matches", "epipolar_matches", "landmarks"]),
             ("visual_updates", node.visual_updates, ["timestamp_ns", "accepted_updates"]),
             ("guard_diagnostics", node.guard_diagnostics,
              ["timestamp_ns", "requested_v", "requested_w", "applied_v", "applied_w",
@@ -290,6 +297,9 @@ def main():
                                           "amcl_lidar_map" if args.use_amcl == "true" else "wheel_odometry_known_map"),
                   "generated_map": map_stats,
                   "vio_risk_samples": len(node.risks),
+                  "frontend_samples": len(node.frontend_rows),
+                  "frontend_median_landmarks": float(np.median([r[5] for r in node.frontend_rows])) if node.frontend_rows else None,
+                  "frontend_frames_at_least_8_landmarks": sum(r[5] >= 8 for r in node.frontend_rows),
                   "accepted_visual_updates": max((row[1] for row in node.visual_updates), default=0),
                   "odometry_source": args.odom_source,
                   "navigation_action": "NavigateToPose", "plan_count": len(node.plans),
