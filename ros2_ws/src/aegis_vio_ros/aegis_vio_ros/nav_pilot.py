@@ -9,9 +9,9 @@ from pathlib import Path
 import numpy as np
 import rclpy
 from action_msgs.msg import GoalStatus
-from geometry_msgs.msg import PoseStamped, Twist
-from nav2_msgs.action import ComputePathToPose, FollowPath
-from nav_msgs.msg import Odometry
+from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped, Twist
+from nav2_msgs.action import NavigateToPose
+from nav_msgs.msg import OccupancyGrid, Odometry, Path as RosPath
 from rclpy.action import ActionClient
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
@@ -26,8 +26,10 @@ GOAL = (2.2, 0.)
 class Pilot(Node):
     def __init__(self):
         super().__init__("nav2_pilot")
-        self.plan = ActionClient(self, ComputePathToPose, "/compute_path_to_pose")
-        self.follow = ActionClient(self, FollowPath, "/follow_path")
+        self.nav = ActionClient(self, NavigateToPose, "/navigate_to_pose")
+        self.plans = []
+        self.amcl_seen = False
+        self.map_seen = False
         self.gt, self.commands, self.path = [], [], []
         self.guard_diagnostics = []
         self.scan_count = 0
@@ -37,8 +39,22 @@ class Pilot(Node):
         self.create_subscription(Odometry, "/nav/odom", self.on_wheel, 10)
         self.create_subscription(LaserScan, "/scan", self.on_scan, qos_profile_sensor_data)
         self.create_subscription(Twist, "/cmd_vel", self.on_cmd, 10)
+        self.create_subscription(RosPath, "/plan", self.on_path, 10)
+        self.create_subscription(PoseWithCovarianceStamped, "/amcl_pose", self.on_amcl, 10)
+        self.create_subscription(OccupancyGrid, "/global_costmap/costmap", self.on_map, 10)
         self.create_subscription(Float64MultiArray, "/aegis/nav_guard_diagnostics",
                                  self.on_guard, 10)
+
+    def on_path(self, msg):
+        if msg.header.frame_id == "map" and len(msg.poses) >= 2:
+            self.path = [[v.pose.position.x, v.pose.position.y] for v in msg.poses]
+            self.plans.append(self.path)
+
+    def on_amcl(self, _):
+        self.amcl_seen = True
+
+    def on_map(self, msg):
+        self.map_seen = any(value >= 99 for value in msg.data)
 
     def on_guard(self, msg):
         if len(msg.data) == 7:
@@ -76,6 +92,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--require-vio", choices=("true", "false"), default="false")
+    p.add_argument("--use-amcl", choices=("true", "false"), default="true")
     args, ros_args = p.parse_known_args()
     args.output.mkdir(parents=True, exist_ok=True)
     rclpy.init(args=ros_args)
@@ -86,7 +103,8 @@ def main():
         ready_at = None
         while time.monotonic() < deadline:
             rclpy.spin_once(node, timeout_sec=.1)
-            ready = (node.plan.server_is_ready() and node.follow.server_is_ready()
+            ready = (node.nav.server_is_ready() and node.map_seen
+                     and (args.use_amcl == "false" or node.amcl_seen)
                      and node.wheel_seen and node.front_obstacle and node.scan_count >= 10)
             if ready:
                 ready_at = ready_at or time.monotonic()
@@ -97,32 +115,16 @@ def main():
         else:
             raise TimeoutError("Nav2 or sensor readiness failed")
         goal = PoseStamped()
-        goal.header.frame_id = "odom"
+        goal.header.frame_id = "map"
         goal.header.stamp = node.get_clock().now().to_msg()
         goal.pose.position.x, goal.pose.position.y = GOAL
         goal.pose.orientation.w = 1.
-        request = ComputePathToPose.Goal()
-        request.goal, request.planner_id, request.use_start = goal, "GridBased", False
-        active = wait(node, node.plan.send_goal_async(request), time.monotonic()+15)
+        request = NavigateToPose.Goal()
+        request.pose = goal
+        active = wait(node, node.nav.send_goal_async(request), time.monotonic()+15)
         if not active.accepted:
-            raise RuntimeError("Planner rejected goal")
-        response = wait(node, active.get_result_async(), time.monotonic()+25)
-        active = None
-        if response.status != GoalStatus.STATUS_SUCCEEDED:
-            raise RuntimeError(f"Planner failed: {response.status}")
-        path = response.result.path
-        node.path = [[v.pose.position.x, v.pose.position.y] for v in path.poses]
-        if len(node.path) < 2:
-            raise RuntimeError("Empty planner path")
-        print(f"Nav2 path poses={len(node.path)}", flush=True)
-        request = FollowPath.Goal()
-        request.path = path
-        request.controller_id = "FollowPath"
-        request.goal_checker_id = "goal_checker"
-        active = wait(node, node.follow.send_goal_async(request), time.monotonic()+15)
-        if not active.accepted:
-            raise RuntimeError("Controller rejected path")
-        response = wait(node, active.get_result_async(), time.monotonic()+150)
+            raise RuntimeError("NavigateToPose rejected goal")
+        response = wait(node, active.get_result_async(), time.monotonic()+180)
         status = int(response.status)
         active = None
     except Exception as exc:
@@ -150,10 +152,12 @@ def main():
         path = np.asarray(node.path, float)
         goal_error = float(np.linalg.norm(gt[-1, 1:3]-GOAL)) if len(gt) else None
         clearance = float(box_clearance(gt[:, 1:3]).min()) if len(gt) else None
-        path_clearance = float(box_clearance(path).min()) if len(path) else None
+        path_clearance = min(float(box_clearance(p).min()) for p in node.plans) if node.plans else None
         result = {"evidence": "native_nav2_planner_controller_gazebo_lidar",
                   "controller": "regulated_pure_pursuit", "guard_diagnostic_samples": len(node.guard_diagnostics),
-                  "localization_source": "wheel_odometry", "require_vio": args.require_vio == "true",
+                  "localization_source": "amcl_lidar_map" if args.use_amcl == "true" else "wheel_odometry_known_map",
+                  "navigation_action": "NavigateToPose", "plan_count": len(node.plans),
+                  "map_seen": node.map_seen, "amcl_seen": node.amcl_seen, "require_vio": args.require_vio == "true",
                   "goal_xy": GOAL, "action_status": status, "error": error,
                   "scan_messages": node.scan_count, "front_obstacle_observed": node.front_obstacle,
                   "ground_truth_samples": len(gt), "path_poses": len(path),
@@ -161,7 +165,8 @@ def main():
                   "planned_box_clearance_m": path_clearance,
                   "nonzero_commands": sum(abs(c[1]) > 1e-4 or abs(c[2]) > 1e-4 for c in node.commands)}
         result["passed"] = bool(error is None and status == GoalStatus.STATUS_SUCCEEDED
-                                and node.front_obstacle and len(gt) >= 30 and len(path) >= 2
+                                and node.front_obstacle and node.map_seen and len(gt) >= 30 and len(path) >= 2
+                                and (args.use_amcl == "false" or node.amcl_seen)
                                 and goal_error is not None and goal_error <= .30
                                 and clearance is not None and clearance >= 0
                                 and path_clearance is not None and path_clearance >= 0

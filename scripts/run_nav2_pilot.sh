@@ -32,7 +32,10 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 MODE="${1:-true}"
+AMCL="${2:-true}"
+GUI="${3:-false}"
+case "$AMCL:$GUI" in true:true|true:false|false:true|false:false) ;; *) exit 2 ;; esac
 case "$MODE" in true|false) ;; *) exit 2 ;; esac
-setsid ros2 launch aegis_vio_ros nav2_lab.launch.py require_vio:="$MODE" >results/nav2/launch.log 2>&1 &
+setsid ros2 launch aegis_vio_ros nav2_lab.launch.py require_vio:="$MODE" use_amcl:="$AMCL" gui:="$GUI" rviz:="$GUI" >results/nav2/launch.log 2>&1 &
 launcher=$!
-timeout --signal=INT --kill-after=15s 310s ros2 run aegis_vio_ros nav_pilot --output "$ROOT/results/nav2" --require-vio "$MODE" --ros-args -p use_sim_time:=true
+timeout --signal=INT --kill-after=15s 340s ros2 run aegis_vio_ros nav_pilot --output "$ROOT/results/nav2" --require-vio "$MODE" --use-amcl "$AMCL" --ros-args -p use_sim_time:=true
