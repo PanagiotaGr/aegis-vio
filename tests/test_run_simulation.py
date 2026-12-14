@@ -1,4 +1,9 @@
-from scripts.run_simulation import ModePolicy, simulate, synthetic_visual_quality, visual_quality_profile
+from scripts.run_simulation import (
+    ModePolicy,
+    simulate,
+    synthetic_visual_quality,
+    visual_quality_profile,
+)
 
 
 def test_synthetic_visual_quality_degrades_with_scalar_quality():

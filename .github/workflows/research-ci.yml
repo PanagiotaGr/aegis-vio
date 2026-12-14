@@ -24,3 +24,13 @@ jobs:
         run: ruff check aegis_vio tests
       - name: Test
         run: pytest -q
+      - name: Run paired synthetic experiment
+        run: |
+          python scripts/run_paired_eskf.py --seeds 7 11 23 37 53 71 89 101 --output-dir /tmp/paired_eskf
+          cat /tmp/paired_eskf/manifest.json
+      - name: Upload synthetic evidence
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paired-eskf-${{ matrix.python-version }}
+          path: /tmp/paired_eskf/

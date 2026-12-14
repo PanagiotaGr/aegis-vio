@@ -2,10 +2,10 @@ import numpy as np
 
 from aegis_vio.core.state import VIOState, normalize_quaternion
 from aegis_vio.estimation.ekf import ErrorStateEKF
+from aegis_vio.evaluation.metrics import ate_rmse, detection_precision_recall, rpe_rmse
 from aegis_vio.frontend.quality import VisionQuality, adaptive_measurement_covariance
-from aegis_vio.uncertainty.metrics import is_psd, nees, nis, uncertainty_risk_score
 from aegis_vio.navigation.risk import risk_aware_command
-from aegis_vio.evaluation.metrics import ate_rmse, rpe_rmse, detection_precision_recall
+from aegis_vio.uncertainty.metrics import is_psd, nees, nis, uncertainty_risk_score
 from aegis_vio.utils.simulation import make_synthetic_trajectory
 
 
