@@ -48,3 +48,7 @@ No fake ground-truth observations are fed to the filter.
 The world uses visual-only decorations, not an obstacle-avoidance benchmark.
 
 The smoke runner records actual ROS topics to an MCAP rosbag, plus CSV and a JSON report. The report includes unaligned position ATE against timestamp-bracketed simulator ground truth, the association count, and whether a high-risk dropout caused the guard to publish zero after movement. Replay with `ros2 bag play <bag_directory> --clock`. This is simulator evidence only.
+
+## Runtime troubleshooting
+
+The smoke script prints a wall-clock heartbeat every ten seconds with simulated time, sensor counts, estimator updates and risk. The outer process is bounded to 210 seconds with a 15-second kill grace; simulator and rosbag process-group cleanup is bounded as well. Launch and bag log tails are printed even on failure. A timeout or missing sensor is a failed experiment, not evidence of success. These diagnostics do not relax any smoke-test acceptance criteria.
