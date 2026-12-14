@@ -17,15 +17,18 @@ production or safety-certified navigation stack.
 ## Native ROS 2 / Gazebo demonstration
 
 <!-- NATIVE_DEMO_START -->
-**New video pending a successful native run.** The previous simulator experiment
-recorded real stereo and IMU topics, motion and a zero command during a visual
-dropout. Its overall CI job was cancelled during cleanup and the bag was not
-finalized. The new demo workflow records an external Gazebo camera as well as both
-onboard cameras and ROS telemetry; only a passing new run can publish video here.
+<p align="center">
+  <a href="assets/readme/native_gazebo_demo.mp4">
+    <img src="assets/readme/native_gazebo_demo.gif" alt="Native Gazebo robot, onboard stereo cameras and live ROS 2 telemetry" width="100%" />
+  </a>
+</p>
 
-[Native video workflow](https://github.com/PanagiotaGr/aegis-vio/actions/workflows/native-gazebo-demo.yml) ·
-[Previous native simulator evidence](docs/evidence/GAZEBO_DEMO.md) ·
-[Previous run artifact](https://github.com/PanagiotaGr/aegis-vio/actions/runs/49256059295/artifacts/16737847365)
+**[Watch the full 720p MP4](assets/readme/native_gazebo_demo.mp4)** ·
+[Verified run report](assets/readme/native_gazebo_demo.json).
+
+Recorded from a new native Gazebo physics run. External and onboard camera images
+are rendered by Gazebo; telemetry comes from ROS 2 messages. This is a
+command-guard smoke experiment, not validated Nav2 navigation or physical robot safety.
 <!-- NATIVE_DEMO_END -->
 
 ## System architecture
