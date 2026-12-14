@@ -1,6 +1,7 @@
 """Live camera/IMU ROS node; never subscribes to ground truth or wheel odometry."""
 import heapq
 import itertools
+import json
 import time
 
 import cv2
@@ -11,7 +12,7 @@ from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
 from sensor_msgs.msg import Image, Imu
-from std_msgs.msg import Bool, Float64, Float64MultiArray, UInt64
+from std_msgs.msg import Bool, Float64, Float64MultiArray, String, UInt64
 
 from aegis_vio.core.state import VIOState
 from aegis_vio.estimation.ekf import ErrorStateEKF
@@ -31,6 +32,12 @@ class Estimator(Node):
         super().__init__("aegis_estimator")
         cv2.setNumThreads(1)
         self.declare_parameter("dropout", True)
+        self.declare_parameter("dropout_start_s", 5.0)
+        self.declare_parameter("dropout_duration_s", 2.0)
+        self.dropout_start = float(self.get_parameter("dropout_start_s").value)
+        self.dropout_duration = float(self.get_parameter("dropout_duration_s").value)
+        if not (0 <= self.dropout_start <= 120 and 0 < self.dropout_duration <= 10):
+            raise ValueError("Invalid simulation dropout interval")
         self.declare_parameter("backend", "chained")
         self.declare_parameter("blur_pixels", 0)
         self.blur_pixels = self.get_parameter("blur_pixels").value
@@ -83,6 +90,7 @@ class Estimator(Node):
         self.count_pub = self.create_publisher(UInt64, "/aegis/visual_updates", 10)
         self.frontend_pub = self.create_publisher(Float64MultiArray, "/aegis/frontend_diagnostics", 10)
         self.dropout_pub = self.create_publisher(Bool, "/aegis/visual_dropout", 10)
+        self.health_pub = self.create_publisher(String, "/aegis/visual_health", 10)
         # Gazebo bridge advertises reliable IMU; allow a bounded backlog during vision work.
         imu_qos = QoSProfile(depth=256, reliability=ReliabilityPolicy.RELIABLE)
         self.create_subscription(Imu, "/imu/data", self.on_imu, imu_qos)
@@ -178,7 +186,7 @@ class Estimator(Node):
                         self.origin = t
                 elif self.origin is not None:
                     elapsed = (t - self.origin) * 1e-9
-                    if self.dropout and 5 <= elapsed < 7:
+                    if self.dropout and self.dropout_start <= elapsed < self.dropout_start+self.dropout_duration:
                         continue
                     images = [self.bridge.imgmsg_to_cv2(m, desired_encoding="mono8") for m in value]
                     self.processed_pairs += 1
@@ -200,8 +208,16 @@ class Estimator(Node):
         self.risk_pub.publish(Float64(data=float(risk)))
         self.count_pub.publish(UInt64(data=self.engine.visual_updates))
         active = (self.dropout and self.origin is not None and self.engine.time_ns is not None
-                  and 5 <= (self.engine.time_ns - self.origin) * 1e-9 < 7)
+                  and self.dropout_start <= (self.engine.time_ns - self.origin) * 1e-9
+                  < self.dropout_start+self.dropout_duration)
         self.dropout_pub.publish(Bool(data=bool(active)))
+        # One diagnostic sample from the same process tick. Separate DDS topics
+        # can arrive in a different order at a recorder near state transitions.
+        self.health_pub.publish(String(data=json.dumps({
+            "clock_ns": self.get_clock().now().nanoseconds,
+            "state_ns": self.engine.time_ns, "dropout": bool(active),
+            "risk": float(risk), "accepted_updates": self.engine.visual_updates,
+        }, allow_nan=False)))
         if self.engine.time_ns is None or self.failed:
             return
         if not fresh_stamp(self.get_clock().now().nanoseconds, self.engine.time_ns):

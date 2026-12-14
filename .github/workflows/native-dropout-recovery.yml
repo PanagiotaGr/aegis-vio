@@ -1,0 +1,51 @@
+name: Native VIO navigation controlled dropout recovery
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/native-dropout-recovery.yml'
+      - 'aegis_vio/navigation/dropout_evidence.py'
+      - 'scripts/evaluate_nav_dropout.py'
+      - 'scripts/run_slam_navigation.sh'
+      - 'ros2_ws/src/aegis_vio_ros/launch/slam_nav_lab.launch.py'
+      - 'ros2_ws/src/aegis_vio_ros/aegis_vio_ros/estimator.py'
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        duration: ['2.0', '3.0']
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native physics and navigation
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ros-jazzy-ros-gz ros-jazzy-cv-bridge ros-jazzy-navigation2 ros-jazzy-tf2-ros ros-jazzy-rviz2 ros-jazzy-slam-toolbox ros-jazzy-rosbag2 ros-jazzy-rosbag2-storage-mcap python3-opencv python3-numpy python3-colcon-common-extensions libgl1-mesa-dri libegl1 libegl-mesa0
+      - name: Run guarded VIO navigation and evaluate recorded recovery
+        timeout-minutes: 14
+        env:
+          AEGIS_NAV_DROPOUT: 'true'
+          AEGIS_NAV_DROPOUT_START_S: '12.0'
+          AEGIS_NAV_DROPOUT_DURATION_S: ${{ matrix.duration }}
+        run: |
+          status=0
+          bash scripts/run_slam_navigation.sh vio true structureless enriched || status=$?
+          source /opt/ros/jazzy/setup.bash
+          export PYTHONPATH="$PWD:${PYTHONPATH:-}"
+          evidence_status=0
+          python3 scripts/evaluate_nav_dropout.py "results/slam/vio-vio-true-structureless-enriched-dropout-12.0-${{ matrix.duration }}" || evidence_status=$?
+          test "$status" = 0 && test "$evidence_status" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-vio-dropout-${{ matrix.duration }}
+          path: results/slam/
+          if-no-files-found: warn
