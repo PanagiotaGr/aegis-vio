@@ -1,0 +1,40 @@
+version: 2
+project: AEGIS-VIO
+metric_schema: docs/EVALUATION_PROTOCOL.md
+
+experiments:
+  - id: synthetic_nominal_seed_7
+    status: implemented
+    dataset: synthetic
+    config: configs/synthetic_nominal.yaml
+    seed: 7
+    command: python scripts/run_simulation.py --config configs/synthetic_nominal.yaml
+    evidence: Unit-tested synthetic scaffold; not a public benchmark result.
+  - id: synthetic_blur_seed_7
+    status: planned
+    dataset: synthetic
+    degradation: motion_blur
+    seed: 7
+    evidence: Pending generated trajectory, metrics, and figures.
+  - id: synthetic_low_light_seed_7
+    status: planned
+    dataset: synthetic
+    degradation: low_light
+    seed: 7
+    evidence: Pending generated trajectory, metrics, and figures.
+  - id: synthetic_feature_dropout_seed_7
+    status: planned
+    dataset: synthetic
+    degradation: feature_dropout
+    seed: 7
+    evidence: Pending generated trajectory, metrics, and figures.
+  - id: euroc_mh01_easy
+    status: prototype
+    dataset: EuRoC MAV
+    sequence: MH_01_easy
+    evidence: Loader/configuration scaffold only; no benchmark number is claimed.
+  - id: euroc_mh04_difficult
+    status: planned
+    dataset: EuRoC MAV
+    sequence: MH_04_difficult
+    evidence: Pending dataset-backed evaluation.
