@@ -1,0 +1,83 @@
+{
+  "evidence": "real_euroc_development_diagnostic_audit",
+  "sequence": "V1_02_medium",
+  "source_revision": "12620c3f74d5896346502b89edde71ace1315a4e",
+  "horizon_s": 1,
+  "threshold_m": 0.25,
+  "cutoff": 0.75,
+  "metrics": {
+    "fixed": {
+      "risk": {
+        "eligible_samples": 16,
+        "excluded_samples": 584,
+        "positives": 16,
+        "negatives": 0,
+        "tp": 1,
+        "fp": 0,
+        "tn": 0,
+        "fn": 15,
+        "precision": 1,
+        "recall": 0.0625,
+        "false_positive_rate": null,
+        "f1": 0.11764705882352941,
+        "roc_auc": null,
+        "average_precision": null,
+        "cutoff": 0.75
+      },
+      "visual_degradation": {
+        "eligible_samples": 16,
+        "excluded_samples": 584,
+        "positives": 16,
+        "negatives": 0,
+        "tp": 1,
+        "fp": 0,
+        "tn": 0,
+        "fn": 15,
+        "precision": 1,
+        "recall": 0.0625,
+        "false_positive_rate": null,
+        "f1": 0.11764705882352941,
+        "roc_auc": null,
+        "average_precision": null,
+        "cutoff": 0.75
+      }
+    },
+    "adaptive": {
+      "risk": {
+        "eligible_samples": 18,
+        "excluded_samples": 582,
+        "positives": 18,
+        "negatives": 0,
+        "tp": 1,
+        "fp": 0,
+        "tn": 0,
+        "fn": 17,
+        "precision": 1,
+        "recall": 0.05555555555555555,
+        "false_positive_rate": null,
+        "f1": 0.10526315789473684,
+        "roc_auc": null,
+        "average_precision": null,
+        "cutoff": 0.75
+      },
+      "visual_degradation": {
+        "eligible_samples": 18,
+        "excluded_samples": 582,
+        "positives": 18,
+        "negatives": 0,
+        "tp": 1,
+        "fp": 0,
+        "tn": 0,
+        "fn": 17,
+        "precision": 1,
+        "recall": 0.05555555555555555,
+        "false_positive_rate": null,
+        "f1": 0.10526315789473684,
+        "roc_auc": null,
+        "average_precision": null,
+        "cutoff": 0.75
+      }
+    }
+  },
+  "limitations": "One development sequence; temporally correlated samples; no trained/calibrated predictor; no held-out claim."
+}

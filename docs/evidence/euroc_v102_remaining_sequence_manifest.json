@@ -1,0 +1,70 @@
+{
+  "audit": {
+    "sequence": "V1_02_medium",
+    "evidence": "dataset_structure_audit_only",
+    "streams": {
+      "cam0": {
+        "samples": 1710,
+        "duration_s": 85.449999872,
+        "median_hz": 20.00005120013107,
+        "max_gap_s": 0.050000128000000005
+      },
+      "cam1": {
+        "samples": 1711,
+        "duration_s": 85.5,
+        "median_hz": 20,
+        "max_gap_s": 0.050000128000000005
+      },
+      "imu0": {
+        "samples": 17100,
+        "duration_s": 85.494999808,
+        "median_hz": 200.00256003276843,
+        "max_gap_s": 0.0050001920000000005
+      },
+      "gt": {
+        "samples": 16702,
+        "duration_s": 83.504999936,
+        "median_hz": 200.00256003276843,
+        "max_gap_s": 0.0050001920000000005
+      }
+    },
+    "exact_stereo_pairs": 1710,
+    "pairs_in_common_overlap": 1671,
+    "stereo_baseline_m": 0.1100778421917373,
+    "overlap_start_ns": 1403715524907143200,
+    "overlap_end_ns": 1403715608412143000
+  },
+  "metrics": {
+    "fixed": {
+      "ate_rmse_m_unaligned": 5.830292588228912,
+      "translation_increment_rmse_m": 0.5326039893995343,
+      "ground_truth_path_length_m": 75.4004998426779,
+      "ground_truth_pairs": 1571,
+      "camera_pairs": 1571,
+      "visual_updates": 1027,
+      "visual_update_fraction": 0.6537237428389561,
+      "mean_position_nees_3d": 2107.6299549236255,
+      "mean_nis_3d": 2.6875916057216043
+    },
+    "adaptive": {
+      "ate_rmse_m_unaligned": 4.455523936630787,
+      "translation_increment_rmse_m": 0.3884438802615913,
+      "ground_truth_path_length_m": 75.4004998426779,
+      "ground_truth_pairs": 1571,
+      "camera_pairs": 1571,
+      "visual_updates": 1027,
+      "visual_update_fraction": 0.6537237428389561,
+      "mean_position_nees_3d": 1320.9623701395033,
+      "mean_nis_3d": 1.7325176426147033
+    }
+  },
+  "start_ns": 1403715529912143000,
+  "end_ns": 1403715608412143000,
+  "evidence": "real_euroc_stereo_imu_development_replay",
+  "initialization": "GT interpolated pose and velocity at first frame; zero biases",
+  "revision": "177ecd72e9e82d897b8e8b04eff8db85e70bff29",
+  "opencv": "4.14.0",
+  "numpy": "2.4.6",
+  "max_pairs": null,
+  "skip_pairs": 100
+}
