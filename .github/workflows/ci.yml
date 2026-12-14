@@ -34,8 +34,7 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install -e .
+          pip install --no-cache-dir -e '.[dev]'
 
       - name: Run unit tests
         run: pytest tests/ -v --cov=src --cov=aegis_vio

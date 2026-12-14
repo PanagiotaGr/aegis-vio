@@ -55,8 +55,8 @@ This repository is a **research prototype**. It does not claim production VIO, c
 | Consistency monitoring | NIS, NEES and covariance summaries | Implemented |
 | Risk-aware command policy | continue, slow, halt, relocalize | Implemented scaffold |
 | Synthetic experiments | deterministic configurations and outputs | Synthetic validation |
-| EuRoC / TUM-VI evaluation | command and integration scaffolds | Pending dataset evidence |
-| ROS 2 integration | launch/interface scaffold | Prototype only |
+| EuRoC / TUM-VI evaluation | real EuRoC stereo/IMU replay; TUM-VI adapter pending | Pending dataset run evidence |
+| ROS 2 integration | Jazzy/Harmonic stereo/IMU estimator and command guard | Pending Gazebo runtime evidence |
 | Hardware and formal safety | not demonstrated | Not claimed |
 
 ---
@@ -234,6 +234,8 @@ Injected degradation should not automatically be treated as estimator failure. F
 ---
 
 ## Public datasets and ROS 2
+
+The new [real EuRoC replay](docs/DATASET_PROTOCOL.md) triangulates unknown landmarks from stereo images and fuses chained VO position measurements with timestamped IMU. The [ROS 2 Jazzy / Gazebo Harmonic experiment](docs/ROS2_GAZEBO.md) runs the same estimator in a physics simulator with rendered stereo cameras, IMU, health-gated commands, independent ground truth and ROS bag recording. Both are loosely coupled prototypes; runtime evidence must come from completed workflows. Neither provides certified safety or full tightly coupled VIO.
 
 The repository contains scaffolding for dataset and ROS 2 research, but these paths must be interpreted conservatively.
 

@@ -9,7 +9,7 @@ from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Image, Imu
-from std_msgs.msg import Float64, UInt64
+from std_msgs.msg import Bool, Float64, UInt64
 
 from aegis_vio.core.state import VIOState
 from aegis_vio.estimation.ekf import ErrorStateEKF
@@ -51,6 +51,7 @@ class Estimator(Node):
         self.pub = self.create_publisher(Odometry, "/aegis/odom", 10)
         self.risk_pub = self.create_publisher(Float64, "/aegis/risk", 10)
         self.count_pub = self.create_publisher(UInt64, "/aegis/visual_updates", 10)
+        self.dropout_pub = self.create_publisher(Bool, "/aegis/visual_dropout", 10)
         self.create_subscription(Imu, "/imu/data", self.on_imu, qos_profile_sensor_data)
         for i, side in enumerate(("left", "right")):
             self.create_subscription(Image, f"/camera/{side}/image_raw",
@@ -107,6 +108,9 @@ class Estimator(Node):
             risk = 1.0
         self.risk_pub.publish(Float64(data=float(risk)))
         self.count_pub.publish(UInt64(data=self.engine.visual_updates))
+        active = (self.dropout and self.origin is not None and self.engine.time_ns is not None
+                  and 5 <= (self.engine.time_ns - self.origin) * 1e-9 < 7)
+        self.dropout_pub.publish(Bool(data=bool(active)))
         if self.engine.time_ns is None:
             return
         s = self.engine.ekf.state

@@ -14,7 +14,7 @@ Install ROS Jazzy using https://docs.ros.org/en/jazzy/Installation.html
 and run:
 
 ```bash
-sudo apt install ros-jazzy-ros-gz ros-jazzy-cv-bridge python3-opencv python3-numpy python3-colcon-common-extensions
+sudo apt install ros-jazzy-ros-gz ros-jazzy-cv-bridge python3-opencv python3-numpy python3-colcon-common-extensions ros-jazzy-rosbag2 ros-jazzy-rosbag2-storage-mcap
 bash scripts/run_gazebo_smoke.sh
 ```
 
@@ -31,6 +31,7 @@ The simulation starts headless. To view, run `gz sim -g` with the same GZ_PARTIT
 - /aegis/odom: estimator pose and marginal pose covariance
 - /aegis/risk: uncalibrated diagnostic score (not probability)
 - /aegis/visual_updates: successful visual position corrections
+- /aegis/visual_dropout: injected stereo blackout interval
 - /aegis/requested_cmd_vel: requested motion
 - /cmd_vel: health-gated motion command
 - /ground_truth/odom: independent simulator evaluation reference
@@ -41,7 +42,9 @@ while still receiving rendered images. The command guard stops on stale
 estimator data, stale requests or high risk. The smoke recorder publishes a
 bounded forward request and records actual command and ground-truth streams.
 A successful smoke test requires actual visual updates, sensor traffic,
-motion and a zero command after motion; it is not evidence of obstacle
+motion and a zero command during the injected dropout after motion; it is not evidence of obstacle
 avoidance, stopping-distance guarantees, recovery, or physical robot safety.
 No fake ground-truth observations are fed to the filter.
 The world uses visual-only decorations, not an obstacle-avoidance benchmark.
+
+The smoke runner records actual ROS topics to an MCAP rosbag, plus CSV and a JSON report. The report includes unaligned position ATE against timestamp-bracketed simulator ground truth, the association count, and whether a high-risk dropout caused the guard to publish zero after movement. Replay with `ros2 bag play <bag_directory> --clock`. This is simulator evidence only.
