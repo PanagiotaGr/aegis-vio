@@ -2,9 +2,10 @@ name: Real EuRoC structureless pixel VIO pilot
 on:
   workflow_dispatch:
   push:
-    branches: [research/structureless-vio]
+    branches: [main, research/structureless-vio]
     paths:
       - 'aegis_vio/estimation/structureless*.py'
+      - 'scripts/run_euroc_stereo_inertial.py'
       - '.github/workflows/euroc-structureless.yml'
 jobs:
   replay:

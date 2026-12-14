@@ -52,3 +52,7 @@ The smoke runner records actual ROS topics to an MCAP rosbag, plus CSV and a JSO
 ## Runtime troubleshooting
 
 The smoke script prints a wall-clock heartbeat every ten seconds with simulated time, sensor counts, estimator updates and risk. The outer process is bounded to 210 seconds with a 15-second kill grace; simulator and rosbag process-group cleanup is bounded as well. Launch and bag log tails are printed even on failure. A timeout or missing sensor is a failed experiment, not evidence of success. These diagnostics do not relax any smoke-test acceptance criteria.
+
+## Comparative simulator validation
+
+Select `bash scripts/run_gazebo_smoke.sh chained` or `bash scripts/run_gazebo_smoke.sh structureless` to exercise the two real ROS backends. Both keep the same guard, world and failure injection. Runs are separate closed-loop experiments, not identical sensor streams. The recorder also exports wheel odometry and reports matched displacement-only RMSE for VIO, wheel odometry and a stationary baseline, with initial translation removed and no fitted rotation or scale. Wheel odometry is never fed into VIO. Absolute unaligned VIO metrics remain separate. The shell checks that the MCAP bag is finalized and readable; a failed bag cannot be reported as a successful integration job. This does not imply reliable localization or safety.
