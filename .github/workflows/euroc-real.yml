@@ -2,10 +2,12 @@ name: Real EuRoC stereo IMU replay
 on:
   workflow_dispatch:
   push:
-    branches: [research/estimator-validation]
+    branches: [main, research/real-evidence]
     paths:
       - 'scripts/download_euroc_v102.py'
       - 'scripts/run_euroc_stereo_inertial.py'
+      - 'scripts/report_real_replay.py'
+      - 'aegis_vio/evaluation/failure_onset.py'
       - 'aegis_vio/frontend/stereo_vo.py'
       - '.github/workflows/euroc-real.yml'
 jobs:
@@ -27,6 +29,8 @@ jobs:
       - name: Run real camera and IMU replay
         run: |
           python scripts/run_euroc_stereo_inertial.py --sequence datasets/euroc/V1_02_medium --skip-pairs 100 --max-pairs 600 --output-dir results/euroc/V1_02_medium
+      - name: Generate real-replay figures and ground-truth onset audit
+        run: python scripts/report_real_replay.py --replay results/euroc/V1_02_medium --output results/euroc/V1_02_medium/report
       - name: Publish derived results only
         if: always()
         uses: actions/upload-artifact@v4
