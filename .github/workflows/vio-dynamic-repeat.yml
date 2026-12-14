@@ -1,0 +1,37 @@
+name: Native VIO-only dynamic navigation repeatability
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/vio-dynamic-repeat.yml'
+      - 'aegis_vio/navigation/estimate_health.py'
+      - 'ros2_ws/src/aegis_vio_ros/aegis_vio_ros/estimator.py'
+permissions:
+  contents: read
+jobs:
+  repeat:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        trial: [1, 2, 3]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native Gazebo ROS2 Nav2 SLAM and MCAP
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ros-jazzy-ros-gz ros-jazzy-cv-bridge ros-jazzy-navigation2 ros-jazzy-tf2-ros ros-jazzy-rviz2 ros-jazzy-slam-toolbox ros-jazzy-rosbag2 ros-jazzy-rosbag2-storage-mcap python3-opencv python3-numpy python3-colcon-common-extensions libgl1-mesa-dri libegl1 libegl-mesa0
+      - name: Repeat actual VIO-only dynamic obstacle navigation
+        timeout-minutes: 12
+        run: bash scripts/run_dynamic_navigation.sh vio true structureless enriched
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vio-only-dynamic-repeat-${{ matrix.trial }}
+          path: results/dynamic/
+          if-no-files-found: warn
