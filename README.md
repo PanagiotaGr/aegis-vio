@@ -70,6 +70,10 @@ clone and feature nullspace elimination. Neither is yet a validated full
 MSCKF or SLAM system. Ground truth is reserved for initialization where
 specified and for offline evaluation, not ongoing estimator correction.
 
+## Verified Nav2 goal navigation
+
+Native Gazebo Harmonic and ROS 2 Jazzy Nav2 NavigateToPose succeeded on 14 December 2026 with wheel odometry and with AMCL/LiDAR localization. Final independent ground-truth goal error was 0.282 m and 0.175 m respectively; the actual Gazebo/RViz desktop run achieved 0.161 m. All three used `require_vio=false`. These are known-map simulation experiments, not VIO-localized navigation or physical robot validation. [Verified logs, reports and desktop recording](docs/evidence/NAV2_SUCCESS_2026_12_14.md).
+
 ## Verified experiments
 
 | Experiment | Measured result | Evidence |
@@ -185,7 +189,7 @@ See the [dataset protocol](docs/DATASET_PROTOCOL.md).
 | Structureless stereo pixel update | Real EuRoC segment pilot passed; live Gazebo accuracy poor |
 | Covariance calibration and learned drift predictor | Same-room sequence-disjoint audit completed; held-out false-positive rate 100% |
 | [Comparative Gazebo / bag supervisor](https://github.com/PanagiotaGr/aegis-vio/pull/25) | Merged; live integration checks passed |
-| [LiDAR / Nav2 planner-controller pilot](https://github.com/PanagiotaGr/aegis-vio/pull/26) | Open PR; obstacle-aware path after costmap fix, controller aborted |
+| [LiDAR / Nav2 planner-controller pilot](https://github.com/PanagiotaGr/aegis-vio/pull/26) | Native NavigateToPose succeeded with wheel/AMCL localization; VIO gate not yet verified |
 | [Ground-constrained VIO and recorded-sensor replay](https://github.com/PanagiotaGr/aegis-vio/pull/27) | Merged; live integration passed, accuracy not validated |
 | TUM-VI, physical robot and safety certification | Not demonstrated |
 
