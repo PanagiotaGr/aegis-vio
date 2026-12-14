@@ -1,4 +1,5 @@
 import pytest
+
 from aegis_vio.navigation.dynamic_clearance import moving_clearance
 
 
