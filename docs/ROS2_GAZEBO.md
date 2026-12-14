@@ -56,3 +56,7 @@ The smoke script prints a wall-clock heartbeat every ten seconds with simulated 
 ## Comparative simulator validation
 
 Select `bash scripts/run_gazebo_smoke.sh chained` or `bash scripts/run_gazebo_smoke.sh structureless` to exercise the two real ROS backends. Both keep the same guard, world and failure injection. Runs are separate closed-loop experiments, not identical sensor streams. The recorder also exports wheel odometry and reports matched displacement-only RMSE for VIO, wheel odometry and a stationary baseline, with initial translation removed and no fitted rotation or scale. Wheel odometry is never fed into VIO. Absolute unaligned VIO metrics remain separate. The shell checks that the MCAP bag is finalized and readable; a failed bag cannot be reported as a successful integration job. This does not imply reliable localization or safety.
+
+## Experimental ground-constrained VIO
+
+Run `bash scripts/run_gazebo_smoke.sh ground` for the additional chained stereo/IMU backend. It assumes the robot is stationary for the first 0.75 simulated seconds, checks sample statistics, estimates initial IMU biases and then applies soft body-frame lateral/vertical velocity constraints at up to 10 Hz. A NIS gate rejects strongly inconsistent constraints. No wheel odometry or ground truth enters this estimator. This is valid only for the level-ground low-slip differential-drive experiment, not EuRoC MAV or general 3D motion. Compare actual held-out simulation runs; no guaranteed error improvement. Noise and startup thresholds are uncalibrated engineering choices.
