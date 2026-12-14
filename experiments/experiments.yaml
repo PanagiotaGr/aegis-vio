@@ -1,40 +1,92 @@
-version: 2
+version: 3
 project: AEGIS-VIO
-metric_schema: docs/EVALUATION_PROTOCOL.md
-
+metric_schema: docs/evaluation_protocol.md
+legacy_manifest: experiments/legacy_synthetic.yaml
 experiments:
-  - id: synthetic_nominal_seed_7
-    status: implemented
-    dataset: synthetic
-    config: configs/synthetic_nominal.yaml
-    seed: 7
-    command: python scripts/run_simulation.py --config configs/synthetic_nominal.yaml
-    evidence: Unit-tested synthetic scaffold; not a public benchmark result.
-  - id: synthetic_blur_seed_7
-    status: planned
-    dataset: synthetic
-    degradation: motion_blur
-    seed: 7
-    evidence: Pending generated trajectory, metrics, and figures.
-  - id: synthetic_low_light_seed_7
-    status: planned
-    dataset: synthetic
-    degradation: low_light
-    seed: 7
-    evidence: Pending generated trajectory, metrics, and figures.
-  - id: synthetic_feature_dropout_seed_7
-    status: planned
-    dataset: synthetic
-    degradation: feature_dropout
-    seed: 7
-    evidence: Pending generated trajectory, metrics, and figures.
-  - id: euroc_mh01_easy
-    status: prototype
-    dataset: EuRoC MAV
-    sequence: MH_01_easy
-    evidence: Loader/configuration scaffold only; no benchmark number is claimed.
-  - id: euroc_mh04_difficult
-    status: planned
-    dataset: EuRoC MAV
-    sequence: MH_04_difficult
-    evidence: Pending dataset-backed evaluation.
+  - id: native_stress_nominal
+    status: implemented_pending_native_ci
+    dataset: Gazebo Harmonic rendered sensors
+    sequence: nominal
+    method: structureless
+    command: bash scripts/run_native_stress.sh nominal structureless
+    reporting:
+      primary_metric: independent_pose_rmse_and_guard_response
+    evidence: Native CI outcome required; no claimed numerical result.
+  - id: native_stress_blur
+    status: implemented_pending_native_ci
+    dataset: Gazebo Harmonic rendered sensors
+    sequence: blur
+    method: structureless
+    command: bash scripts/run_native_stress.sh blur structureless
+    reporting:
+      primary_metric: independent_pose_rmse_and_guard_response
+    evidence: Native CI outcome required; no claimed numerical result.
+  - id: native_stress_low_light
+    status: implemented_pending_native_ci
+    dataset: Gazebo Harmonic rendered sensors
+    sequence: low_light
+    method: structureless
+    command: bash scripts/run_native_stress.sh low_light structureless
+    reporting:
+      primary_metric: independent_pose_rmse_and_guard_response
+    evidence: Native CI outcome required; no claimed numerical result.
+  - id: native_stress_feature_poor
+    status: implemented_pending_native_ci
+    dataset: Gazebo Harmonic rendered sensors
+    sequence: feature_poor
+    method: structureless
+    command: bash scripts/run_native_stress.sh feature_poor structureless
+    reporting:
+      primary_metric: independent_pose_rmse_and_guard_response
+    evidence: Native CI outcome required; no claimed numerical result.
+  - id: native_stress_feature_dropout
+    status: implemented_pending_native_ci
+    dataset: Gazebo Harmonic rendered sensors
+    sequence: feature_dropout
+    method: structureless
+    command: bash scripts/run_native_stress.sh feature_dropout structureless
+    reporting:
+      primary_metric: independent_pose_rmse_and_guard_response
+    evidence: Native CI outcome required; no claimed numerical result.
+  - id: native_stress_imu_noise
+    status: implemented_pending_native_ci
+    dataset: Gazebo Harmonic rendered sensors
+    sequence: imu_noise
+    method: structureless
+    command: bash scripts/run_native_stress.sh imu_noise structureless
+    reporting:
+      primary_metric: independent_pose_rmse_and_guard_response
+    evidence: Native CI outcome required; no claimed numerical result.
+  - id: native_stress_mixed
+    status: implemented_pending_native_ci
+    dataset: Gazebo Harmonic rendered sensors
+    sequence: mixed
+    method: structureless
+    command: bash scripts/run_native_stress.sh mixed structureless
+    reporting:
+      primary_metric: independent_pose_rmse_and_guard_response
+    evidence: Native CI outcome required; no claimed numerical result.
+  - id: euroc_v102_native_dds
+    status: verified
+    dataset: EuRoC MAV real-world recordings
+    sequence: V1_02_medium
+    method: structureless_fixed
+    reporting:
+      primary_metric: ate_rmse_m_unaligned
+    evidence: https://github.com/PanagiotaGr/aegis-vio/actions/runs/49289748065
+  - id: native_slam_wheel
+    status: verified
+    dataset: Gazebo Harmonic rendered sensors
+    sequence: live_slam_static_obstacle
+    method: SLAM Toolbox + Nav2 + wheel odometry
+    reporting:
+      primary_metric: goal_error_m
+    evidence: https://github.com/PanagiotaGr/aegis-vio/actions/runs/49289919843/job/151654369818
+  - id: native_slam_dynamic
+    status: verified_baseline
+    dataset: Gazebo Harmonic rendered sensors
+    sequence: live_slam_moving_obstacle
+    method: SLAM Toolbox + Nav2 + wheel odometry
+    reporting:
+      primary_metric: min_sampled_clearance_m
+    evidence: https://github.com/PanagiotaGr/aegis-vio/actions/runs/49293182930/job/151665644406

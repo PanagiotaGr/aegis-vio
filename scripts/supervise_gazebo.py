@@ -58,7 +58,7 @@ def bag_size(path):
     return sum(p.stat().st_size for p in path.glob("*.mcap") if p.is_file())
 
 
-def run(output, backend, deadline_s=210., max_bytes=512*1024**2):
+def run(output, backend, deadline_s=210., max_bytes=512*1024**2, stress=None, world=None):
     output.mkdir(parents=True, exist_ok=True)
     (output / "report.json").unlink(missing_ok=True)
     bag = output / f"bag_{int(time.time())}_{os.getpid()}"
@@ -75,13 +75,15 @@ def run(output, backend, deadline_s=210., max_bytes=512*1024**2):
 
     with (output / "bag.log").open("w") as bag_log, (output / "launch.log").open("w") as launch_log:
         try:
+            topics = TOPICS + (["/aegis/stress/left/image", "/aegis/stress/right/image"] if stress and stress["blur_pixels"] else [])
             recorder = start(["ros2", "bag", "record", "--storage", "mcap",
-                              "-o", str(bag), "--topics", *TOPICS], bag_log)
-            simulator = start(["ros2", "launch", "aegis_vio_ros", "gazebo.launch.py",
-                               f"backend:={backend}"], launch_log)
-            smoke = start(["ros2", "run", "aegis_vio_ros", "smoke", "--output",
-                           str(output), "--backend", backend, "--ros-args",
-                           "-p", "use_sim_time:=true"])
+                              "-o", str(bag), "--topics", *topics], bag_log)
+            launch_args = ["ros2", "launch", "aegis_vio_ros", "gazebo.launch.py", f"backend:={backend}"]
+            if stress is not None:
+                launch_args += [f"world:={world}", f"dropout:={str(stress['dropout']).lower()}", f"blur_pixels:={stress['blur_pixels']}"]
+            simulator = start(launch_args, launch_log)
+            pilot_args = ["ros2", "run", "aegis_vio_ros", "smoke"] if stress is None else ["python3", str(Path(__file__).with_name("record_native_stress.py"))]
+            smoke = start(pilot_args + ["--output", str(output), "--backend", backend, "--ros-args", "-p", "use_sim_time:=true"])
             deadline = time.monotonic()+deadline_s
             while smoke.poll() is None:
                 if time.monotonic() >= deadline:

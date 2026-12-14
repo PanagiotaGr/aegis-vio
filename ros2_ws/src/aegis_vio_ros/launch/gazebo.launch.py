@@ -13,13 +13,16 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("dropout", default_value="true"),
         DeclareLaunchArgument("backend", default_value="chained"),
+        DeclareLaunchArgument("world", default_value=str(root / "worlds/aegis_lab.sdf")),
+        DeclareLaunchArgument("blur_pixels", default_value="0"),
         ExecuteProcess(cmd=["gz", "sim", "-s", "-r", "--headless-rendering",
-                            str(root / "worlds/aegis_lab.sdf")], output="screen"),
+                            LaunchConfiguration("world")], output="screen"),
         Node(package="ros_gz_bridge", executable="parameter_bridge",
              parameters=[{"config_file": str(root / "config/bridge.yaml")}], output="screen"),
         Node(package="aegis_vio_ros", executable="estimator",
              parameters=[{"use_sim_time": True, "dropout": dropout,
-                          "backend": LaunchConfiguration("backend")}], output="screen"),
+                          "backend": LaunchConfiguration("backend"),
+                          "blur_pixels": ParameterValue(LaunchConfiguration("blur_pixels"), value_type=int)}], output="screen"),
         Node(package="aegis_vio_ros", executable="guard",
              parameters=[{"use_sim_time": True}], output="screen"),
     ])

@@ -2,6 +2,7 @@
 import heapq
 import itertools
 
+import cv2
 import numpy as np
 import rclpy
 from cv_bridge import CvBridge
@@ -28,6 +29,10 @@ class Estimator(Node):
         super().__init__("aegis_estimator")
         self.declare_parameter("dropout", True)
         self.declare_parameter("backend", "chained")
+        self.declare_parameter("blur_pixels", 0)
+        self.blur_pixels = self.get_parameter("blur_pixels").value
+        if self.blur_pixels not in (0, 9):
+            raise ValueError("Expected 0 or 9 pixel horizontal image filter")
         backend = self.get_parameter("backend").value
         if backend not in ("chained", "structureless", "ground"):
             raise ValueError("Unknown estimator backend")
@@ -51,6 +56,9 @@ class Estimator(Node):
         self.engine = cls(vo, ErrorStateEKF(state))
         self.get_logger().info(f"Estimator backend: {backend}")
         self.bridge = CvBridge()
+        self.filtered_count = 0
+        self.filtered_pub = [self.create_publisher(Image, f"/aegis/stress/{side}/image", qos_profile_sensor_data)
+                             for side in ("left", "right")] if self.blur_pixels else []
         self.pending = [{}, {}]
         self.events = []
         self.counter = itertools.count()
@@ -130,6 +138,13 @@ class Estimator(Node):
                         continue
                     images = [self.bridge.imgmsg_to_cv2(m, desired_encoding="mono8") for m in value]
                     self.processed_pairs += 1
+                    if self.blur_pixels:
+                        images = [cv2.blur(im, (self.blur_pixels, 1)) for im in images]
+                        for im, original, pub in zip(images, value, self.filtered_pub):
+                            filtered = self.bridge.cv2_to_imgmsg(im, encoding="mono8")
+                            filtered.header = original.header
+                            pub.publish(filtered)
+                        self.filtered_count += 1
                     self.engine.push_stereo(t, *images)
         except Exception as exc:
             self.failed = True

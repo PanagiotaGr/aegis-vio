@@ -5,8 +5,8 @@ The runner executes commands stored under an experiment id in
 experiments to inspect exactly what will be executed.
 
 Examples:
-    python scripts/run_experiment.py synthetic_nominal_seed_7 --dry-run
-    python scripts/run_experiment.py synthetic_nominal_seed_7
+    python scripts/run_experiment.py native_stress_nominal --dry-run
+    python scripts/run_experiment.py native_stress_nominal
 """
 
 from __future__ import annotations
@@ -33,6 +33,8 @@ def find_experiment(manifest: dict[str, Any], experiment_id: str) -> dict[str, A
 
 def experiment_commands(experiment: dict[str, Any], *, stages: list[str] | None = None) -> list[tuple[str, str]]:
     commands = experiment.get("commands", {}) or {}
+    if not commands and "command" in experiment:
+        commands = {"run": experiment["command"]}
     selected_stages = stages or list(commands.keys())
     selected: list[tuple[str, str]] = []
     for stage in selected_stages:
@@ -42,6 +44,8 @@ def experiment_commands(experiment: dict[str, Any], *, stages: list[str] | None 
         if not isinstance(command, str) or not command.strip():
             raise ValueError(f"command stage '{stage}' must be a non-empty string")
         selected.append((stage, command))
+    if not selected:
+        raise ValueError(f"experiment '{experiment.get('id')}' has no executable commands")
     return selected
 
 
