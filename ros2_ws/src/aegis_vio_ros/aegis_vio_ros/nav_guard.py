@@ -2,6 +2,8 @@
 import time
 
 import rclpy
+from rclpy.executors import ExternalShutdownException
+from rclpy.impl.implementation_singleton import rclpy_implementation
 from geometry_msgs.msg import Twist
 from rclpy.clock import Clock, ClockType
 from rclpy.node import Node
@@ -61,7 +63,19 @@ def main():
     node = Guard()
     try:
         rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    except rclpy_implementation.RCLError as exc:
+        if node.context.ok() or "context is invalid" not in str(exc):
+            raise
     finally:
-        node.pub.publish(Twist())
-        node.destroy_node()
-        rclpy.try_shutdown()
+        try:
+            # Best-effort zero while publishing is still possible.
+            if node.context.ok():
+                node.pub.publish(Twist())
+        except rclpy_implementation.RCLError as exc:
+            if node.context.ok() or "context is invalid" not in str(exc):
+                raise
+        finally:
+            node.destroy_node()
+            rclpy.try_shutdown()
