@@ -12,12 +12,14 @@ def generate_launch_description():
     dropout = ParameterValue(LaunchConfiguration("dropout"), value_type=bool)
     return LaunchDescription([
         DeclareLaunchArgument("dropout", default_value="true"),
+        DeclareLaunchArgument("backend", default_value="chained"),
         ExecuteProcess(cmd=["gz", "sim", "-s", "-r", "--headless-rendering",
                             str(root / "worlds/aegis_lab.sdf")], output="screen"),
         Node(package="ros_gz_bridge", executable="parameter_bridge",
              parameters=[{"config_file": str(root / "config/bridge.yaml")}], output="screen"),
         Node(package="aegis_vio_ros", executable="estimator",
-             parameters=[{"use_sim_time": True, "dropout": dropout}], output="screen"),
+             parameters=[{"use_sim_time": True, "dropout": dropout,
+                          "backend": LaunchConfiguration("backend")}], output="screen"),
         Node(package="aegis_vio_ros", executable="guard",
              parameters=[{"use_sim_time": True}], output="screen"),
     ])

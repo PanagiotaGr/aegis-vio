@@ -6,6 +6,7 @@ import hashlib
 import json
 import shutil
 import stat
+import time
 import zipfile
 from pathlib import Path
 
@@ -24,10 +25,26 @@ def fetch(sequence, root):
     temp = archive.with_suffix(".part")
     if not archive.exists():
         try:
-            with RemoteZip(URL, timeout=120) as outer:
-                with outer.open(member) as source, temp.open("wb") as target:
-                    shutil.copyfileobj(source, target, 8 * 1024 * 1024)
-            temp.replace(archive)
+            for attempt in range(3):
+                try:
+                    with RemoteZip(URL, timeout=120) as outer:
+                        candidates = [name for name in outer.namelist()
+                                      if name.rsplit("/", 1)[-1] == f"{sequence}.zip"]
+                        print(f"{sequence}: nested archive candidates: {candidates}", flush=True)
+                        if member not in candidates:
+                            if len(candidates) != 1:
+                                raise ValueError(f"Cannot uniquely locate ASL archive: {sequence}")
+                            member = candidates[0]
+                        with outer.open(member) as source, temp.open("wb") as target:
+                            shutil.copyfileobj(source, target, 8 * 1024 * 1024)
+                    temp.replace(archive)
+                    break
+                except (OSError, zipfile.BadZipFile, ValueError, KeyError) as exc:
+                    print(f"{sequence} attempt {attempt+1}/3 failed: {exc!r}", flush=True)
+                    temp.unlink(missing_ok=True)
+                    if attempt == 2:
+                        raise
+                    time.sleep(2**attempt)
         finally:
             temp.unlink(missing_ok=True)
     h = hashlib.sha256()

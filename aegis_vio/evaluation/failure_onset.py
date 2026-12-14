@@ -69,7 +69,7 @@ def binary_scores(labels, scores, cutoff=0.75):
             precision_area += (dp / pos) * (p / (p + n))
         auc = area / (pos * neg)
         ap = precision_area
-    return {"eligible_samples": int(len(y)), "excluded_samples": int(len(valid)-len(y)),
+    return {"eligible_samples": len(y), "excluded_samples": int(len(valid)-len(y)),
             "positives": pos, "negatives": neg, "tp": tp, "fp": fp, "tn": tn, "fn": fn,
             "precision": ratio(tp, tp+fp), "recall": ratio(tp, pos),
             "false_positive_rate": ratio(fp, neg), "f1": ratio(2*tp, 2*tp+fp+fn),

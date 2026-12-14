@@ -1,0 +1,143 @@
+{
+  "run_id": 49264954840,
+  "attempt": 3,
+  "source_revision": "e7c5464c2e503bcb5ea57c3bb216c1dd71a434fa",
+  "workflow_conclusion": "success",
+  "method": "Separate native closed-loop Gazebo trials; no common sensor stream across backends.",
+  "reports": [
+    {
+      "backend": "chained",
+      "job_id": 151586932447,
+      "artifact_id": 16740679947,
+      "job_conclusion": "success",
+      "bag_info": [
+        "MCAP path: /__w/aegis-vio/aegis-vio/results/gazebo/bag_1797245953_7749; bytes: 59611184",
+        "Bag size:          56.9 MiB",
+        "Storage id:        mcap",
+        "Duration:          14.872880144s",
+        "Messages:          10132"
+      ],
+      "report": {
+        "evidence": "gazebo_physics_ros2_sensor_integration",
+        "backend": "chained",
+        "sensor_messages": {
+          "left": 123,
+          "right": 122,
+          "imu": 1222
+        },
+        "wheel_samples": 610,
+        "odometry_comparison": {
+          "unique_estimator_samples": 241,
+          "absolute_associations": 241,
+          "paired_associations": 241,
+          "max_gap_ns": 100000000,
+          "estimator_absolute": {
+            "rmse_m": 2.6841782413204998,
+            "median_m": 1.0581085831940868,
+            "max_m": 7.521924813962889,
+            "final_m": 7.521924813962889
+          },
+          "paired_displacement": {
+            "estimator": {
+              "rmse_m": 2.6841782365436653,
+              "median_m": 1.0581085790248304,
+              "max_m": 7.52192480684103,
+              "final_m": 7.52192480684103
+            },
+            "wheel_odometry": {
+              "rmse_m": 0.038114930069088976,
+              "median_m": 0.045535711368260304,
+              "max_m": 0.06850801417998556,
+              "final_m": 0.050609131660834895
+            },
+            "stationary": {
+              "rmse_m": 0.7588093010176076,
+              "median_m": 0.9148600553528325,
+              "max_m": 0.9307806314564722,
+              "final_m": 0.9284911393382879
+            },
+            "ground_truth_path_m": 1.0212260796244073
+          }
+        },
+        "visual_updates": 47,
+        "ground_truth_samples": 359,
+        "estimate_samples": 241,
+        "nonzero_commands": 103,
+        "zero_after_motion": true,
+        "halt_during_dropout": true,
+        "ate_rmse_m_unaligned": 2.6841782413204998,
+        "ground_truth_associated_estimates": 241,
+        "ground_truth_displacement_m": 0.9284911393382879,
+        "duration_complete": true,
+        "passed": true
+      }
+    },
+    {
+      "backend": "structureless",
+      "job_id": 151586933032,
+      "artifact_id": 16742835983,
+      "job_conclusion": "success",
+      "bag_info": [
+        "MCAP path: /__w/aegis-vio/aegis-vio/results/gazebo/bag_1797245939_7749; bytes: 59610460",
+        "Bag size:          56.9 MiB",
+        "Storage id:        mcap",
+        "Duration:          14.666878435s",
+        "Messages:          10128"
+      ],
+      "report": {
+        "evidence": "gazebo_physics_ros2_sensor_integration",
+        "backend": "structureless",
+        "sensor_messages": {
+          "left": 122,
+          "right": 122,
+          "imu": 1220
+        },
+        "wheel_samples": 610,
+        "odometry_comparison": {
+          "unique_estimator_samples": 240,
+          "absolute_associations": 240,
+          "paired_associations": 240,
+          "max_gap_ns": 100000000,
+          "estimator_absolute": {
+            "rmse_m": 6.056262432016865,
+            "median_m": 1.396721798426521,
+            "max_m": 16.237401564552076,
+            "final_m": 16.237401564552076
+          },
+          "paired_displacement": {
+            "estimator": {
+              "rmse_m": 6.056262432083738,
+              "median_m": 1.396721798394696,
+              "max_m": 16.237401564676443,
+              "final_m": 16.237401564676443
+            },
+            "wheel_odometry": {
+              "rmse_m": 0.027918557414867037,
+              "median_m": 0.03387280664660469,
+              "max_m": 0.06832958472522632,
+              "final_m": 0.0338822762343899
+            },
+            "stationary": {
+              "rmse_m": 0.636486310071202,
+              "median_m": 0.7580101163062964,
+              "max_m": 0.7684480056451742,
+              "final_m": 0.7672176626785325
+            },
+            "ground_truth_path_m": 0.8850894609233958
+          }
+        },
+        "visual_updates": 21,
+        "ground_truth_samples": 358,
+        "estimate_samples": 240,
+        "nonzero_commands": 89,
+        "zero_after_motion": true,
+        "halt_during_dropout": true,
+        "ate_rmse_m_unaligned": 6.056262432016865,
+        "ground_truth_associated_estimates": 240,
+        "ground_truth_displacement_m": 0.7672176626785325,
+        "duration_complete": true,
+        "passed": true
+      }
+    }
+  ]
+}

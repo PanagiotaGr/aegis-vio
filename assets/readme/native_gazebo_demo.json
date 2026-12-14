@@ -1,0 +1,29 @@
+{
+  "duration_complete": true,
+  "camera_frames": {
+    "observer": 125,
+    "left": 131,
+    "right": 131
+  },
+  "exact_stereo_pairs": 131,
+  "imu_messages": 1311,
+  "visual_updates": 47,
+  "gt_samples": 385,
+  "estimate_samples": 258,
+  "gt_displacement_m": 0.9235900386758396,
+  "moving_command_seen": true,
+  "zero_command_during_dropout": true,
+  "image_error": null,
+  "passed": true,
+  "evidence": "new_native_gazebo_observer_camera_experiment",
+  "source_revision": "a4670263119cc8439011b3e75888d01bdba97c35",
+  "error": null,
+  "video_frames": 130,
+  "fps": 10,
+  "video_duration_s": 13.0,
+  "media_sha256": {
+    "native_gazebo_demo.mp4": "34201692b0199145d96a47b7a4abddce7931d887cbe39b3ece3a5f8de68d48cd",
+    "native_gazebo_demo.gif": "250f19dad237d546efb3f1ea6a1cd7b1a470bf5ed5048ae393ad605d1ddf2818",
+    "native_gazebo_poster.png": "07ebcf4970b21a087e1834e4fd68986f09dc9e2a38e8dab0a62e516b5d8d309e"
+  }
+}

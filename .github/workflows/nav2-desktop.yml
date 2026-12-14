@@ -1,0 +1,40 @@
+name: Real Nav2 Gazebo and RViz desktop
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/nav2-desktop]
+permissions:
+  contents: read
+concurrency:
+  group: nav2-desktop-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container: ros:jazzy-ros-base
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install official ROS 2 Nav2, Gazebo and RViz
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ros-jazzy-ros-gz ros-jazzy-cv-bridge ros-jazzy-navigation2 ros-jazzy-tf2-ros ros-jazzy-rviz2 python3-opencv python3-numpy python3-colcon-common-extensions libgl1-mesa-dri libegl1 libegl-mesa0 ffmpeg xvfb xauth openbox wmctrl libxcb-cursor0
+      - name: Actual desktop and NavigateToPose experiment
+        timeout-minutes: 10
+        run: |
+          export LIBGL_ALWAYS_SOFTWARE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+          xvfb-run -a -s '-screen 0 1920x1080x24 +extension GLX +render -noreset' bash -c '
+            openbox >/tmp/aegis-nav2-openbox.log 2>&1 &
+            wm=$!
+            trap "kill $wm 2>/dev/null || true" EXIT
+            sleep 1
+            python3 scripts/record_nav2_desktop.py --amcl true
+          '
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-nav2-gazebo-rviz
+          path: results/nav2/

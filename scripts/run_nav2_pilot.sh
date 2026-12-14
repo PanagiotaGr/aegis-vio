@@ -38,4 +38,7 @@ case "$AMCL:$GUI" in true:true|true:false|false:true|false:false) ;; *) exit 2 ;
 case "$MODE" in true|false) ;; *) exit 2 ;; esac
 setsid ros2 launch aegis_vio_ros nav2_lab.launch.py require_vio:="$MODE" use_amcl:="$AMCL" gui:="$GUI" rviz:="$GUI" >results/nav2/launch.log 2>&1 &
 launcher=$!
+if [ "$GUI" = true ] && [ -n "${AEGIS_DESKTOP_READY:-}" ]; then
+  timeout 65 bash -c 'until test -f "$AEGIS_DESKTOP_READY"; do sleep .2; done'
+fi
 timeout --signal=INT --kill-after=15s 340s ros2 run aegis_vio_ros nav_pilot --output "$ROOT/results/nav2" --require-vio "$MODE" --use-amcl "$AMCL" --ros-args -p use_sim_time:=true
