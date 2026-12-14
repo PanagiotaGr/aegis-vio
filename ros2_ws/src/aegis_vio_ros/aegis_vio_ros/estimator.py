@@ -73,11 +73,18 @@ class Estimator(Node):
         self.create_timer(0.05, self.process)
 
     def log_sensor_health(self):
+        t, visual = self.engine.time_ns, self.engine.last_visual_ns
+        age = float("inf") if t is None or visual is None else (t-visual)*1e-9
+        trace = float(np.trace(self.engine.ekf.state.position_covariance))
+        lag = float("inf") if t is None else (self.get_clock().now().nanoseconds-t)*1e-9
         self.get_logger().info(
             f"sensor_health left={self.image_counts[0]} right={self.image_counts[1]} "
             f"paired={self.pair_count} processed={self.processed_pairs} "
             f"accepted={self.engine.visual_updates} quality={self.engine.quality:.3f} "
-            f"risk={self.engine.risk():.3f} failed={self.failed}")
+            f"risk={self.engine.risk():.3f} failed={self.failed} "
+            f"visual_age_s={age:.3f} position_cov_trace_m2={trace:.6g} "
+            f"estimate_lag_s={lag:.3f} nis={self.engine.nis} "
+            f"nis_dof={getattr(self.engine, 'nis_dof', 3)}")
 
     def enqueue(self, t, kind, value):
         heapq.heappush(self.events, (t, kind, next(self.counter), value))
