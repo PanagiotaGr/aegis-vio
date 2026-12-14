@@ -5,9 +5,9 @@ euroc:
   format: ASL
   root: datasets/euroc
   development: [MH_01_easy, MH_02_easy, V1_02_medium]
-  calibration: [MH_03_medium]
+  calibration: [MH_03_medium, V1_01_easy]
   held_out: [MH_04_difficult, MH_05_difficult, V1_03_difficult]
-  status: pending_real_data
+  status: verified_V1_02_development_subset
 tum_vi:
   source: https://cvg.cit.tum.de/data/datasets/visual-inertial-dataset
   held_out: [room1, room2]
