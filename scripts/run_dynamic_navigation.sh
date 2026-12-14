@@ -48,6 +48,8 @@ cleanup() {
   trap - EXIT
   stop_group "$recorder"
   stop_group "$launcher"
+  echo "=== Estimator and scan synchronization diagnostics ==="
+  grep -E "Estimator failed|IMU continuity failure|sensor_health|scan_sync|event queue exceeded" "$OUT/launch.log" | tail -n 80 || true
   tail -n 100 "$OUT/launch.log" || true
   if [ "$status" = 0 ]; then
     if [ ! -s "$OUT/bag/metadata.yaml" ]; then
