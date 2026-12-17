@@ -52,3 +52,5 @@ Store reports by immutable run ID, source SHA, configuration, commands, dependen
 - [Source-group-aware scalar integrity prototype](NTU_GROUP_INTEGRITY_2026_12_17.md) — executed on actual eee_03 trajectories, chronological source split; naive misses, conservative abstention and no primary bad windows; frozen transfer margins.
 
 - [Completed frozen NTU nya_02 integrity transfer](NTU_NYA02_TRANSFER_2026_12_17.md) — actual three native replays, 388 matched windows; negative primary result, unchanged six false accepts and reduced availability. No target tuning.
+
+- [NTU vector covariance and reference-free body-frame residual audit](NTU_VECTOR_COVARIANCE_2026_12_17.md) — actual saved LIVO/LIO trajectories; cross-covariance changes source scale, target prefix ill-conditioned, body-frame covariance undercovers. Development only.
