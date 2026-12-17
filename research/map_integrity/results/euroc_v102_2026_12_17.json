@@ -1,0 +1,39 @@
+{
+  "scope": "recorded_real_euroc_stereo_imu_development_replay",
+  "sequence": "V1_02_medium",
+  "pairs": 1571,
+  "source_revision": "106c5f8b21f3e0081ca7494a18067980f296b7e3",
+  "workflow_run": 50005305767,
+  "job": 154141213604,
+  "job_url": "https://github.com/PanagiotaGr/aegis-vio/actions/runs/50005305767/job/154141213604",
+  "source": "retrieved completed successful GitHub Actions job log; not independently reproduced",
+  "initialization": "ground truth first pose and velocity; zero biases; no fitted alignment or later truth correction",
+  "split": "calibration/development, not held-out",
+  "methods": {
+    "fixed": {
+      "ate_rmse_m_unaligned": 5.830292588228912,
+      "translation_increment_rmse_m": 0.5326039893995343,
+      "visual_updates": 1027,
+      "mean_position_nees_3d": 2107.6299549236255
+    },
+    "adaptive": {
+      "ate_rmse_m_unaligned": 4.455523936630787,
+      "translation_increment_rmse_m": 0.3884438802615913,
+      "visual_updates": 1027,
+      "mean_position_nees_3d": 1320.9623701395033
+    },
+    "pixel_fixed": {
+      "ate_rmse_m_unaligned": 0.3985355546034441,
+      "translation_increment_rmse_m": 0.007524158364936279,
+      "visual_updates": 784,
+      "mean_position_nees_3d": 7.95156401714516
+    },
+    "pixel_adaptive": {
+      "ate_rmse_m_unaligned": 0.40835546148958957,
+      "translation_increment_rmse_m": 0.007520406109597247,
+      "visual_updates": 784,
+      "mean_position_nees_3d": 6.322430377887218
+    }
+  },
+  "limitations": "Single development/calibration sequence. No external estimator result, map metric, safety or generalization claim; full cross-environment analysis pending."
+}
