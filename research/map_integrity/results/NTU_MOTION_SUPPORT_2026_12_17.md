@@ -1,0 +1,13 @@
+# NTU VIRAL update freshness and relative motion support — development audit
+
+Actual offline analysis of original independent-odometry artifact [17104976032](https://github.com/PanagiotaGr/aegis-vio/actions/runs/50030192501/artifacts/17104976032), source 339d553ca9dc972a0e5250e251c6cc5e10da06cf. Executed locally using the three original pose CSVs; SHA256 values match NTU_VIRAL_ODOMETRY_2026_12_17.md. No new sensor replay, no synthetic observations, no reference input. Reproduce: python -m research.map_integrity.ntu_motion_support --artifact github-actions-artifact-17104976032.zip --output motion_support.json. Script assumes each original trajectory has at least one successful update; it is a recording-specific audit, not a production monitor.
+
+Use horizontal LiDAR header times in the common recorded interval, excluding the initial 1 s. For each requested endpoint (t-1s and t), select the latest available sample with header time <= endpoint, require distinct samples and age <= specified limit at both endpoints. First use every pose row; then only updated=true rows. For camera this means a successful VO pose update, not a fresh header on a held pose. LiDAR flags only indicate that KISS-ICP returned a pose, not verified accuracy. No future interpolation. This is a header-time shadow audit, not proof of actual online availability (processing latency and sensor receipt time not included). The chosen 1s horizon and 100/150/250 ms age limits are exploratory engineering settings, not calibrated safety thresholds.
+
+| Age limit ms | Ticks | Apparent fresh triple | Update-fresh triple | Update-fresh LiDAR pair |
+|---:|---:|---:|---:|---:|
+| 100 | 1789 | 1067 | 1 | 1068 |
+| 150 | 1789 | 1789 | 2 | 1789 |
+| 250 | 1789 | 1789 | 5 | 1789 |
+
+At 150 ms, relative body motion D_i=inv(T_i(start))@T_i(end). Compare inv(D_horizontal)@D_vertical: median / p95 / max translation disagreement 0.748487 / 6.014495 / 9.662665 m; rotation 4.314370 / 24.561860 / 46.006047 deg. Maximum cross-sensor endpoint timestamp skew within each window: median / p95 / max 74.439392 / 76.168672 / 97.895741 ms. Relative motions start in nominal body frames but endpoint times differ. These figures are not exact synchronized discrepancies, statistical independence, reference errors or a calibrated protection level. No assignment of fault to either sensor. All windows overlap, one development recording only. The apparent triple availability 100% versus 2/1789 (0.11179%) reflects held visual poses; use explicit measurement-update freshness in future integrity design. Ground truth and shared-IMU fused trajectories needed for subsequent evaluation. No new fusion, navigation or recovery claim.
