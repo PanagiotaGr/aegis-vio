@@ -1,0 +1,69 @@
+name: Real EuRoC frozen selective integrity evaluation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/map-integrity-selective.yml'
+      - 'research/map_integrity/selective_integrity.py'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {sequence: V1_01_easy, source: room1}
+          - {sequence: V1_02_medium, source: room1}
+          - {sequence: MH_02_easy, source: machine_hall}
+          - {sequence: MH_03_medium, source: machine_hall}
+          - {sequence: MH_05_difficult, source: machine_hall}
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --no-cache-dir -e . remotezip
+      - name: Acquire recorded stereo and IMU
+        run: |
+          python scripts/download_euroc_${{ matrix.source }}.py --sequence ${{ matrix.sequence }} --manifest results/selective/${{ matrix.sequence }}/acquisition.json
+      - name: Run existing estimator without changes
+        run: |
+          python scripts/run_euroc_stereo_inertial.py --sequence datasets/euroc/${{ matrix.sequence }} --skip-pairs 100 --include-structureless --output-dir results/selective/${{ matrix.sequence }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selective-euroc-${{ matrix.sequence }}
+          path: results/selective/${{ matrix.sequence }}/
+          if-no-files-found: warn
+  analysis:
+    needs: replay
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --no-cache-dir -e .
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: selective-euroc-*
+          path: collected
+      - name: Assemble frozen recordings
+        run: |
+          mkdir -p results/selective
+          for s in V1_01_easy V1_02_medium MH_02_easy MH_03_medium MH_05_difficult; do
+            mv "collected/selective-euroc-$s" "results/selective/$s"
+          done
+      - name: Matched-retention evaluation, no refitting on Machine Hall
+        run: python -m research.map_integrity.selective_integrity --root results/selective --new-evaluation --output results/selective_evaluation.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: selective-evaluation-real-euroc
+          path: results/selective_evaluation.json
