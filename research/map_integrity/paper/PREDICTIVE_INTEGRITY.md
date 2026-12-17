@@ -46,6 +46,8 @@ In an equal-recording-weight aggregate of the three frozen additional recordings
 
 A post-hoc speed-stratified audit using source-only speed quartiles finds much smaller relative AURC gains (2.79% fixed, 1.68% adaptive) within coarse speed strata on the three additional recordings. In the nonoverlap subset, elapsed-only marginally outperforms the full predictor on mean stratified AURC for both backends. Therefore the original gain cannot be interpreted as evidence of motion-independent fault prediction. See ../results/SPEED_STRATIFIED_2026_12_17.md. This additional analysis is descriptive and does not change the frozen cross-dataset protocol.
 
+An exploratory normalized-error label divides one-second displacement discrepancy by the larger of 0.5 m and the reference path length; event threshold 0.2. Re-fitting the nine-feature model on the same source recordings worsens macro AURC versus current risk for both backends (0.13974 vs 0.10599 fixed, 0.16833 vs 0.12227 adaptive). Removing speed helps but does not establish uniform superiority. Elapsed-only remains competitive. This negative finding limits interpretation of the original absolute-error ranking result. See ../results/MOTION_NORMALIZED_2026_12_17.md.
+
 ### 4.3 Calibration, online decisions and recovery
 
 Nominal 95% covariance inflation reaches only about 78–87% mean held-out coverage for the four internal estimators. Label-free rolling threshold adaptation increases retention but also admits more error events. Additional-recording shadow policies with health guards retain 18.71–42.55% of windows; 0.5 s dwell further reduces availability and worsens conditional risk on MH_03. In exploratory recovery episodes, 0.5 s dwell has no observed premature reentries but misses 43/49 observed good opportunities. These are retrospective labels, not active recovery trials. See ../results/DOMAIN_ADAPTIVE_AUDIT.md, ../results/RECOVERY_AUDIT_2026_12_17.md and ../results/SHADOW_ADDITIONAL_2026_12_17.md.
@@ -69,3 +71,5 @@ Causal diagnostics show a promising predictive-ranking improvement on real EuRoC
 ## Reproducibility
 
 Code, run IDs and source revisions in ../results/README.md. Main evidence is recorded sensor data; synthetic experiments are software regression/debugging only and are excluded from the above scientific results.
+
+The successful automated V1_02 retry reports OpenVINS aligned ATE 0.04533 m on 1570 common timestamps; AEGIS structureless fixed 0.24740 m. See ../results/OPENVINS_V102_RETRY_2026_12_17.md. These are configuration-specific, not matched-initialization results.
