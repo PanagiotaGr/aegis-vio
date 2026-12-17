@@ -1,0 +1,33 @@
+name: Real NTU VIRAL visual tracking diagnostics
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/ntu-visual-track-diagnostics]
+    paths:
+      - 'research/map_integrity/ntu_visual_diagnostics.py'
+      - '.github/workflows/map-integrity-ntu-visual-diagnostics.yml'
+permissions:
+  contents: read
+jobs:
+  diagnostics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --no-cache-dir -e . rosbags==0.10.11
+      - name: Acquire original eee_03
+        run: curl --fail --location --retry 3 --max-time 2400 'https://huggingface.co/datasets/Yuan-Shenghai/NTU-VIRAL-DATASET/resolve/4a1b869551e7baff1eb6157a61c2f5c3e3d5ffbd/sequences/eee_03.zip' -o /tmp/eee_03.zip
+      - name: Diagnose actual recorded stereo tracking without reference
+        run: python -m research.map_integrity.ntu_visual_diagnostics --archive /tmp/eee_03.zip --work /tmp/ntu_visual --output results/ntu_visual
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ntu-viral-eee03-visual-diagnostics
+          path: results/ntu_visual/
+          if-no-files-found: warn
