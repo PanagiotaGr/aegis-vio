@@ -1,0 +1,77 @@
+name: Real TUM-VI frozen cross-dataset integrity
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/map-integrity-tum-vi.yml'
+      - 'research/map_integrity/tum_vi_replay.py'
+      - 'research/map_integrity/tum_vi_transfer.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        room: [room1, room2]
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --no-cache-dir -e .
+      - name: Acquire official calibrated TUM-VI archive and pinned calibration
+        run: |
+          out="results/tum_vi/${{ matrix.room }}"
+          mkdir -p "$out"
+          curl --fail --location --retry 3 --max-time 2400 "https://cdn3.vision.in.tum.de/tumvi/exported/euroc/512_16/dataset-${{ matrix.room }}_512_16.tar" -o /tmp/tum.tar
+          base=https://raw.githubusercontent.com/rpng/open_vins/69488123ed9362dd44b6f28e7f4680abbff1442b/config/tum_vi
+          curl --fail --location --retry 3 "$base/kalibr_imucam_chain.yaml" -o "$out/camera.yaml"
+          curl --fail --location --retry 3 "$base/kalibr_imu_chain.yaml" -o "$out/imu.yaml"
+      - name: Replay real stereo and IMU using isolated fisheye adapter
+        run: |
+          out="results/tum_vi/${{ matrix.room }}"
+          python -m research.map_integrity.tum_vi_replay --room ${{ matrix.room }} --archive /tmp/tum.tar --extract /tmp/tum_extract --camera-config "$out/camera.yaml" --imu-config "$out/imu.yaml" --output "$out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tum-vi-${{ matrix.room }}
+          path: results/tum_vi/${{ matrix.room }}/
+          if-no-files-found: warn
+  transfer:
+    needs: replay
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --no-cache-dir -e .
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tum-vi-*
+          path: target
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50005305767
+          pattern: real-map-euroc-V1_0[12]*
+          path: source
+      - name: Frozen source model, no fit on TUM-VI
+        run: |
+          mv source/real-map-euroc-V1_01_easy source/V1_01_easy
+          mv source/real-map-euroc-V1_02_medium source/V1_02_medium
+          mv target/tum-vi-room1 target/room1
+          mv target/tum-vi-room2 target/room2
+          python -m research.map_integrity.tum_vi_transfer --source source --target target --output results/tum_vi_transfer.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tum-vi-frozen-transfer
+          path: results/tum_vi_transfer.json
