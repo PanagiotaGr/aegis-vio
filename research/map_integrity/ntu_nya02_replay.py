@@ -31,6 +31,30 @@ EXPECTED_CAL = {
 }
 VERTICAL = '/os1_cloud_node2/points'
 
+# Original per-recording bytes from the failed preparation artifact 17113927006.
+TARGET_CAL = {
+    'camera_left.yaml': 'a841ed54d358c4486b690af80cca355615a0a74f628041e3b2c257da2bdba9a0',
+    'camera_right.yaml': '994fccd09f8c967f332c39bc950a0ec61af0d25207e189103a7283a2ccdef806',
+    'imu_v100.yaml': '3707d942972a3daac7d2b671f335ab0a310d9e1c4f8c872f9f02b7f71bb374b5',
+    'leica_prism.yaml': '78f1941faae598e9907dbb2a3d4ac2d592af2580307b5cdf01e918da85d8ad65',
+    'lidar_horz.yaml': 'fe00cf92aba9bef132494031e3216a2d6d1c64b80d6303e3e9e3e9fa3b12af12',
+    'lidar_vert.yaml': '0241b39d05205b8b7dc4de68bb4470d49c170c785cfeca9caa8ccbbf22fa35ae',
+    'uwb_nodes.yaml': '39d68bc0c6a68d4dbb9e6e3873c29c628bdecdca34d1afb0c1d34e06c88cfe56',
+}
+
+
+def normalized_calibration_sha(raw):
+    """Allow precisely one dataset metadata line; preserve every other byte."""
+    lines = raw.splitlines(keepends=True)
+    matches = [i for i, line in enumerate(lines)
+               if line.rstrip(b'\r\n') == b'dataset_name: nya_02']
+    if len(matches) != 1:
+        raise ValueError('Expected exactly one nya_02 dataset metadata line')
+    i = matches[0]
+    lines[i] = lines[i].replace(b'dataset_name: nya_02', b'dataset_name: eee_03', 1)
+    return hashlib.sha256(b''.join(lines)).hexdigest()
+
+
 
 def prepare(archive, bag, output):
     if audit.sha256(archive) != ARCHIVE_SHA:
@@ -38,7 +62,7 @@ def prepare(archive, bag, output):
     output.mkdir(parents=True, exist_ok=True)
     cal = output/'calibration'
     cal.mkdir(exist_ok=False)
-    hashes, details = {}, {}
+    hashes, normalized, details = {}, {}, {}
     with ZipFile(archive) as z:
         for name in EXPECTED_CAL:
             members = [m for m in z.infolist()
@@ -48,14 +72,15 @@ def prepare(archive, bag, output):
             raw = z.read(members[0])
             (cal/name).write_bytes(raw)
             hashes[name] = hashlib.sha256(raw).hexdigest()
+            normalized[name] = normalized_calibration_sha(raw)
             details[name] = calibration.inspect_yaml(raw)
-    # Strict byte equality for all calibration inputs consumed by these estimators.
-    # Preserve even mismatching original YAML and diagnostic report for inspection.
-    required = ('camera_left.yaml', 'imu_v100.yaml', 'lidar_horz.yaml',
-                'lidar_vert.yaml', 'leica_prism.yaml')
-    different = [n for n in required if hashes[n] != EXPECTED_CAL[n]]
+    # Verify both original target bytes and source-equivalent normalized bytes.
+    # Never modify the YAML files actually consumed by the estimators.
+    different = [n for n in EXPECTED_CAL
+                 if hashes[n] != TARGET_CAL[n] or normalized[n] != EXPECTED_CAL[n]]
     result = {'sequence':SEQUENCE,'mirror_revision':MIRROR,'archive_sha256':ARCHIVE_SHA,
-              'calibration_sha256':hashes,'calibration_details':details,
+              'calibration_sha256':hashes,'normalized_calibration_sha256':normalized,
+              'calibration_details':details,
               'different_required_calibrations':different}
     (output/'prepare.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n')
     if different:
