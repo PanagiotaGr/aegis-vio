@@ -1,0 +1,32 @@
+name: Real KITTI reference-conditioned integrity
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'research/map_integrity/reference_interval.py'
+      - 'research/map_integrity/reference_interval_replay.py'
+      - '.github/workflows/map-integrity-reference-interval.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --no-cache-dir -e . remotezip pykitti kiss-icp==1.2.3
+      - name: Calibrate on 0005 and evaluate new actual KITTI recordings
+        run: python -m research.map_integrity.reference_interval_replay --root /tmp/kitti --output results/reference_interval.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-kitti-reference-interval
+          path: results/reference_interval.json
+          if-no-files-found: warn

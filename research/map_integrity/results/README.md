@@ -20,3 +20,5 @@ Store reports by immutable run ID, source SHA, configuration, commands, dependen
 - [Completed OpenVINS retry](OPENVINS_RETRY_2026_12_17.md) — run 50012971433; both jobs passed, MH_04 estimator divergence repeated.
 
 - [Cross-domain causal threshold audit](CROSS_DOMAIN_CALIBRATION_2026_12_17.md) — executed post-hoc on real TUM-VI data, full-stream causal decisions, negative risk/availability result.
+
+- [Reference-conditioned endpoint interval](REFERENCE_INTERVAL_2026_12_17.md) — actual post-hoc KITTI audit; additional-recording source-margin protocol frozen, results pending.
