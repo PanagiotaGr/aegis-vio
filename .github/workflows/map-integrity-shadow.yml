@@ -1,0 +1,43 @@
+name: Real EuRoC causal shadow-policy evaluation
+on:
+  workflow_run:
+    workflows: ["Real EuRoC frozen selective integrity evaluation"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Completed frozen selective evaluation run ID
+        required: true
+        default: "50009470839"
+permissions:
+  contents: read
+  actions: read
+jobs:
+  shadow:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --no-cache-dir -e .
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id || inputs.run_id }}
+          pattern: selective-euroc-*
+          path: collected
+      - name: Assemble original recordings
+        run: |
+          mkdir -p results/shadow
+          for s in V1_01_easy V1_02_medium MH_02_easy MH_03_medium MH_05_difficult; do
+            mv "collected/selective-euroc-$s" "results/shadow/$s"
+          done
+      - name: Evaluate frozen causal shadow policy without test labels in decisions
+        run: python -m research.map_integrity.online_integrity --root results/shadow --additional --output results/online_integrity.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: causal-shadow-policy-real-euroc
+          path: results/online_integrity.json
