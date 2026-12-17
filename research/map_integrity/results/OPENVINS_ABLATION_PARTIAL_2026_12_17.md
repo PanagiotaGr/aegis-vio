@@ -1,0 +1,16 @@
+# OpenVINS MH_04 configuration ablation: partial completed results — 2026-12-17
+
+Original [ablation run 50014200616](https://github.com/PanagiotaGr/aegis-vio/actions/runs/50014200616), source revision b5b431961c271f77c507193008b2bd1c18590afa. Both completed jobs passed the end-to-end software workflow. The numbers below are extracted from original downloaded compare_pixel_fixed.json and other comparison JSONs; no simulated data. Same upstream OpenVINS revision 69488123ed9362dd44b6f28e7f4680abbff1442b and Jazzy header-only compatibility patch. Same real MH_04 stereo–IMU stream and evaluation convention. AEGIS uses reference initial pose and velocity; OpenVINS initializes independently. Full SE(3) alignment with no scale fit. All comparison results use 1875/1876 AEGIS reference rows; do not compare unaligned metrics.
+
+| OpenVINS profile | Workflow | Pose rows | Aligned ATE m | Aligned translation increment RMSE m | Max time offset s |
+|---|---|---:|---:|---:|---:|
+| Default (previous retry) | passed, estimator diverged | 1895 | 11723.445319 | 27.693348 | .003586769 |
+| Fixed calibration | passed, estimator diverged | 1895 | 14982.311897 | 30.458716 | .000000238419 |
+| Dynamic initialization | pending | — | — | — | — |
+| Fixed calibration + dynamic initialization | passed | 1921 | .183200622 | .004301407 | .000000238419 |
+
+Artifacts: [fixed calibration 17099327375](https://github.com/PanagiotaGr/aegis-vio/actions/runs/50014200616/artifacts/17099327375), [combined 17100000783](https://github.com/PanagiotaGr/aegis-vio/actions/runs/50014200616/artifacts/17100000783). AEGIS aligned ATE on the associated support is .595673902 m for pixel_fixed and .614492655 m for pixel_adaptive in both completed ablation jobs. The combined profile outperforms both on this development recording. Fixing calibration alone does not prevent divergence; the combined intervention does in the observed run. This does not isolate a causal mechanism or establish repeatability. Do not average divergent trajectories with nominal accuracy. Do not treat workflow success as estimator success.
+
+## Frozen additional-recording validation protocol
+
+Before seeing the remaining dynamic-only result, select the combined profile as a provisional external baseline, not as the optimal profile. Freeze disabling online camera intrinsics/extrinsics/time-offset calibration and enabling dynamic initialization; retain all other upstream configuration values, same upstream revision and header patch. Validate on real MH_02_easy and V1_03_difficult using the existing pinned EuRoC archive downloaders and MCAP round-trip, without exposing truth topics to OpenVINS. These recordings were previously examined by the wider AEGIS project but not used to select this OpenVINS profile. Hence they are additional external configuration evaluations, not pristine predictor validation or a different dataset. No further tuning on their outcomes. Report both successes and divergence, timestamp support, SE(3)-aligned ATE and increments, configuration and source hashes. Minimum pose count is an execution check, not an accuracy criterion. Record any low coverage explicitly. Initialization differs and this is not a matched-initialization leaderboard. No additional results until completed. Workflow: .github/workflows/map-integrity-openvins-validation.yml.
