@@ -78,5 +78,5 @@ Causal diagnostics improve predictive ranking on real EuRoC recordings at matche
 
 ## Reproducibility
 
-Code, run IDs and source revisions in ../results/README.md. Main evidence is recorded sensor data; synthetic experiments are software regression/debugging only and are excluded from the above scientific results.
+Code, run IDs and source revisions in ../results/README.md. Cross-revision replays of the four original EuRoC recordings reproduce 8/16 CSVs byte-for-byte; the largest ATE difference is 0.007273 m, but maximum instantaneous position difference reaches 0.077355 m on MH_01. All reference associations and visual update flags agree. This is numerical repeatability, not independent validation; retain original immutable source artifacts for predictor evaluation. See ../results/REPLAY_REPEATABILITY_2026_12_17.md. Main evidence is recorded sensor data; synthetic experiments are software regression/debugging only and are excluded from the above scientific results.
 
