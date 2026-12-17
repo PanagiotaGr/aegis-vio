@@ -12,8 +12,8 @@ SENSORS = {"image_00": ".png", "image_01": ".png",
            "velodyne_points": ".bin", "oxts": ".txt"}
 
 
-def acquire(drive, root, frames=60):
-    if drive not in DRIVES or frames < 2:
+def acquire(drive, root, frames=60, *, allowed_drives=DRIVES):
+    if drive not in allowed_drives or not (len(drive) == 4 and drive.isdecimal()) or frames < 2:
         raise ValueError("invalid drive or frame count")
     stem = f"{DATE}_drive_{drive}"
     directory = f"{DATE}/{stem}_sync"
