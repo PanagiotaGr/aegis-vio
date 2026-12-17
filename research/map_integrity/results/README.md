@@ -28,3 +28,5 @@ Store reports by immutable run ID, source SHA, configuration, commands, dependen
 - [Completed OpenVINS common-support audit](OPENVINS_COMMON_SUPPORT_2026_12_17.md) — actual four-profile artifacts, prefix-only alignment, dynamic-only result, all divergences retained.
 
 - [Real EuRoC cross-revision repeatability](REPLAY_REPEATABILITY_2026_12_17.md) — eight actual artifacts, 8/16 identical trajectory CSVs, maximum ATE change 7.3 mm and instantaneous position difference 7.7 cm.
+
+- [Completed frozen KITTI reference transfer](KITTI_REFERENCE_TRANSFER_2026_12_17.md) — run 50020606423; primary null result, secondary tradeoffs, reference-margin undercoverage; all 24 decision tables independently recomputed from actual artifact.
