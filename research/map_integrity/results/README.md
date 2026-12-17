@@ -26,3 +26,5 @@ Store reports by immutable run ID, source SHA, configuration, commands, dependen
 - [OpenVINS completed partial ablation and frozen profile validation protocol](OPENVINS_ABLATION_PARTIAL_2026_12_17.md) — run 50014200616, two completed profiles, dynamic-only pending; additional external configuration evaluation pending.
 
 - [Completed OpenVINS common-support audit](OPENVINS_COMMON_SUPPORT_2026_12_17.md) — actual four-profile artifacts, prefix-only alignment, dynamic-only result, all divergences retained.
+
+- [Real EuRoC cross-revision repeatability](REPLAY_REPEATABILITY_2026_12_17.md) — eight actual artifacts, 8/16 identical trajectory CSVs, maximum ATE change 7.3 mm and instantaneous position difference 7.7 cm.
