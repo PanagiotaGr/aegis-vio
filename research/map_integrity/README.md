@@ -4,6 +4,10 @@ Working title: **Uncertainty-aware map protection and verified scan reintegratio
 
 This isolated research workspace is experimental; it does not change the live ROS 2 stack or claim safety, novelty, or a successful publication. The scientific question is whether spatially calibrated admission plus bounded quarantine and independently verified historical-pose reintegration improves map accuracy at matched map coverage, versus simpler alternatives.
 
+## Cross-dataset and external estimator validation
+- [TUM_VI_PROTOCOL.md](TUM_VI_PROTOCOL.md): frozen EuRoC-to-TUM-VI transfer protocol, independent real room recordings; execution pending.
+- [OPENVINS_DIVERGENCE_2026_12_17.md](results/OPENVINS_DIVERGENCE_2026_12_17.md): observed log diagnostics and explicit configuration ablations.
+
 ## Observed recovery audit
 - [RECOVERY_AUDIT_2026_12_17.md](results/RECOVERY_AUDIT_2026_12_17.md): executed episode-level audit, negative dwell trade-off, and actual active-recovery protocol.
 - [recovery_audit.py](recovery_audit.py): recovery opportunities and missed/reentry metrics on real recorded trajectories.

@@ -1,0 +1,99 @@
+name: Real EuRoC OpenVINS divergence ablation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/map-integrity-openvins-ablation.yml'
+      - 'research/map_integrity/openvins_profile.py'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {sequence: MH_04_difficult, source: machine_hall, profile: fixed_calibration}
+          - {sequence: MH_04_difficult, source: machine_hall, profile: dynamic_initialization}
+          - {sequence: MH_04_difficult, source: machine_hall, profile: fixed_calibration_dynamic_initialization}
+    defaults:
+      run:
+        shell: bash
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      OPENVINS_SHA: "69488123ed9362dd44b6f28e7f4680abbff1442b"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ROS and upstream build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git build-essential cmake python3-colcon-common-extensions python3-venv python3-opencv python3-numpy python3-scipy python3-yaml libeigen3-dev libopencv-dev libopencv-contrib-dev libboost-all-dev libceres-dev libgoogle-glog-dev libgflags-dev ros-jazzy-cv-bridge ros-jazzy-image-transport ros-jazzy-tf2-geometry-msgs ros-jazzy-rosbag2 ros-jazzy-rosbag2-storage-mcap ros-jazzy-visualization-msgs
+          python3 -m venv --system-site-packages /tmp/aegis-env
+          /tmp/aegis-env/bin/pip install remotezip
+      - name: Build pinned OpenVINS with Jazzy header compatibility
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          mkdir -p /tmp/ov_ws/src
+          git clone https://github.com/rpng/open_vins.git /tmp/ov_ws/src/open_vins
+          git -C /tmp/ov_ws/src/open_vins checkout "$OPENVINS_SHA"
+          python3 research/map_integrity/openvins_jazzy_headers.py /tmp/ov_ws/src/open_vins
+          git -C /tmp/ov_ws/src/open_vins diff > /tmp/openvins-jazzy.patch
+          cd /tmp/ov_ws
+          CMAKE_BUILD_PARALLEL_LEVEL=2 colcon build --executor sequential --packages-up-to ov_msckf --cmake-args -DCMAKE_BUILD_TYPE=Release
+      - name: Acquire and convert the identical recorded EuRoC stream
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          out="$PWD/results/openvins-ablation/${{ matrix.profile }}"
+          mkdir -p "$out"
+          /tmp/aegis-env/bin/python scripts/download_euroc_${{ matrix.source }}.py --sequence ${{ matrix.sequence }} --manifest "$out/acquisition.json"
+          /tmp/aegis-env/bin/python scripts/euroc_to_rosbag.py --sequence datasets/euroc/${{ matrix.sequence }} --output /tmp/ov_bag
+          cp /tmp/ov_bag/report.json "$out/bag_report.json"
+          cp /tmp/openvins-jazzy.patch "$out/openvins-jazzy.patch"
+      - name: Replay OpenVINS and collect estimated poses
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source /tmp/ov_ws/install/setup.bash
+          out="$PWD/results/openvins-ablation/${{ matrix.profile }}"
+          export ROS_DOMAIN_ID=57
+          config=/tmp/ov_ws/src/open_vins/config/euroc_mav/estimator_config.yaml
+          cp -r "$(dirname "$config")" "$out/config"
+          config="$out/config/estimator_config.yaml"
+          python3 -m research.map_integrity.openvins_profile --config "$config" --profile ${{ matrix.profile }}
+          printf '%s\n' "${{ matrix.profile }}" > "$out/profile.txt"
+          printf '%s\n' "$OPENVINS_SHA" > "$out/openvins_revision.txt"
+          ros2 run ov_msckf run_subscribe_msckf --ros-args -r __ns:=/ov_msckf -p config_path:="$config" -p max_cameras:=2 -p use_stereo:=true -r /imu0:=/imu/data -r /cam0/image_raw:=/camera/left/image_raw -r /cam1/image_raw:=/camera/right/image_raw > "$out/openvins.log" 2>&1 &
+          ov=$!
+          python3 -m research.map_integrity.openvins_record --output "$out/poseimu.tum" > "$out/recorder.log" 2>&1 &
+          rec=$!
+          trap 'kill -INT "$rec" "$ov" 2>/dev/null || true' EXIT
+          sleep 8
+          kill -0 "$ov"
+          kill -0 "$rec"
+          ros2 topic info /camera/left/image_raw -v > "$out/subscribers.txt"
+          ros2 bag play /tmp/ov_bag/bag --rate 0.25 > "$out/playback.log" 2>&1
+          sleep 5
+          kill -0 "$ov"
+          kill -INT "$rec"
+          wait "$rec"
+          test "$(wc -l < "$out/poseimu.tum")" -ge 30
+      - name: Compare common timestamps against AEGIS
+        run: |
+          # Trust only the Actions checkout, not arbitrary repositories.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
+          out="$PWD/results/openvins-ablation/${{ matrix.profile }}"
+          /tmp/aegis-env/bin/python scripts/run_euroc_stereo_inertial.py --sequence datasets/euroc/${{ matrix.sequence }} --skip-pairs 100 --include-structureless --output-dir "$out/aegis"
+          for method in fixed adaptive pixel_fixed pixel_adaptive; do
+            /tmp/aegis-env/bin/python -m research.map_integrity.compare_openvins --aegis "$out/aegis/$method.csv" --openvins "$out/poseimu.tum" --output "$out/compare_$method.json"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-openvins-ablation-${{ matrix.profile }}
+          path: results/openvins-ablation/${{ matrix.profile }}/
+          if-no-files-found: warn
