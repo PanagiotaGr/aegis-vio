@@ -10,3 +10,5 @@ Recorded sensor evidence (not synthetic):
 - [Recovered OpenVINS comparison](OPENVINS_RECOVERED_2026_12_17.md) — run 50008869235, local analysis of real saved trajectories after automation failed at Git metadata capture; retry and divergence diagnosis pending.
 
 Store reports by immutable run ID, source SHA, configuration, commands, dependencies, input provenance, split IDs and failures. Do not commit raw sensor data without checking license. No synthetic evidence for scientific claims. No missing metrics filled with zeros. Separate retrospective, causal shadow, physical closed-loop and oracle-assisted analyses. The five Machine Hall recordings are now examined data; future confirmatory work requires a new frozen split. See [evidence-backed draft](../paper/PREDICTIVE_INTEGRITY.md).
+
+- [Feature ablation and recording-level sensitivity](FEATURE_ABLATION_2026_12_17.md) — executed on seven original recorded-data artifacts, exact reproduction of prior AURC, post-hoc diagnostics only.
