@@ -1,0 +1,34 @@
+# AEGIS-VIO Map Integrity Research
+
+Working title: **Uncertainty-aware map protection and verified scan reintegration for resilient robotic navigation**.
+
+This isolated research workspace is experimental; it does not change the live ROS 2 stack or claim safety, novelty, or a successful publication. The scientific question is whether spatially calibrated admission plus bounded quarantine and independently verified historical-pose reintegration improves map accuracy at matched map coverage, versus simpler alternatives.
+
+## Start here
+- [RELATED_WORK.md](RELATED_WORK.md): literature and novelty audit.
+- [PROTOCOL.md](PROTOCOL.md): hypotheses, splits, baselines, metrics and acceptance gates.
+- [METHOD.md](METHOD.md): mathematical model, assumptions and algorithm.
+- [INTEGRATION.md](INTEGRATION.md): ROS 2, fault diagnosis, recovery, external estimators.
+- [experiments.json](experiments.json): proposed experiment matrix (not executed).
+- [paper/PAPER.md](paper/PAPER.md): manuscript outline with no invented findings.
+- [results/README.md](results/README.md): evidence policy.
+
+From repository root, after installing the existing dev dependencies:
+
+```bash
+python -m pip install -e '.[dev]'
+pytest -q tests/test_map_integrity_research.py
+python -m research.map_integrity.benchmark --output /tmp/map_integrity.json
+```
+
+The benchmark uses a toy planar endpoint-cell map and synthetic pose faults with an illustrative delayed corrected-pose stream, NOT live SLAM, occupancy/free-space mapping, real sensor data or proof of recovery. The scale and thresholds are examples, not fitted on real data. Inspect the complete report including losses, coverage and failed cases.
+
+## Status
+- [x] Isolated research structure, literature starting points, protocol and paper skeleton.
+- [x] Experimental SE(2) endpoint uncertainty and bounded chronological quarantine implementation.
+- [x] Synthetic paired endpoint-cell benchmark and regression tests authored.
+- [ ] Execute and archive test/benchmark results; independently verify calibration.
+- [ ] Compare OpenVINS and AEGIS on identical recordings.
+- [ ] Extend to ray-based occupancy maps and native ROS 2 replay, then independent closed-loop trials.
+- [ ] Cross-environment calibration, fault diagnosis, active recovery and verified historical pose estimation.
+- [ ] Full literature review, statistics, manuscript and submission decision.

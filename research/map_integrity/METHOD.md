@@ -1,0 +1,9 @@
+# Method and assumptions
+
+Planar prototype: x=[tx,ty,yaw] in metres/radians, local point p=[px,py] in metres, q=R(yaw)p+t. Jx=[I, dR/dyaw p], Jp=R. For independent pose and point noise, Q=Jx P Jx^T + R S R^T. Correlation, extrinsics, scan motion, timing uncertainty and nonlinear tails are not modeled yet. The bound b=k sqrt(lambda_max(Q)) is a descriptive linearized radial score, not a probability or certified protection level. Use the maximum across valid scan endpoints, never an empty scan.
+
+Fit k on independent calibration recordings using a declared sequence-level statistic of actual/nominal errors; keep threshold selection separate. Evaluate held-out per-sequence coverage and risk-coverage curves. Do not infer frame-independent guarantees from correlated samples. Quantile fitting, domain shift and drift bias require empirical analysis; covariance alone cannot detect all biases.
+
+Policy: commit a healthy scan only when finite risk <= tolerance. Otherwise keep a bounded FIFO quarantine. Reject duplicate/out-of-order timestamps. Expire by age or capacity with explicit counts. A released scan must have a historical pose estimate for the exact original timestamp, an independent verification flag, healthy state, and acceptable corrected uncertainty. Never substitute the present pose. Do not reintegrate data into a live SLAM graph without explicit support for delayed historical measurements; rebuild/replay a separate experimental map if needed. No modification to raw safety scans.
+
+The prototype uses endpoint-cell sets, not probabilistic occupancy. The next step is a ray-tracing inverse sensor model with separate occupied/free/unknown evidence, then compare soft probabilistic integration and pose-graph rebuild. Active recovery is a separate hypothesis: compare stop, retreat and information-gain-selected motions at fixed safety constraints; verify recovery using independent evidence and sustained health.

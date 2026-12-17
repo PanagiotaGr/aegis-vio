@@ -1,0 +1,72 @@
+{
+  "status": "proposed_not_executed",
+  "seed_groups": {
+    "development": [
+      7,
+      11,
+      23
+    ],
+    "calibration": [
+      37,
+      53,
+      71
+    ],
+    "held_out": [
+      89,
+      101,
+      127,
+      149,
+      173,
+      191,
+      211,
+      233
+    ]
+  },
+  "baselines": [
+    "always",
+    "health",
+    "spatial",
+    "quarantine",
+    "soft_weighting_planned",
+    "map_rebuild_planned"
+  ],
+  "faults": [
+    "nominal",
+    "blur",
+    "dropout",
+    "low_texture",
+    "dynamic",
+    "imu_bias",
+    "imu_gap",
+    "time_offset",
+    "wheel_slip",
+    "combined"
+  ],
+  "datasets": {
+    "pose_only": [
+      "EuRoC",
+      "TUM-VI"
+    ],
+    "map_candidates": [
+      "Gazebo",
+      "Newer College stereo",
+      "Hilti-Oxford 2022"
+    ]
+  },
+  "primary": [
+    "false_occupied",
+    "false_free",
+    "completeness",
+    "risk_coverage"
+  ],
+  "secondary": [
+    "ATE",
+    "RPE",
+    "NEES",
+    "NIS",
+    "latency",
+    "recovery_time",
+    "mission_success"
+  ],
+  "notes": "Freeze thresholds and independent splits before test. Toy benchmark is not this full matrix."
+}

@@ -1,0 +1,2 @@
+# Results registry
+No executed results are claimed by this initial commit. Store reports by immutable run ID, along with source SHA, configuration, commands, dependencies, input provenance, split IDs and failures. Separate toy synthetic endpoint maps from real-data and native occupancy results. Do not commit large sensor logs or data without checking license and retention; link immutable artifacts and checksums. Never fill missing metrics with zeros. Record whether each result is online, delayed, or oracle-assisted.
