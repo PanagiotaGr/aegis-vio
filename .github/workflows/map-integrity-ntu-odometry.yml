@@ -1,0 +1,33 @@
+name: Real NTU VIRAL independent odometry
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/ntu-viral-independent-odometry]
+    paths:
+      - 'research/map_integrity/ntu_viral_odometry.py'
+      - '.github/workflows/map-integrity-ntu-odometry.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --no-cache-dir -e . rosbags==0.10.11 kiss-icp==1.2.3
+      - name: Acquire audited eee_03 archive
+        run: curl --fail --location --retry 3 --max-time 2400 'https://huggingface.co/datasets/Yuan-Shenghai/NTU-VIRAL-DATASET/resolve/4a1b869551e7baff1eb6157a61c2f5c3e3d5ffbd/sequences/eee_03.zip' -o /tmp/eee_03.zip
+      - name: Run stereo VO and both LiDAR-only estimators on actual sensor data
+        run: python -m research.map_integrity.ntu_viral_odometry --archive /tmp/eee_03.zip --work /tmp/ntu_work --output results/ntu_odometry
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ntu-viral-eee03-odometry
+          path: results/ntu_odometry/
+          if-no-files-found: warn
