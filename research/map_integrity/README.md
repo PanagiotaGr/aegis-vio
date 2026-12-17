@@ -8,6 +8,8 @@ This isolated research workspace is experimental; it does not change the live RO
 - [RELATED_WORK.md](RELATED_WORK.md): literature and novelty audit.
 - [PROTOCOL.md](PROTOCOL.md): hypotheses, splits, baselines, metrics and acceptance gates.
 - [calibration.py](calibration.py): sequence-balanced empirical scale fitting and held-out coverage diagnostics.
+- [occupancy.py](occupancy.py): sparse log-odds ray mapping and reference metrics.
+- [occupancy_benchmark.py](occupancy_benchmark.py): paired synthetic occupancy replay including overconfident faults.
 - [METHOD.md](METHOD.md): mathematical model, assumptions and algorithm.
 - [INTEGRATION.md](INTEGRATION.md): ROS 2, fault diagnosis, recovery, external estimators.
 - [experiments.json](experiments.json): proposed experiment matrix (not executed).
@@ -20,9 +22,12 @@ From repository root, after installing the existing dev dependencies:
 python -m pip install -e '.[dev]'
 pytest -q tests/test_map_integrity_research.py
 python -m research.map_integrity.benchmark --output /tmp/map_integrity.json
+python -m research.map_integrity.occupancy_benchmark --output /tmp/map_occupancy.json
 ```
 
 The benchmark uses a toy planar endpoint-cell map and synthetic pose faults with an illustrative delayed corrected-pose stream, NOT live SLAM, occupancy/free-space mapping, real sensor data or proof of recovery. The scale and thresholds are examples, not fitted on real data. Inspect the complete report including losses, coverage and failed cases.
+
+The second benchmark adds a simple planar log-odds ray model, a soft-weighting baseline, and nominal/transient/overconfident scenarios. Its reference map is generated from true synthetic poses; its delayed historical correction is explicitly oracle-assisted. No real occupancy, dynamics, or verified recovery claim follows from it.
 
 ## Status
 - [x] Isolated research structure, literature starting points, protocol and paper skeleton.

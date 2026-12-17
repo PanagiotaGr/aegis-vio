@@ -72,3 +72,26 @@ def test_sequence_balanced_calibration():
     assert report["macro_coverage"] == 0.5
     with pytest.raises(ValueError):
         evaluate_scale(data, data, scale)
+
+
+def test_ray_map_labels_and_false_free():
+    from research.map_integrity.occupancy import Occupancy, compare, ray_cells
+
+    assert list(ray_cells((0, 0), (2, 0))) == [(0, 0), (1, 0), (2, 0)]
+    ref, pred = Occupancy(1.), Occupancy(1.)
+    ref.update([0.1, 0.1], [[2.1, 0.1]])
+    pred.update([0.1, 0.1], [[3.1, 0.1]])
+    assert ref.labels() == ({(2, 0)}, {(0, 0), (1, 0)})
+    assert compare(pred, ref)["false_free_cells_on_reference_occupied"] == 1
+    assert compare(pred, ref)["predicted_cells_outside_reference"] == 1
+
+
+def test_occupancy_replay():
+    from research.map_integrity.occupancy_benchmark import run as run_occupancy
+
+    result = run_occupancy(7)
+    assert result == run_occupancy(7)
+    assert result["methods"]["always"]["admitted"] == 80
+    assert result["methods"]["weighted"]["admitted"] == 80
+    assert 0 <= result["methods"]["quarantine"]["completeness"] <= 1
+    assert run_occupancy(7, "overconfident")["scenario"] == "overconfident"
