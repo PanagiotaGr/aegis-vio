@@ -1,0 +1,108 @@
+name: Reserved NTU VIRAL nya02 native replay
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/ntu-nya02-frozen-replay]
+    paths:
+      - '.github/workflows/map-integrity-ntu-nya02.yml'
+      - 'research/map_integrity/ntu_nya02_replay.py'
+permissions:
+  contents: read
+jobs:
+  baseline:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [livo, lio]
+    runs-on: ubuntu-24.04
+    container: ros:noetic-ros-base-focal
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: bash
+    env:
+      MODE: ${{ matrix.mode }}
+      DEBIAN_FRONTEND: noninteractive
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install original ROS1 environment dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git curl build-essential cmake pkg-config libeigen3-dev libopencv-dev libopencv-contrib-dev libpcl-dev libboost-all-dev libapr1-dev python3-numpy python3-yaml ros-noetic-cmake-modules ros-noetic-pcl-ros ros-noetic-pcl-conversions ros-noetic-cv-bridge ros-noetic-image-transport ros-noetic-tf ros-noetic-eigen-conversions ros-noetic-visualization-msgs ros-noetic-rosbag
+      - name: Build pinned upstream FAST-LIVO2
+        run: |
+          mkdir -p results/fast_livo2
+          set -o pipefail
+          bash research/map_integrity/fast_livo2_build.sh "$PWD/results/fast_livo2" 2>&1 | tee results/fast_livo2/build.log
+      - name: Acquire exact reserved nya_02 and verify calibration
+        run: |
+          df -h /tmp
+          curl --fail --location --retry 3 --max-time 3600 'https://huggingface.co/datasets/Yuan-Shenghai/NTU-VIRAL-DATASET/resolve/d0277fc24c71b6cd908c12061596c335dc3426f2/sequences/nya_02.zip' -o /tmp/nya_02.zip
+          python3 -m research.map_integrity.ntu_nya02_replay --mode prepare --archive /tmp/nya_02.zip --bag /tmp/nya_02.bag --output results/fast_livo2/prepared
+          rm /tmp/nya_02.zip
+          df -h /tmp
+      - name: Replay native modality on original sensor streams
+        run: |
+          set -e
+          source /opt/ros/noetic/setup.bash
+          source /tmp/livo_ws/devel/setup.bash
+          upstream=/tmp/livo_ws/src/FAST-LIVO2
+          out="$PWD/results/fast_livo2"
+          mkdir -p "$upstream/Log/result"
+          python3 -m research.map_integrity.fast_livo2_modality --config "$upstream/config/NTU_VIRAL.yaml" --mode "$MODE"
+          sed -i "s/seq_name: \"eee_03_$MODE\"/seq_name: \"nya_02_$MODE\"/" "$upstream/config/NTU_VIRAL.yaml"
+          git -C "$upstream" diff > "$out/upstream-output-config.patch"
+          cp "$upstream/config/NTU_VIRAL.yaml" "$upstream/config/camera_NTU_VIRAL.yaml" "$out/"
+          roslaunch fast_livo mapping_ouster_ntu.launch rviz:=false > "$out/roslaunch.log" 2>&1 &
+          launch=$!
+          trap 'kill -INT "$launch" 2>/dev/null || true' EXIT
+          sleep 12
+          kill -0 "$launch"
+          rosnode info /laserMapping > "$out/rosnode-info.txt"
+          # The offline reference is not published to the estimator.
+          topics=(/os1_cloud_node1/points /imu/imu)
+          if [ "$MODE" = livo ]; then topics+=(/left/image_raw); fi
+          timeout 2300 rosbag play /tmp/nya_02.bag --rate 0.25 --topics "${topics[@]}" > "$out/playback.log" 2>&1
+          sleep 10
+          kill -0 "$launch"
+          cp "$upstream/Log/result/nya_02_$MODE.txt" "$out/trajectory.tum"
+          test "$(wc -l < "$out/trajectory.tum")" -ge 30
+      - name: Offline prism accuracy evaluation
+        run: |
+          source /opt/ros/noetic/setup.bash
+          python3 -m research.map_integrity.fast_livo2_evaluate --bag /tmp/nya_02.bag --calibration results/fast_livo2/prepared/calibration --trajectory results/fast_livo2/trajectory.tum --output results/fast_livo2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ntu-viral-nya02-fast-livo2-${{ matrix.mode }}
+          path: results/fast_livo2/
+          if-no-files-found: warn
+
+  vertical:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --no-cache-dir -e . rosbags==0.10.11 kiss-icp==1.2.3
+      - name: Acquire and verify the same reserved archive
+        run: |
+          df -h /tmp
+          curl --fail --location --retry 3 --max-time 3600 'https://huggingface.co/datasets/Yuan-Shenghai/NTU-VIRAL-DATASET/resolve/d0277fc24c71b6cd908c12061596c335dc3426f2/sequences/nya_02.zip' -o /tmp/nya_02.zip
+          python -m research.map_integrity.ntu_nya02_replay --mode prepare --archive /tmp/nya_02.zip --bag /tmp/nya_02.bag --output results/vertical/prepared
+          rm /tmp/nya_02.zip
+      - name: Replay independent vertical LiDAR without deskew
+        run: python -m research.map_integrity.ntu_nya02_replay --mode vertical --bag /tmp/nya_02.bag --prepared results/vertical/prepared --output results/vertical
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ntu-viral-nya02-vertical-raw
+          path: results/vertical/
+          if-no-files-found: warn
