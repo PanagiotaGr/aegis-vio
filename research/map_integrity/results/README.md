@@ -14,3 +14,7 @@ Store reports by immutable run ID, source SHA, configuration, commands, dependen
 - [Feature ablation and recording-level sensitivity](FEATURE_ABLATION_2026_12_17.md) — executed on seven original recorded-data artifacts, exact reproduction of prior AURC, post-hoc diagnostics only.
 
 - [Speed-stratified selective ranking](SPEED_STRATIFIED_2026_12_17.md) — executed post-hoc control for estimated speed; substantially reduced gains and strong elapsed-time comparator.
+
+- [Motion-normalized error](MOTION_NORMALIZED_2026_12_17.md) — post-hoc real EuRoC negative result.
+- [Completed TUM-VI transfer](TUM_VI_TRANSFER_2026_12_17.md) — run 50015884286, frozen independent dataset evaluation, mixed ranking and poor threshold transfer.
+- [Completed OpenVINS retry](OPENVINS_RETRY_2026_12_17.md) — run 50012971433; both jobs passed, MH_04 estimator divergence repeated.

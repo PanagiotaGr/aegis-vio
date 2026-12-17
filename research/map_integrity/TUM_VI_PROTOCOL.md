@@ -8,3 +8,6 @@ Workflow: .github/workflows/map-integrity-tum-vi.yml. No raw sensor data committ
 
 ## Acquisition retry
 The first run [50013980962](https://github.com/PanagiotaGr/aegis-vio/actions/runs/50013980962) downloaded both archives but failed before sensor replay because its extractor rejected an auxiliary DSO symlink. The retry extracts only the required mav0 tree, ignores unused DSO exports, rejects traversal and all links within the sensor tree, rejects duplicate files and checks required stream CSVs. Software fixtures test the observed layout and unsafe members. The frozen predictor, labels, splits and estimator settings are unchanged. No TUM-VI numerical results yet.
+
+## Completed evaluation (post-results record)
+[Run 50015884286](https://github.com/PanagiotaGr/aegis-vio/actions/runs/50015884286) completed both sensor replays and frozen transfer successfully. See [TUM_VI_TRANSFER_2026_12_17.md](results/TUM_VI_TRANSFER_2026_12_17.md) for all primary results, threshold transfer and limitations. Original protocol above is preserved as written before results. No target fitting occurred. Both target rooms are now examined data.
