@@ -4,6 +4,10 @@ Working title: **Uncertainty-aware map protection and verified scan reintegratio
 
 This isolated research workspace is experimental; it does not change the live ROS 2 stack or claim safety, novelty, or a successful publication. The scientific question is whether spatially calibrated admission plus bounded quarantine and independently verified historical-pose reintegration improves map accuracy at matched map coverage, versus simpler alternatives.
 
+## Domain adaptation and external baseline results
+- [DOMAIN_ADAPTIVE_AUDIT.md](results/DOMAIN_ADAPTIVE_AUDIT.md): completed KISS-ICP comparison and actual EuRoC label-free adaptation trade-offs.
+- [domain_adaptive.py](domain_adaptive.py): causal rolling and capped threshold policies.
+
 ## Recorded-data health prediction
 - [REAL_HEALTH_STUDY.md](results/REAL_HEALTH_STUDY.md): executed real EuRoC future-drift study, including poor transferred retention.
 - [real_health_study.py](real_health_study.py): reproducible causal predictor and comparison with current risk.
