@@ -3,7 +3,12 @@
 set -euo pipefail
 out="$(realpath "$1")"
 mkdir -p "$out" /tmp/livo_ws/src
+# ROS1 catkin environment hooks may read unset shell variables.
+# Retain strict error handling, but enable nounset only after initialization.
+export ROS_MASTER_URI="${ROS_MASTER_URI:-http://localhost:11311}"
+set +u
 source /opt/ros/noetic/setup.bash
+set -u
 clone_pin() {
   local url="$1" rev="$2" dir="$3"
   git clone --no-checkout "$url" "$dir"
