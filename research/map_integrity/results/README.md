@@ -22,3 +22,5 @@ Store reports by immutable run ID, source SHA, configuration, commands, dependen
 - [Cross-domain causal threshold audit](CROSS_DOMAIN_CALIBRATION_2026_12_17.md) — executed post-hoc on real TUM-VI data, full-stream causal decisions, negative risk/availability result.
 
 - [Reference-conditioned endpoint interval](REFERENCE_INTERVAL_2026_12_17.md) — actual post-hoc KITTI audit; additional-recording source-margin protocol frozen, results pending.
+
+- [OpenVINS completed partial ablation and frozen profile validation protocol](OPENVINS_ABLATION_PARTIAL_2026_12_17.md) — run 50014200616, two completed profiles, dynamic-only pending; additional external configuration evaluation pending.
