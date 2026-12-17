@@ -2,7 +2,7 @@ name: Real NTU VIRAL FAST-LIVO2 baseline
 on:
   workflow_dispatch:
   push:
-    branches: [research/fast-livo2-ntu-baseline]
+    branches: [research/fast-livo2-ntu-baseline, fix/fast-livo2-noetic-shell]
     paths:
       - '.github/workflows/map-integrity-fast-livo2.yml'
       - 'research/map_integrity/fast_livo2_build.sh'
