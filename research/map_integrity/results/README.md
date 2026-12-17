@@ -12,3 +12,5 @@ Recorded sensor evidence (not synthetic):
 Store reports by immutable run ID, source SHA, configuration, commands, dependencies, input provenance, split IDs and failures. Do not commit raw sensor data without checking license. No synthetic evidence for scientific claims. No missing metrics filled with zeros. Separate retrospective, causal shadow, physical closed-loop and oracle-assisted analyses. The five Machine Hall recordings are now examined data; future confirmatory work requires a new frozen split. See [evidence-backed draft](../paper/PREDICTIVE_INTEGRITY.md).
 
 - [Feature ablation and recording-level sensitivity](FEATURE_ABLATION_2026_12_17.md) — executed on seven original recorded-data artifacts, exact reproduction of prior AURC, post-hoc diagnostics only.
+
+- [Speed-stratified selective ranking](SPEED_STRATIFIED_2026_12_17.md) — executed post-hoc control for estimated speed; substantially reduced gains and strong elapsed-time comparator.
