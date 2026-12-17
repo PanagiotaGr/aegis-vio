@@ -1,0 +1,73 @@
+{
+  "scope": "recorded_real_euroc_stereo_imu_replays",
+  "source_revision": "106c5f8b21f3e0081ca7494a18067980f296b7e3",
+  "workflow_run": 50005305767,
+  "initialization": "initial reference pose and velocity, zero biases, unaligned ATE",
+  "source": "completed job logs, no independent reproduction",
+  "sequences": {
+    "V1_01_easy": {
+      "job": 154141214252,
+      "job_url": "https://github.com/PanagiotaGr/aegis-vio/actions/runs/50005305767/job/154141214252",
+      "pairs": 2771,
+      "split": "calibration",
+      "methods": {
+        "fixed": {
+          "ate_rmse_m_unaligned": 3.9133326889089894,
+          "translation_increment_rmse_m": 0.03155055222014319,
+          "visual_updates": 2770,
+          "mean_position_nees_3d": 13696.48832153444
+        },
+        "adaptive": {
+          "ate_rmse_m_unaligned": 3.924064137284156,
+          "translation_increment_rmse_m": 0.031714141304211345,
+          "visual_updates": 2770,
+          "mean_position_nees_3d": 8739.296982385426
+        },
+        "pixel_fixed": {
+          "ate_rmse_m_unaligned": 0.43882826980482487,
+          "translation_increment_rmse_m": 0.006561180365469087,
+          "visual_updates": 1385,
+          "mean_position_nees_3d": 5.938268405683207
+        },
+        "pixel_adaptive": {
+          "ate_rmse_m_unaligned": 0.5137395345802981,
+          "translation_increment_rmse_m": 0.007267632273040151,
+          "visual_updates": 1385,
+          "mean_position_nees_3d": 6.180677607212465
+        }
+      }
+    },
+    "MH_04_difficult": {
+      "job": 154141213424,
+      "job_url": "https://github.com/PanagiotaGr/aegis-vio/actions/runs/50005305767/job/154141213424",
+      "pairs": 1876,
+      "split": "evaluation",
+      "methods": {
+        "fixed": {
+          "ate_rmse_m_unaligned": 5.594571531513823,
+          "translation_increment_rmse_m": 0.0375106137472365,
+          "visual_updates": 1875,
+          "mean_position_nees_3d": 26502.102529262065
+        },
+        "adaptive": {
+          "ate_rmse_m_unaligned": 5.600529083809912,
+          "translation_increment_rmse_m": 0.037777184472180605,
+          "visual_updates": 1875,
+          "mean_position_nees_3d": 17878.93872674228
+        },
+        "pixel_fixed": {
+          "ate_rmse_m_unaligned": 0.9805201868376817,
+          "translation_increment_rmse_m": 0.01622060382157331,
+          "visual_updates": 938,
+          "mean_position_nees_3d": 7.874409062067012
+        },
+        "pixel_adaptive": {
+          "ate_rmse_m_unaligned": 1.045075000045534,
+          "translation_increment_rmse_m": 0.017031758841408395,
+          "visual_updates": 938,
+          "mean_position_nees_3d": 7.801497438675844
+        }
+      }
+    }
+  }
+}
