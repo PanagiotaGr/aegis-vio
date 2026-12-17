@@ -5,3 +5,6 @@ Use exact original eee_03 bag verified by SHA256; unchanged upstream NTU profile
 
 ## First real build attempt and correction
 [Run 50032574410](https://github.com/PanagiotaGr/aegis-vio/actions/runs/50032574410), job 154233863468: ROS1/apt dependency installation completed; build script failed before cloning or compilation at `/opt/ros/noetic/etc/catkin/profile.d/10.roslaunch.sh: line 3: ROS_MASTER_URI: unbound variable`. Initialize ROS_MASTER_URI to the local default if unset, and suspend shell nounset only during ROS environment setup; restore immediately after. Preserve errexit and pipefail. No changes to any upstream estimator/dependency revision, timing or replay configuration. The original run did not execute the estimator. Retry branch workflow required before claiming successful build or merge.
+
+## Completed baseline
+Retry 50033107309 succeeded; actual native FAST-LIVO2 eee_03 ATE 0.032240 m, independently reproduced on common support with prior three estimators. See [completed results](results/FAST_LIVO2_NTU_2026_12_17.md). No held-out or safety results.
