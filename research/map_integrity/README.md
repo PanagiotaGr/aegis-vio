@@ -4,6 +4,10 @@ Working title: **Uncertainty-aware map protection and verified scan reintegratio
 
 This isolated research workspace is experimental; it does not change the live ROS 2 stack or claim safety, novelty, or a successful publication. The scientific question is whether spatially calibrated admission plus bounded quarantine and independently verified historical-pose reintegration improves map accuracy at matched map coverage, versus simpler alternatives.
 
+## Observed recovery audit
+- [RECOVERY_AUDIT_2026_12_17.md](results/RECOVERY_AUDIT_2026_12_17.md): executed episode-level audit, negative dwell trade-off, and actual active-recovery protocol.
+- [recovery_audit.py](recovery_audit.py): recovery opportunities and missed/reentry metrics on real recorded trajectories.
+
 ## Causal shadow-policy evaluation
 - [ONLINE_INTEGRITY_2026_12_17.md](results/ONLINE_INTEGRITY_2026_12_17.md): actual real-data online-decision replay and prolonged abstention limitations.
 - [online_integrity.py](online_integrity.py): full-stream causal guard and hysteresis, with split fit/calibration.
