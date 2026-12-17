@@ -1,2 +1,12 @@
-# Results registry
-No executed results are claimed by this initial commit. Store reports by immutable run ID, along with source SHA, configuration, commands, dependencies, input provenance, split IDs and failures. Separate toy synthetic endpoint maps from real-data and native occupancy results. Do not commit large sensor logs or data without checking license and retention; link immutable artifacts and checksums. Never fill missing metrics with zeros. Record whether each result is online, delayed, or oracle-assisted.
+# Results registry — 2026-12-17
+
+Recorded sensor evidence (not synthetic):
+- [Real EuRoC and KITTI audit](REAL_DATA_AUDIT_2026_12_17.md) — run 50005305767.
+- [Real KISS-ICP and domain adaptation audit](DOMAIN_ADAPTIVE_AUDIT.md) — run 50006005449 and local real CSV analysis.
+- [Real health predictor](REAL_HEALTH_STUDY.md) and [matched retention](SELECTIVE_INTEGRITY_2026_12_17.md) — local analysis of original real replay artifacts.
+- [Frozen additional-recording evaluation](FROZEN_SELECTIVE_2026_12_17.md) — run 50009470839.
+- [Causal shadow-policy pilot](ONLINE_INTEGRITY_2026_12_17.md) and [additional recordings](SHADOW_ADDITIONAL_2026_12_17.md) — run 50010678151.
+- [Observed recovery audit](RECOVERY_AUDIT_2026_12_17.md) — retrospective real CSV analysis, not active recovery.
+- OpenVINS retry run 50008869235: real replay completed its playback step, comparison pending at time of writing. No external VIO numerical results yet.
+
+Store reports by immutable run ID, source SHA, configuration, commands, dependencies, input provenance, split IDs and failures. Do not commit raw sensor data without checking license. No synthetic evidence for scientific claims. No missing metrics filled with zeros. Separate retrospective, causal shadow, physical closed-loop and oracle-assisted analyses. The five Machine Hall recordings are now examined data; future confirmatory work requires a new frozen split. See [evidence-backed draft](../paper/PREDICTIVE_INTEGRITY.md).
