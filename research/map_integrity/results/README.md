@@ -39,3 +39,5 @@ Store reports by immutable run ID, source SHA, configuration, commands, dependen
 - [Completed NTU VIRAL independent odometry](NTU_VIRAL_ODOMETRY_2026_12_17.md) — run 50030192501, actual stereo and dual LiDAR replay; strong horizontal LiDAR, VO near-stall, vertical drift. [FAST-LIVO2 preflight](../FAST_LIVO2_NTU_PREFLIGHT.md) verifies upstream geometry only.
 
 - [Completed real NTU visual tracking diagnostics and LiDAR timing protocol](NTU_VISUAL_DIAGNOSTICS_2026_12_17.md) — run 50033369134; 15 baseline updates, 302/445 adjacent gate passes; no recovery claim. Point timing audit pending.
+
+- [NTU VIRAL update freshness and relative motion support](NTU_MOTION_SUPPORT_2026_12_17.md) — executed offline on original actual odometry CSVs; row freshness substantially overstates successful visual update support. No error or safety claim.
