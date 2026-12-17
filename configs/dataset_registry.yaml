@@ -15,3 +15,10 @@ tum_vi:
 uzh_fpv:
   source: https://fpv.ifi.uzh.ch/datasets/
   status: pending_adapter_and_data
+
+ntu_viral:
+  source: https://ntu-aris.github.io/ntu_viral_dataset/
+  format: ROS1_bag
+  development: [eee_03]
+  reserved_evaluation: [nya_02, sbs_02]
+  status: ingestion_audit_pending_real_execution

@@ -1,0 +1,32 @@
+name: Real NTU VIRAL sensor ingestion audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, research/ntu-viral-ingestion]
+    paths:
+      - 'research/map_integrity/ntu_viral_audit.py'
+      - '.github/workflows/map-integrity-ntu-viral.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --no-cache-dir numpy rosbags==0.10.11
+      - name: Acquire original eee_03 archive from pinned official-linked mirror
+        run: |
+          curl --fail --location --retry 3 --max-time 2400 'https://huggingface.co/datasets/Yuan-Shenghai/NTU-VIRAL-DATASET/resolve/4a1b869551e7baff1eb6157a61c2f5c3e3d5ffbd/sequences/eee_03.zip' -o /tmp/eee_03.zip
+          echo 'c842b269cbc9c31788b22095d49e49814499769ef22df9a0728c9e7f2a0f8b94  /tmp/eee_03.zip' | sha256sum -c -
+      - name: Audit original recorded streams without restamping
+        run: python -m research.map_integrity.ntu_viral_audit --archive /tmp/eee_03.zip --bag /tmp/eee_03.bag --output results/ntu_viral/audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ntu-viral-eee03-audit
+          path: results/ntu_viral/audit.json
+          if-no-files-found: warn
