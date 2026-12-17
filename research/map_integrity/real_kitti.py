@@ -18,7 +18,7 @@ def transform(points, pose):
     return points @ pose[:3, :3].T + pose[:3, 3]
 
 
-def capture(root, drive, frames):
+def capture(root, drive, frames, retain_geometry=False):
     data = pykitti.raw(str(root), DATE, drive)
     if len(data.oxts) != frames or len(data.timestamps) != frames:
         raise ValueError("Incomplete synchronized recording")
@@ -46,7 +46,8 @@ def capture(root, drive, frames):
         ratio = diag.get("inliers", 0) / max(1, diag.get("matches", 0))
         score = 0.05 + 0.015*i + 0.2*(1-ratio) + 0.15*stale
         truth = np.linalg.inv(gt0) @ data.oxts[i].T_w_imu @ t_imu_body
-        scan = np.asarray(data.get_velo(i), dtype=float)[:, :3]
+        raw_scan = np.asarray(data.get_velo(i), dtype=float)[:, :3]
+        scan = raw_scan.copy()
         valid = np.isfinite(scan).all(axis=1)
         radius = np.linalg.norm(scan, axis=1)
         scan = scan[valid & (radius >= 2.) & (radius <= 25.)]
@@ -61,6 +62,8 @@ def capture(root, drive, frames):
                         "estimated": estimated, "reference": reference,
                         "position_error": float(np.linalg.norm(pose[:3, 3]-truth[:3, 3])),
                         "updated": estimate is not None})
+        if retain_geometry:
+            records[-1].update(scan=scan, raw_scan=raw_scan, pose=pose.copy(), truth_pose=truth)
     return records
 
 

@@ -4,6 +4,11 @@ Working title: **Uncertainty-aware map protection and verified scan reintegratio
 
 This isolated research workspace is experimental; it does not change the live ROS 2 stack or claim safety, novelty, or a successful publication. The scientific question is whether spatially calibrated admission plus bounded quarantine and independently verified historical-pose reintegration improves map accuracy at matched map coverage, versus simpler alternatives.
 
+## External research baselines
+- [EXTERNAL_BASELINES.md](EXTERNAL_BASELINES.md): prior work, KISS-ICP and OpenVINS protocols.
+- [cross_sensor.py](cross_sensor.py): real KITTI cross-sensor disagreement and delayed consistency pilot.
+- [compare_openvins.py](compare_openvins.py): common-timestamp comparison for externally executed OpenVINS.
+
 ## Real data track (priority)
 - [REAL_DATA.md](REAL_DATA.md): real EuRoC and KITTI protocols, limitations and commands.
 - [real_euroc.py](real_euroc.py): cross-recording real pose diagnostics.
