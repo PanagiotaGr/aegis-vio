@@ -1,0 +1,84 @@
+name: Real NTU VIRAL FAST-LIVO2 modality ablation
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/fast-livo2-modality-ablation]
+    paths:
+      - '.github/workflows/map-integrity-fast-livo2-modality.yml'
+      - 'research/map_integrity/fast_livo2_modality.py'
+permissions:
+  contents: read
+jobs:
+  baseline:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [livo, lio]
+    runs-on: ubuntu-24.04
+    container: ros:noetic-ros-base-focal
+    timeout-minutes: 100
+    defaults:
+      run:
+        shell: bash
+    env:
+      MODE: ${{ matrix.mode }}
+      DEBIAN_FRONTEND: noninteractive
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install original ROS1 environment dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git curl build-essential cmake pkg-config libeigen3-dev libopencv-dev libopencv-contrib-dev libpcl-dev libboost-all-dev libapr1-dev python3-numpy python3-yaml ros-noetic-cmake-modules ros-noetic-pcl-ros ros-noetic-pcl-conversions ros-noetic-cv-bridge ros-noetic-image-transport ros-noetic-tf ros-noetic-eigen-conversions ros-noetic-visualization-msgs ros-noetic-rosbag
+      - name: Build pinned upstream FAST-LIVO2
+        run: |
+          mkdir -p results/fast_livo2
+          set -o pipefail
+          bash research/map_integrity/fast_livo2_build.sh "$PWD/results/fast_livo2" 2>&1 | tee results/fast_livo2/build.log
+      - name: Acquire and verify actual eee_03
+        run: |
+          curl --fail --location --retry 3 --max-time 2400 'https://huggingface.co/datasets/Yuan-Shenghai/NTU-VIRAL-DATASET/resolve/4a1b869551e7baff1eb6157a61c2f5c3e3d5ffbd/sequences/eee_03.zip' -o /tmp/eee_03.zip
+          python3 -m research.map_integrity.ntu_viral_calibration --archive /tmp/eee_03.zip --output /tmp/ntu_calibration
+          python3 - <<'PY'
+          from pathlib import Path
+          from research.map_integrity.ntu_viral_audit import extract_bag, sha256
+          bag = Path('/tmp/eee_03.bag')
+          extract_bag(Path('/tmp/eee_03.zip'), bag)
+          assert sha256(bag) == '1539fdbe89487ffdff543afad9e58971c4334c679d474cbdfc3bd378d31507c8'
+          PY
+      - name: Replay native modality on original sensor streams
+        run: |
+          set -e
+          source /opt/ros/noetic/setup.bash
+          source /tmp/livo_ws/devel/setup.bash
+          upstream=/tmp/livo_ws/src/FAST-LIVO2
+          out="$PWD/results/fast_livo2"
+          mkdir -p "$upstream/Log/result"
+          python3 -m research.map_integrity.fast_livo2_modality --config "$upstream/config/NTU_VIRAL.yaml" --mode "$MODE"
+          git -C "$upstream" diff > "$out/upstream-output-config.patch"
+          cp "$upstream/config/NTU_VIRAL.yaml" "$upstream/config/camera_NTU_VIRAL.yaml" "$out/"
+          roslaunch fast_livo mapping_ouster_ntu.launch rviz:=false > "$out/roslaunch.log" 2>&1 &
+          launch=$!
+          trap 'kill -INT "$launch" 2>/dev/null || true' EXIT
+          sleep 12
+          kill -0 "$launch"
+          rosnode info /laserMapping > "$out/rosnode-info.txt"
+          # The offline reference is not published to the estimator.
+          topics=(/os1_cloud_node1/points /imu/imu)
+          if [ "$MODE" = livo ]; then topics+=(/left/image_raw); fi
+          timeout 1100 rosbag play /tmp/eee_03.bag --rate 0.25 --topics "${topics[@]}" > "$out/playback.log" 2>&1
+          sleep 10
+          kill -0 "$launch"
+          cp "$upstream/Log/result/eee_03_$MODE.txt" "$out/trajectory.tum"
+          test "$(wc -l < "$out/trajectory.tum")" -ge 30
+      - name: Offline prism accuracy evaluation
+        run: |
+          source /opt/ros/noetic/setup.bash
+          python3 -m research.map_integrity.fast_livo2_evaluate --bag /tmp/eee_03.bag --calibration /tmp/ntu_calibration/calibration --trajectory results/fast_livo2/trajectory.tum --output results/fast_livo2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ntu-viral-eee03-fast-livo2-${{ matrix.mode }}
+          path: results/fast_livo2/
+          if-no-files-found: warn
