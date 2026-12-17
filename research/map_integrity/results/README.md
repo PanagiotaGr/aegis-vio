@@ -30,3 +30,8 @@ Store reports by immutable run ID, source SHA, configuration, commands, dependen
 - [Real EuRoC cross-revision repeatability](REPLAY_REPEATABILITY_2026_12_17.md) — eight actual artifacts, 8/16 identical trajectory CSVs, maximum ATE change 7.3 mm and instantaneous position difference 7.7 cm.
 
 - [Completed frozen KITTI reference transfer](KITTI_REFERENCE_TRANSFER_2026_12_17.md) — run 50020606423; primary null result, secondary tradeoffs, reference-margin undercoverage; all 24 decision tables independently recomputed from actual artifact.
+
+- [NTU VIRAL raw-sensor audit](NTU_VIRAL_AUDIT_2026_12_17.md) — actual eee_03 ingestion, run 50025355504; calibration extraction pending.
+- [Completed frozen OpenVINS validation](OPENVINS_FROZEN_VALIDATION_2026_12_17.md) — run 50021280108, two additional actual EuRoC recordings.
+
+- [NTU VIRAL original calibration verification](NTU_VIRAL_CALIBRATION_2026_12_17.md) — run 50026616261, actual geometry checks, explicit camera shift signs and duplicate IMU noise key; no estimator replay.

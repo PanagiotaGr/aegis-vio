@@ -1,0 +1,32 @@
+name: Real NTU VIRAL calibration provenance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, research/ntu-viral-calibration-audit]
+    paths:
+      - 'research/map_integrity/ntu_viral_calibration.py'
+      - '.github/workflows/map-integrity-ntu-calibration.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --no-cache-dir numpy pyyaml
+      - name: Acquire the same original eee_03 archive
+        run: curl --fail --location --retry 3 --max-time 2400 'https://huggingface.co/datasets/Yuan-Shenghai/NTU-VIRAL-DATASET/resolve/4a1b869551e7baff1eb6157a61c2f5c3e3d5ffbd/sequences/eee_03.zip' -o /tmp/eee_03.zip
+      - name: Verify archive and inspect the exact calibration members
+        run: |
+          python -m research.map_integrity.ntu_viral_calibration --archive /tmp/eee_03.zip --output results/ntu_calibration
+          printf '%s\n' 'NTU VIRAL dataset, Nguyen et al., IJRR 2022' 'https://ntu-aris.github.io/ntu_viral_dataset/' 'CC BY-NC-SA 4.0; original unchanged calibration files' 'Pinned mirror revision 4a1b869551e7baff1eb6157a61c2f5c3e3d5ffbd' > results/ntu_calibration/ATTRIBUTION.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ntu-viral-eee03-calibration
+          path: results/ntu_calibration/
+          if-no-files-found: warn

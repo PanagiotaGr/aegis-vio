@@ -21,4 +21,4 @@ ntu_viral:
   format: ROS1_bag
   development: [eee_03]
   reserved_evaluation: [nya_02, sbs_02]
-  status: ingestion_audit_pending_real_execution
+  status: eee_03_calibration_extracted_imu_noise_ambiguity
