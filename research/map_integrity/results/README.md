@@ -41,3 +41,5 @@ Store reports by immutable run ID, source SHA, configuration, commands, dependen
 - [Completed real NTU visual tracking diagnostics and LiDAR timing protocol](NTU_VISUAL_DIAGNOSTICS_2026_12_17.md) — run 50033369134; 15 baseline updates, 302/445 adjacent gate passes; no recovery claim. Point timing audit pending.
 
 - [NTU VIRAL update freshness and relative motion support](NTU_MOTION_SUPPORT_2026_12_17.md) — executed offline on original actual odometry CSVs; row freshness substantially overstates successful visual update support. No error or safety claim.
+
+- [NTU delayed common-time motion comparison](NTU_COMMON_MOTION_2026_12_17.md) — actual local artifact analysis, matched 1801 LiDAR windows, no reduction in p95 disagreement from interpolation.
