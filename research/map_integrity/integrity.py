@@ -79,8 +79,6 @@ class Quarantine:
             return "reject"
         self.advance(scan.stamp)
         self.last = scan.stamp
-        if healthy and np.isfinite(score) and 0 <= score <= self.tolerance:
-            return "commit"
         points = np.array(scan.points, dtype=float, copy=True)
         if points.ndim != 2 or points.shape[1] != 2 or not len(points):
             self.rejected += 1
@@ -88,6 +86,8 @@ class Quarantine:
         if not np.isfinite(points).all():
             self.rejected += 1
             return "reject"
+        if healthy and np.isfinite(score) and 0 <= score <= self.tolerance:
+            return "commit"
         points.setflags(write=False)
         self.pending[scan.stamp] = Scan(scan.stamp, points)
         if len(self.pending) > self.capacity:
@@ -96,9 +96,10 @@ class Quarantine:
         return "quarantine"
 
     def release(self, stamp, now, corrected_pose, pose_cov, point_cov, *,
-                verified, healthy, scale=1.0):
+                verified, healthy, correction_stamp, scale=1.0):
         self.advance(now)
-        if stamp not in self.pending or not verified or not healthy:
+        if (stamp not in self.pending or correction_stamp != stamp
+                or not verified or not healthy):
             return None
         scan = self.pending[stamp]
         score = spatial_score(scan.points, corrected_pose, pose_cov, point_cov, scale)

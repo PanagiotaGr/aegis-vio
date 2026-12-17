@@ -60,7 +60,7 @@ def run(seed):
             for stamp, historical_pose in corrected.items():
                 released = policy.release(
                     stamp, i, historical_pose, np.diag([0.01**2, 0.01**2, 0.003**2]),
-                    z, verified=True, healthy=True, scale=2.0,
+                    z, verified=True, healthy=True, correction_stamp=stamp, scale=2.0,
                 )
                 if released is not None:
                     maps["quarantine"] |= cells(released)

@@ -7,6 +7,7 @@ This isolated research workspace is experimental; it does not change the live RO
 ## Start here
 - [RELATED_WORK.md](RELATED_WORK.md): literature and novelty audit.
 - [PROTOCOL.md](PROTOCOL.md): hypotheses, splits, baselines, metrics and acceptance gates.
+- [calibration.py](calibration.py): sequence-balanced empirical scale fitting and held-out coverage diagnostics.
 - [METHOD.md](METHOD.md): mathematical model, assumptions and algorithm.
 - [INTEGRATION.md](INTEGRATION.md): ROS 2, fault diagnosis, recovery, external estimators.
 - [experiments.json](experiments.json): proposed experiment matrix (not executed).
@@ -27,6 +28,7 @@ The benchmark uses a toy planar endpoint-cell map and synthetic pose faults with
 - [x] Isolated research structure, literature starting points, protocol and paper skeleton.
 - [x] Experimental SE(2) endpoint uncertainty and bounded chronological quarantine implementation.
 - [x] Synthetic paired endpoint-cell benchmark and regression tests authored.
+- [x] Descriptive sequence-balanced scale fitting and disjoint-ID coverage diagnostics implemented; real calibration pending.
 - [ ] Execute and archive test/benchmark results; independently verify calibration.
 - [ ] Compare OpenVINS and AEGIS on identical recordings.
 - [ ] Extend to ray-based occupancy maps and native ROS 2 replay, then independent closed-loop trials.

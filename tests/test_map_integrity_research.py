@@ -26,11 +26,11 @@ def test_quarantine_verification_and_expiry():
     assert policy.admit(scan, False, 0.1) == "quarantine"
     assert policy.admit(scan, True, 0.1) == "reject"
     assert policy.release(1, 2, [0., 0., 0.], np.zeros((3, 3)), np.zeros((2, 2)),
-                          verified=False, healthy=True) is None
+                          verified=False, healthy=True, correction_stamp=1) is None
     assert policy.release(1, 3, [0., 0., 0.], np.zeros((3, 3)), np.zeros((2, 2)),
-                          verified=True, healthy=True) is not None
+                          verified=True, healthy=True, correction_stamp=1) is not None
     assert policy.release(1, 3, [0., 0., 0.], np.zeros((3, 3)), np.zeros((2, 2)),
-                          verified=True, healthy=True) is None
+                          verified=True, healthy=True, correction_stamp=1) is None
     policy.admit(Scan(4, scan.points), False, 0.1)
     policy.advance(9)
     assert not policy.pending and policy.expired == 1 and policy.released == 1
@@ -52,3 +52,23 @@ def test_benchmark_reproducibility_and_accounting():
     for result in report["methods"].values():
         assert 0 <= result["iou"] <= 1
         assert 0 <= result["completeness"] <= 1
+
+def test_invalid_scan_and_wrong_historical_stamp():
+    policy = Quarantine(0.25)
+    assert policy.admit(Scan(1, np.empty((0, 2))), True, 0.1) == "reject"
+    assert policy.admit(Scan(2, np.array([[1., 0.]])), False, 0.1) == "quarantine"
+    assert policy.release(2, 3, [0., 0., 0.], np.zeros((3, 3)), np.zeros((2, 2)),
+                          verified=True, healthy=True, correction_stamp=3) is None
+    assert 2 in policy.pending
+
+
+def test_sequence_balanced_calibration():
+    from research.map_integrity.calibration import evaluate_scale, fit_scale
+
+    data = {"long": (np.ones(100), np.ones(100)), "short": ([4.], [1.])}
+    scale = fit_scale(data, target=0.75)
+    assert scale == 4.0
+    report = evaluate_scale(data, {"heldout": ([2., 8.], [1., 1.])}, scale)
+    assert report["macro_coverage"] == 0.5
+    with pytest.raises(ValueError):
+        evaluate_scale(data, data, scale)
