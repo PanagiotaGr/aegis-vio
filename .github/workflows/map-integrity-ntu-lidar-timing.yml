@@ -1,0 +1,30 @@
+name: Real NTU VIRAL LiDAR point timing audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/ntu-lidar-point-timing]
+    paths:
+      - 'research/map_integrity/ntu_lidar_timing.py'
+      - '.github/workflows/map-integrity-ntu-lidar-timing.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --no-cache-dir numpy rosbags==0.10.11
+      - name: Acquire original eee_03
+        run: curl --fail --location --retry 3 --max-time 2400 'https://huggingface.co/datasets/Yuan-Shenghai/NTU-VIRAL-DATASET/resolve/4a1b869551e7baff1eb6157a61c2f5c3e3d5ffbd/sequences/eee_03.zip' -o /tmp/eee_03.zip
+      - name: Inspect both recorded LiDAR point-time streams
+        run: python -m research.map_integrity.ntu_lidar_timing --archive /tmp/eee_03.zip --bag /tmp/eee_03.bag --output results/ntu_timing
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ntu-viral-eee03-lidar-timing
+          path: results/ntu_timing/
+          if-no-files-found: warn
