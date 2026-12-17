@@ -1,0 +1,871 @@
+{
+  "scope": "completed frozen selective integrity evaluation on additional actual EuRoC recordings",
+  "workflow_run": 50009470839,
+  "analysis_job": 154158971951,
+  "artifact_id": 17095121813,
+  "source_revision": "5a244c792aaa561cb0e9a2b0de6b3af7a00320a7",
+  "fit": [
+    "V1_01_easy",
+    "V1_02_medium"
+  ],
+  "evaluation": [
+    "MH_02_easy",
+    "MH_03_medium",
+    "MH_05_difficult"
+  ],
+  "limitations": "Retrospective matched retention, correlated windows and paired backends, same Machine Hall environment, not online risk calibration or active recovery.",
+  "rows": [
+    {
+      "backend": "pixel_fixed",
+      "sequence": "MH_02_easy",
+      "subset": "all",
+      "scores": {
+        "current_risk": {
+          "aurc": 0.12788584734449004,
+          "risk_at_80": {
+            "retention": 0.8002778742618964,
+            "event_rate": 0.2417534722222222,
+            "rmse_m": 0.09829079505371931
+          }
+        },
+        "quality_only": {
+          "aurc": 0.30539122828910287,
+          "risk_at_80": {
+            "retention": 0.8002778742618964,
+            "event_rate": 0.36458333333333326,
+            "rmse_m": 0.12738127175425262
+          }
+        },
+        "innovation_only": {
+          "aurc": 0.361214870574925,
+          "risk_at_80": {
+            "retention": 0.8002778742618964,
+            "event_rate": 0.3732638888888882,
+            "rmse_m": 0.1299302444136511
+          }
+        },
+        "stale_only": {
+          "aurc": 0.3555934566536571,
+          "risk_at_80": {
+            "retention": 0.8002778742618964,
+            "event_rate": 0.3556482124932288,
+            "rmse_m": 0.12566794966085668
+          }
+        },
+        "elapsed_only": {
+          "aurc": 0.12257813376502663,
+          "risk_at_80": {
+            "retention": 0.8002778742618964,
+            "event_rate": 0.2309027777777778,
+            "rmse_m": 0.09585801345154071
+          }
+        },
+        "causal_ridge": {
+          "aurc": 0.10511215553135274,
+          "risk_at_80": {
+            "retention": 0.8002778742618964,
+            "event_rate": 0.2131076388888889,
+            "rmse_m": 0.08760496624000234
+          }
+        },
+        "oracle_lower_bound": {
+          "aurc": 0.07252418821482066,
+          "risk_at_80": {
+            "retention": 0.8002778742618964,
+            "event_rate": 0.1948784722222222,
+            "rmse_m": 0.07945547826812813
+          }
+        },
+        "random_expected": {
+          "aurc": 0.35567905522749993,
+          "risk_at_80": {
+            "retention": 0.8002778742618964,
+            "event_rate": 0.3556790552274921,
+            "rmse_m": 0.12569764209812012
+          }
+        }
+      }
+    },
+    {
+      "backend": "pixel_fixed",
+      "sequence": "MH_02_easy",
+      "subset": "nonoverlap",
+      "scores": {
+        "current_risk": {
+          "aurc": 0.1512825742160554,
+          "risk_at_80": {
+            "retention": 0.8015267175572519,
+            "event_rate": 0.24761904761904763,
+            "rmse_m": 0.097358416192793
+          }
+        },
+        "quality_only": {
+          "aurc": 0.36395071667040835,
+          "risk_at_80": {
+            "retention": 0.8015267175572519,
+            "event_rate": 0.34285714285714286,
+            "rmse_m": 0.12222636797492291
+          }
+        },
+        "innovation_only": {
+          "aurc": 0.351145038167939,
+          "risk_at_80": {
+            "retention": 0.8015267175572519,
+            "event_rate": 0.35114503816793935,
+            "rmse_m": 0.12571819874787038
+          }
+        },
+        "stale_only": {
+          "aurc": 0.339108259154527,
+          "risk_at_80": {
+            "retention": 0.8015267175572519,
+            "event_rate": 0.35047619047619033,
+            "rmse_m": 0.12559907048513907
+          }
+        },
+        "elapsed_only": {
+          "aurc": 0.12995629367522485,
+          "risk_at_80": {
+            "retention": 0.8015267175572519,
+            "event_rate": 0.22857142857142856,
+            "rmse_m": 0.09651833539589333
+          }
+        },
+        "causal_ridge": {
+          "aurc": 0.11772080552068885,
+          "risk_at_80": {
+            "retention": 0.8015267175572519,
+            "event_rate": 0.20952380952380953,
+            "rmse_m": 0.08685054898623319
+          }
+        },
+        "oracle_lower_bound": {
+          "aurc": 0.07182129179602167,
+          "risk_at_80": {
+            "retention": 0.8015267175572519,
+            "event_rate": 0.19047619047619047,
+            "rmse_m": 0.07975350986300286
+          }
+        },
+        "random_expected": {
+          "aurc": 0.351145038167939,
+          "risk_at_80": {
+            "retention": 0.8015267175572519,
+            "event_rate": 0.35114503816793935,
+            "rmse_m": 0.12571819874787038
+          }
+        }
+      }
+    },
+    {
+      "backend": "pixel_fixed",
+      "sequence": "MH_03_medium",
+      "subset": "all",
+      "scores": {
+        "current_risk": {
+          "aurc": 0.22760761606409644,
+          "risk_at_80": {
+            "retention": 0.8000796495420152,
+            "event_rate": 0.27277252364360377,
+            "rmse_m": 0.09528352055598258
+          }
+        },
+        "quality_only": {
+          "aurc": 0.1986412271192402,
+          "risk_at_80": {
+            "retention": 0.8000796495420152,
+            "event_rate": 0.2677949228471876,
+            "rmse_m": 0.09455668620856916
+          }
+        },
+        "innovation_only": {
+          "aurc": 0.3069634460313409,
+          "risk_at_80": {
+            "retention": 0.8000796495420152,
+            "event_rate": 0.2921851667496231,
+            "rmse_m": 0.09636258162922719
+          }
+        },
+        "stale_only": {
+          "aurc": 0.3156918233684663,
+          "risk_at_80": {
+            "retention": 0.8000796495420152,
+            "event_rate": 0.31627675460429333,
+            "rmse_m": 0.1009265238846361
+          }
+        },
+        "elapsed_only": {
+          "aurc": 0.24839035526685974,
+          "risk_at_80": {
+            "retention": 0.8000796495420152,
+            "event_rate": 0.2697859631657541,
+            "rmse_m": 0.0927552379416758
+          }
+        },
+        "causal_ridge": {
+          "aurc": 0.17272501522501063,
+          "risk_at_80": {
+            "retention": 0.8000796495420152,
+            "event_rate": 0.21702339472374316,
+            "rmse_m": 0.08571307283028458
+          }
+        },
+        "oracle_lower_bound": {
+          "aurc": 0.05651241809238489,
+          "risk_at_80": {
+            "retention": 0.8000796495420152,
+            "event_rate": 0.14584370333499252,
+            "rmse_m": 0.06864669182385055
+          }
+        },
+        "random_expected": {
+          "aurc": 0.3166069295101574,
+          "risk_at_80": {
+            "retention": 0.8000796495420152,
+            "event_rate": 0.31660692951015773,
+            "rmse_m": 0.10097255186497729
+          }
+        }
+      }
+    },
+    {
+      "backend": "pixel_fixed",
+      "sequence": "MH_03_medium",
+      "subset": "nonoverlap",
+      "scores": {
+        "current_risk": {
+          "aurc": 0.22818075729518378,
+          "risk_at_80": {
+            "retention": 0.8,
+            "event_rate": 0.25,
+            "rmse_m": 0.09990108162147841
+          }
+        },
+        "quality_only": {
+          "aurc": 0.19109804357271104,
+          "risk_at_80": {
+            "retention": 0.8,
+            "event_rate": 0.25,
+            "rmse_m": 0.09833960070196701
+          }
+        },
+        "innovation_only": {
+          "aurc": 0.2956521739130434,
+          "risk_at_80": {
+            "retention": 0.8,
+            "event_rate": 0.2956521739130436,
+            "rmse_m": 0.10226903244884257
+          }
+        },
+        "stale_only": {
+          "aurc": 0.28443168292762216,
+          "risk_at_80": {
+            "retention": 0.8,
+            "event_rate": 0.29500381388253283,
+            "rmse_m": 0.10216039234905841
+          }
+        },
+        "elapsed_only": {
+          "aurc": 0.23620565804692356,
+          "risk_at_80": {
+            "retention": 0.8,
+            "event_rate": 0.25,
+            "rmse_m": 0.09388558497771275
+          }
+        },
+        "causal_ridge": {
+          "aurc": 0.16296949993124416,
+          "risk_at_80": {
+            "retention": 0.8,
+            "event_rate": 0.1956521739130435,
+            "rmse_m": 0.08732400685146204
+          }
+        },
+        "oracle_lower_bound": {
+          "aurc": 0.05007118974097543,
+          "risk_at_80": {
+            "retention": 0.8,
+            "event_rate": 0.11956521739130435,
+            "rmse_m": 0.06982924535239343
+          }
+        },
+        "random_expected": {
+          "aurc": 0.2956521739130434,
+          "risk_at_80": {
+            "retention": 0.8,
+            "event_rate": 0.2956521739130436,
+            "rmse_m": 0.10226903244884257
+          }
+        }
+      }
+    },
+    {
+      "backend": "pixel_fixed",
+      "sequence": "MH_05_difficult",
+      "subset": "all",
+      "scores": {
+        "current_risk": {
+          "aurc": 0.289805122127478,
+          "risk_at_80": {
+            "retention": 0.8000951927653498,
+            "event_rate": 0.5276621058893516,
+            "rmse_m": 0.18920387099851413
+          }
+        },
+        "quality_only": {
+          "aurc": 0.4872112304889839,
+          "risk_at_80": {
+            "retention": 0.8000951927653498,
+            "event_rate": 0.5704937537180248,
+            "rmse_m": 0.19278893042428039
+          }
+        },
+        "innovation_only": {
+          "aurc": 0.5716476052687909,
+          "risk_at_80": {
+            "retention": 0.8000951927653498,
+            "event_rate": 0.5550267697798923,
+            "rmse_m": 0.22094471655592884
+          }
+        },
+        "stale_only": {
+          "aurc": 0.5844369338882985,
+          "risk_at_80": {
+            "retention": 0.8000951927653498,
+            "event_rate": 0.5847709696609107,
+            "rmse_m": 0.23018585642305514
+          }
+        },
+        "elapsed_only": {
+          "aurc": 0.2853891155425524,
+          "risk_at_80": {
+            "retention": 0.8000951927653498,
+            "event_rate": 0.5163593099345628,
+            "rmse_m": 0.2237067570434536
+          }
+        },
+        "causal_ridge": {
+          "aurc": 0.2573699490083089,
+          "risk_at_80": {
+            "retention": 0.8000951927653498,
+            "event_rate": 0.4824509220701963,
+            "rmse_m": 0.1698643661290808
+          }
+        },
+        "oracle_lower_bound": {
+          "aurc": 0.2201207383053834,
+          "risk_at_80": {
+            "retention": 0.8000951927653498,
+            "event_rate": 0.4812611540749554,
+            "rmse_m": 0.15393646104090583
+          }
+        },
+        "random_expected": {
+          "aurc": 0.5849595430747333,
+          "risk_at_80": {
+            "retention": 0.8000951927653498,
+            "event_rate": 0.584959543074746,
+            "rmse_m": 0.23019878412395356
+          }
+        }
+      }
+    },
+    {
+      "backend": "pixel_fixed",
+      "sequence": "MH_05_difficult",
+      "subset": "nonoverlap",
+      "scores": {
+        "current_risk": {
+          "aurc": 0.2990669158780312,
+          "risk_at_80": {
+            "retention": 0.8020833333333334,
+            "event_rate": 0.5194805194805194,
+            "rmse_m": 0.1974921815202632
+          }
+        },
+        "quality_only": {
+          "aurc": 0.4913476099940061,
+          "risk_at_80": {
+            "retention": 0.8020833333333334,
+            "event_rate": 0.5454545454545454,
+            "rmse_m": 0.19465432991355267
+          }
+        },
+        "innovation_only": {
+          "aurc": 0.5729166666666665,
+          "risk_at_80": {
+            "retention": 0.8020833333333334,
+            "event_rate": 0.5729166666666663,
+            "rmse_m": 0.23060284968137562
+          }
+        },
+        "stale_only": {
+          "aurc": 0.5479087748776811,
+          "risk_at_80": {
+            "retention": 0.8020833333333334,
+            "event_rate": 0.5714285714285717,
+            "rmse_m": 0.23034978521249533
+          }
+        },
+        "elapsed_only": {
+          "aurc": 0.2741845054821814,
+          "risk_at_80": {
+            "retention": 0.8020833333333334,
+            "event_rate": 0.5064935064935064,
+            "rmse_m": 0.22438381350525577
+          }
+        },
+        "causal_ridge": {
+          "aurc": 0.2588974934038026,
+          "risk_at_80": {
+            "retention": 0.8020833333333334,
+            "event_rate": 0.4675324675324675,
+            "rmse_m": 0.15867210486524166
+          }
+        },
+        "oracle_lower_bound": {
+          "aurc": 0.21253099527727404,
+          "risk_at_80": {
+            "retention": 0.8020833333333334,
+            "event_rate": 0.4675324675324675,
+            "rmse_m": 0.1535417460062974
+          }
+        },
+        "random_expected": {
+          "aurc": 0.5729166666666665,
+          "risk_at_80": {
+            "retention": 0.8020833333333334,
+            "event_rate": 0.5729166666666663,
+            "rmse_m": 0.23060284968137562
+          }
+        }
+      }
+    },
+    {
+      "backend": "pixel_adaptive",
+      "sequence": "MH_02_easy",
+      "subset": "all",
+      "scores": {
+        "current_risk": {
+          "aurc": 0.16095377773028874,
+          "risk_at_80": {
+            "retention": 0.8002778742618964,
+            "event_rate": 0.28342013888888895,
+            "rmse_m": 0.10189218860477073
+          }
+        },
+        "quality_only": {
+          "aurc": 0.33758493115704685,
+          "risk_at_80": {
+            "retention": 0.8002778742618964,
+            "event_rate": 0.40321180555555525,
+            "rmse_m": 0.1329291177650312
+          }
+        },
+        "innovation_only": {
+          "aurc": 0.40016832863805557,
+          "risk_at_80": {
+            "retention": 0.8002778742618964,
+            "event_rate": 0.4118923611111129,
+            "rmse_m": 0.13603776309539184
+          }
+        },
+        "stale_only": {
+          "aurc": 0.3926161292419334,
+          "risk_at_80": {
+            "retention": 0.8002778742618964,
+            "event_rate": 0.39298455476410593,
+            "rmse_m": 0.13119101471740854
+          }
+        },
+        "elapsed_only": {
+          "aurc": 0.1580356385951275,
+          "risk_at_80": {
+            "retention": 0.8002778742618964,
+            "event_rate": 0.2756076388888889,
+            "rmse_m": 0.10037120971961103
+          }
+        },
+        "causal_ridge": {
+          "aurc": 0.14186949200088894,
+          "risk_at_80": {
+            "retention": 0.8002778742618964,
+            "event_rate": 0.2669270833333333,
+            "rmse_m": 0.09373872989641023
+          }
+        },
+        "oracle_lower_bound": {
+          "aurc": 0.09013371969725475,
+          "risk_at_80": {
+            "retention": 0.8002778742618964,
+            "event_rate": 0.2417534722222222,
+            "rmse_m": 0.08335492370299413
+          }
+        },
+        "random_expected": {
+          "aurc": 0.39319208058353466,
+          "risk_at_80": {
+            "retention": 0.8002778742618964,
+            "event_rate": 0.3931920805835279,
+            "rmse_m": 0.13122148886238721
+          }
+        }
+      }
+    },
+    {
+      "backend": "pixel_adaptive",
+      "sequence": "MH_02_easy",
+      "subset": "nonoverlap",
+      "scores": {
+        "current_risk": {
+          "aurc": 0.1701751461558922,
+          "risk_at_80": {
+            "retention": 0.8015267175572519,
+            "event_rate": 0.2761904761904762,
+            "rmse_m": 0.10178849254372285
+          }
+        },
+        "quality_only": {
+          "aurc": 0.3757333435435135,
+          "risk_at_80": {
+            "retention": 0.8015267175572519,
+            "event_rate": 0.37142857142857144,
+            "rmse_m": 0.12751079766910453
+          }
+        },
+        "innovation_only": {
+          "aurc": 0.38167938931297746,
+          "risk_at_80": {
+            "retention": 0.8015267175572519,
+            "event_rate": 0.3816793893129778,
+            "rmse_m": 0.13135378997513522
+          }
+        },
+        "stale_only": {
+          "aurc": 0.36859593386361644,
+          "risk_at_80": {
+            "retention": 0.8015267175572519,
+            "event_rate": 0.38095238095238093,
+            "rmse_m": 0.13123049747679838
+          }
+        },
+        "elapsed_only": {
+          "aurc": 0.15393376382488094,
+          "risk_at_80": {
+            "retention": 0.8015267175572519,
+            "event_rate": 0.26666666666666666,
+            "rmse_m": 0.10113172091186029
+          }
+        },
+        "causal_ridge": {
+          "aurc": 0.13988741900056811,
+          "risk_at_80": {
+            "retention": 0.8015267175572519,
+            "event_rate": 0.2571428571428571,
+            "rmse_m": 0.09369358386575652
+          }
+        },
+        "oracle_lower_bound": {
+          "aurc": 0.08587482888821178,
+          "risk_at_80": {
+            "retention": 0.8015267175572519,
+            "event_rate": 0.22857142857142856,
+            "rmse_m": 0.08376119503391746
+          }
+        },
+        "random_expected": {
+          "aurc": 0.38167938931297746,
+          "risk_at_80": {
+            "retention": 0.8015267175572519,
+            "event_rate": 0.3816793893129778,
+            "rmse_m": 0.13135378997513522
+          }
+        }
+      }
+    },
+    {
+      "backend": "pixel_adaptive",
+      "sequence": "MH_03_medium",
+      "subset": "all",
+      "scores": {
+        "current_risk": {
+          "aurc": 0.23887326606768566,
+          "risk_at_80": {
+            "retention": 0.8000796495420152,
+            "event_rate": 0.27824788451966154,
+            "rmse_m": 0.09601561072377751
+          }
+        },
+        "quality_only": {
+          "aurc": 0.2144738543368097,
+          "risk_at_80": {
+            "retention": 0.8000796495420152,
+            "event_rate": 0.28720756595321056,
+            "rmse_m": 0.09740204288447149
+          }
+        },
+        "innovation_only": {
+          "aurc": 0.3279429605377982,
+          "risk_at_80": {
+            "retention": 0.8000796495420152,
+            "event_rate": 0.32254853160776237,
+            "rmse_m": 0.10061686196788264
+          }
+        },
+        "stale_only": {
+          "aurc": 0.3383578784100509,
+          "risk_at_80": {
+            "retention": 0.8000796495420152,
+            "event_rate": 0.33718267794922496,
+            "rmse_m": 0.10355807076372994
+          }
+        },
+        "elapsed_only": {
+          "aurc": 0.25553790697019346,
+          "risk_at_80": {
+            "retention": 0.8000796495420152,
+            "event_rate": 0.27974116475858635,
+            "rmse_m": 0.09412338805461834
+          }
+        },
+        "causal_ridge": {
+          "aurc": 0.2134702995744186,
+          "risk_at_80": {
+            "retention": 0.8000796495420152,
+            "event_rate": 0.23743155798904927,
+            "rmse_m": 0.08761827299579036
+          }
+        },
+        "oracle_lower_bound": {
+          "aurc": 0.06438968855552815,
+          "risk_at_80": {
+            "retention": 0.8000796495420152,
+            "event_rate": 0.17073170731707318,
+            "rmse_m": 0.07028442227490521
+          }
+        },
+        "random_expected": {
+          "aurc": 0.3365193150139393,
+          "risk_at_80": {
+            "retention": 0.8000796495420152,
+            "event_rate": 0.33651931501393645,
+            "rmse_m": 0.10359830902881689
+          }
+        }
+      }
+    },
+    {
+      "backend": "pixel_adaptive",
+      "sequence": "MH_03_medium",
+      "subset": "nonoverlap",
+      "scores": {
+        "current_risk": {
+          "aurc": 0.23882761488886328,
+          "risk_at_80": {
+            "retention": 0.8,
+            "event_rate": 0.2608695652173913,
+            "rmse_m": 0.10161080050039122
+          }
+        },
+        "quality_only": {
+          "aurc": 0.21407523515209398,
+          "risk_at_80": {
+            "retention": 0.8,
+            "event_rate": 0.2717391304347826,
+            "rmse_m": 0.10073323206617127
+          }
+        },
+        "innovation_only": {
+          "aurc": 0.3304347826086957,
+          "risk_at_80": {
+            "retention": 0.8,
+            "event_rate": 0.33043478260869535,
+            "rmse_m": 0.10475282193198579
+          }
+        },
+        "stale_only": {
+          "aurc": 0.3178942338602835,
+          "risk_at_80": {
+            "retention": 0.8,
+            "event_rate": 0.3297101449275358,
+            "rmse_m": 0.1046428411598708
+          }
+        },
+        "elapsed_only": {
+          "aurc": 0.2513480832709218,
+          "risk_at_80": {
+            "retention": 0.8,
+            "event_rate": 0.2717391304347826,
+            "rmse_m": 0.0948286676026386
+          }
+        },
+        "causal_ridge": {
+          "aurc": 0.20858588240219825,
+          "risk_at_80": {
+            "retention": 0.8,
+            "event_rate": 0.2391304347826087,
+            "rmse_m": 0.08975762431964186
+          }
+        },
+        "oracle_lower_bound": {
+          "aurc": 0.06328577344135172,
+          "risk_at_80": {
+            "retention": 0.8,
+            "event_rate": 0.16304347826086957,
+            "rmse_m": 0.07103761403541385
+          }
+        },
+        "random_expected": {
+          "aurc": 0.3304347826086957,
+          "risk_at_80": {
+            "retention": 0.8,
+            "event_rate": 0.33043478260869535,
+            "rmse_m": 0.10475282193198579
+          }
+        }
+      }
+    },
+    {
+      "backend": "pixel_adaptive",
+      "sequence": "MH_05_difficult",
+      "subset": "all",
+      "scores": {
+        "current_risk": {
+          "aurc": 0.32334419292132177,
+          "risk_at_80": {
+            "retention": 0.8000951927653498,
+            "event_rate": 0.5466983938132064,
+            "rmse_m": 0.19936036980476196
+          }
+        },
+        "quality_only": {
+          "aurc": 0.504366188459835,
+          "risk_at_80": {
+            "retention": 0.8000951927653498,
+            "event_rate": 0.5936942296252229,
+            "rmse_m": 0.20745880464995786
+          }
+        },
+        "innovation_only": {
+          "aurc": 0.5973826283260523,
+          "risk_at_80": {
+            "retention": 0.8000951927653498,
+            "event_rate": 0.5841760856632924,
+            "rmse_m": 0.2474677138810552
+          }
+        },
+        "stale_only": {
+          "aurc": 0.6055185135052202,
+          "risk_at_80": {
+            "retention": 0.8000951927653498,
+            "event_rate": 0.606067816775747,
+            "rmse_m": 0.24697165975695015
+          }
+        },
+        "elapsed_only": {
+          "aurc": 0.3209531761229002,
+          "risk_at_80": {
+            "retention": 0.8000951927653498,
+            "event_rate": 0.5389649018441404,
+            "rmse_m": 0.23823897812958297
+          }
+        },
+        "causal_ridge": {
+          "aurc": 0.2859299301063556,
+          "risk_at_80": {
+            "retention": 0.8000951927653498,
+            "event_rate": 0.5104104699583581,
+            "rmse_m": 0.18598703298026642
+          }
+        },
+        "oracle_lower_bound": {
+          "aurc": 0.23952311803431708,
+          "risk_at_80": {
+            "retention": 0.8000951927653498,
+            "event_rate": 0.5080309339678762,
+            "rmse_m": 0.16354688332314812
+          }
+        },
+        "random_expected": {
+          "aurc": 0.606377915278442,
+          "risk_at_80": {
+            "retention": 0.8000951927653498,
+            "event_rate": 0.6063779152784501,
+            "rmse_m": 0.2469801678648677
+          }
+        }
+      }
+    },
+    {
+      "backend": "pixel_adaptive",
+      "sequence": "MH_05_difficult",
+      "subset": "nonoverlap",
+      "scores": {
+        "current_risk": {
+          "aurc": 0.2973511193368507,
+          "risk_at_80": {
+            "retention": 0.8020833333333334,
+            "event_rate": 0.5194805194805194,
+            "rmse_m": 0.2047445794571959
+          }
+        },
+        "quality_only": {
+          "aurc": 0.4913476099940061,
+          "risk_at_80": {
+            "retention": 0.8020833333333334,
+            "event_rate": 0.5454545454545454,
+            "rmse_m": 0.2092796296098631
+          }
+        },
+        "innovation_only": {
+          "aurc": 0.5729166666666665,
+          "risk_at_80": {
+            "retention": 0.8020833333333334,
+            "event_rate": 0.5729166666666663,
+            "rmse_m": 0.24812447546024233
+          }
+        },
+        "stale_only": {
+          "aurc": 0.5479087748776811,
+          "risk_at_80": {
+            "retention": 0.8020833333333334,
+            "event_rate": 0.5714285714285717,
+            "rmse_m": 0.2478470001963657
+          }
+        },
+        "elapsed_only": {
+          "aurc": 0.2741845054821814,
+          "risk_at_80": {
+            "retention": 0.8020833333333334,
+            "event_rate": 0.5064935064935064,
+            "rmse_m": 0.2399133040252713
+          }
+        },
+        "causal_ridge": {
+          "aurc": 0.25857681943006255,
+          "risk_at_80": {
+            "retention": 0.8020833333333334,
+            "event_rate": 0.4675324675324675,
+            "rmse_m": 0.17166266414891856
+          }
+        },
+        "oracle_lower_bound": {
+          "aurc": 0.21253099527727404,
+          "risk_at_80": {
+            "retention": 0.8020833333333334,
+            "event_rate": 0.4675324675324675,
+            "rmse_m": 0.16322895822524136
+          }
+        },
+        "random_expected": {
+          "aurc": 0.5729166666666665,
+          "risk_at_80": {
+            "retention": 0.8020833333333334,
+            "event_rate": 0.5729166666666663,
+            "rmse_m": 0.24812447546024233
+          }
+        }
+      }
+    }
+  ]
+}
