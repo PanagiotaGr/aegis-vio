@@ -4,9 +4,10 @@ import csv
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import tarfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import cv2
 import numpy as np
@@ -34,20 +35,52 @@ def sha256(path):
 
 
 def extract(archive, target):
+    """Extract only the EuRoC sensor subtree, never archive links or metadata."""
     target.mkdir(parents=True, exist_ok=False)
+    seen = set()
+    roots = set()
     with tarfile.open(archive, "r:*") as tar:
         for member in tar:
-            path = target / member.name
+            name = PurePosixPath(member.name)
+            if name.is_absolute() or ".." in name.parts:
+                raise ValueError(f"Unsafe archive path: {member.name}")
+            parts = name.parts
+            if not parts:
+                continue
+            if parts[0] == "mav0":
+                prefix = ("mav0",)
+            elif len(parts) >= 2 and parts[1] == "mav0":
+                prefix = parts[:2]
+            else:
+                # Official archives also contain DSO exports with symlinks.
+                # They are not consumed by this replay.
+                continue
+            roots.add(prefix)
+            if len(roots) != 1:
+                raise ValueError("Multiple TUM-VI mav0 trees")
+            path = target.joinpath(*parts)
             if (not path.resolve().is_relative_to(target.resolve())
                     or not (member.isfile() or member.isdir())):
-                raise ValueError(f"Unsafe archive member: {member.name}")
-            tar.extract(member, target)
-    candidates = list(target.glob("*/mav0"))
-    if (target/"mav0").is_dir():
-        candidates.append(target/"mav0")
-    if len(candidates) != 1:
+                raise ValueError(f"Unsafe sensor archive member: {member.name}")
+            if member.isdir():
+                path.mkdir(parents=True, exist_ok=True)
+                continue
+            if parts in seen:
+                raise ValueError(f"Duplicate sensor archive member: {member.name}")
+            seen.add(parts)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            data = tar.extractfile(member)
+            if data is None:
+                raise ValueError(f"Unreadable sensor archive member: {member.name}")
+            with data, path.open("xb") as out:
+                shutil.copyfileobj(data, out)
+    if len(roots) != 1:
         raise ValueError("Expected one TUM-VI mav0 tree")
-    return candidates[0]
+    root = target.joinpath(*next(iter(roots)))
+    for sensor in ("cam0", "cam1", "imu0", "mocap0"):
+        if not (root / sensor / "data.csv").is_file():
+            raise ValueError(f"Missing required sensor stream: {sensor}")
+    return root
 
 
 def yaml_config(path):
