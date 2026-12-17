@@ -21,4 +21,4 @@ ntu_viral:
   format: ROS1_bag
   development: [eee_03]
   reserved_evaluation: [nya_02, sbs_02]
-  status: eee_03_calibration_extracted_imu_noise_ambiguity
+  status: eee_03_independent_odometry_completed_fusion_pending

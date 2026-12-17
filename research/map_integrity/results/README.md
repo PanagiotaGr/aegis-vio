@@ -35,3 +35,5 @@ Store reports by immutable run ID, source SHA, configuration, commands, dependen
 - [Completed frozen OpenVINS validation](OPENVINS_FROZEN_VALIDATION_2026_12_17.md) — run 50021280108, two additional actual EuRoC recordings.
 
 - [NTU VIRAL original calibration verification](NTU_VIRAL_CALIBRATION_2026_12_17.md) — run 50026616261, actual geometry checks, explicit camera shift signs and duplicate IMU noise key; no estimator replay.
+
+- [Completed NTU VIRAL independent odometry](NTU_VIRAL_ODOMETRY_2026_12_17.md) — run 50030192501, actual stereo and dual LiDAR replay; strong horizontal LiDAR, VO near-stall, vertical drift. [FAST-LIVO2 preflight](../FAST_LIVO2_NTU_PREFLIGHT.md) verifies upstream geometry only.
