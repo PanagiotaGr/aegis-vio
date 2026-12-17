@@ -48,3 +48,5 @@ Store reports by immutable run ID, source SHA, configuration, commands, dependen
 - [Completed NTU FAST-LIVO2 modality ablation and deskew results](NTU_MODALITY_DESKEW_RESULTS_2026_12_17.md) — runs 50039044105 and 50035809743, mixed deskew effects and nearly identical LIVO/LIO ATE on development recording.
 
 - [NTU shared-estimator error diagnostic](NTU_SHARED_ERROR_2026_12_17.md) — actual LIVO/LIO saved trajectories, prefix-only reference alignment, sensitivity to alignment conditioning; agreement does not bound individual error. Development only.
+
+- [Source-group-aware scalar integrity prototype](NTU_GROUP_INTEGRITY_2026_12_17.md) — executed on actual eee_03 trajectories, chronological source split; naive misses, conservative abstention and no primary bad windows; frozen transfer margins.
