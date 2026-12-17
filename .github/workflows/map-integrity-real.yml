@@ -1,0 +1,89 @@
+name: Real-data map integrity research
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'research/map_integrity/real_euroc.py'
+      - 'research/map_integrity/kitti_acquire.py'
+      - 'research/map_integrity/real_kitti.py'
+      - '.github/workflows/map-integrity-real.yml'
+permissions:
+  contents: read
+jobs:
+  euroc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {sequence: V1_01_easy, source: room1}
+          - {sequence: V1_02_medium, source: room1}
+          - {sequence: MH_01_easy, source: machine_hall}
+          - {sequence: MH_04_difficult, source: machine_hall}
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --no-cache-dir -e . remotezip
+      - name: Acquire real sensor recording
+        run: |
+          python scripts/download_euroc_${{ matrix.source }}.py --sequence ${{ matrix.sequence }} --manifest results/real_map/${{ matrix.sequence }}/acquisition.json
+      - name: Replay full remaining stereo IMU sequence
+        run: |
+          python scripts/run_euroc_stereo_inertial.py --sequence datasets/euroc/${{ matrix.sequence }} --skip-pairs 100 --include-structureless --output-dir results/real_map/${{ matrix.sequence }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-map-euroc-${{ matrix.sequence }}
+          path: results/real_map/${{ matrix.sequence }}/
+          if-no-files-found: warn
+  euroc-analysis:
+    needs: euroc
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --no-cache-dir -e .
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: real-map-euroc-*
+          path: collected
+      - name: Assemble separate recording directories
+        run: |
+          mkdir -p results/real_map
+          for s in V1_01_easy V1_02_medium MH_01_easy MH_04_difficult; do
+            mv "collected/real-map-euroc-$s" "results/real_map/$s"
+          done
+      - run: python -m research.map_integrity.real_euroc --root results/real_map --output results/euroc_real_calibration.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: real-euroc-calibration-analysis
+          path: results/euroc_real_calibration.json
+  kitti:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --no-cache-dir -e . remotezip pykitti
+      - name: Replay recorded KITTI stereo and LiDAR
+        run: python -m research.map_integrity.real_kitti --root /tmp/kitti --output results/kitti_real_pilot.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-kitti-mapping-pilot
+          path: results/kitti_real_pilot.json
+          if-no-files-found: warn

@@ -4,6 +4,13 @@ Working title: **Uncertainty-aware map protection and verified scan reintegratio
 
 This isolated research workspace is experimental; it does not change the live ROS 2 stack or claim safety, novelty, or a successful publication. The scientific question is whether spatially calibrated admission plus bounded quarantine and independently verified historical-pose reintegration improves map accuracy at matched map coverage, versus simpler alternatives.
 
+## Real data track (priority)
+- [REAL_DATA.md](REAL_DATA.md): real EuRoC and KITTI protocols, limitations and commands.
+- [real_euroc.py](real_euroc.py): cross-recording real pose diagnostics.
+- [real_kitti.py](real_kitti.py): real stereo/Velodyne endpoint mapping pilot.
+- [kitti_acquire.py](kitti_acquire.py): bounded official data acquisition.
+- [Real-data Actions workflow](../../.github/workflows/map-integrity-real.yml): replay and evidence artifacts.
+
 ## Start here
 - [RELATED_WORK.md](RELATED_WORK.md): literature and novelty audit.
 - [PROTOCOL.md](PROTOCOL.md): hypotheses, splits, baselines, metrics and acceptance gates.
