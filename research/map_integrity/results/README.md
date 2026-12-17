@@ -43,3 +43,6 @@ Store reports by immutable run ID, source SHA, configuration, commands, dependen
 - [NTU VIRAL update freshness and relative motion support](NTU_MOTION_SUPPORT_2026_12_17.md) — executed offline on original actual odometry CSVs; row freshness substantially overstates successful visual update support. No error or safety claim.
 
 - [NTU delayed common-time motion comparison](NTU_COMMON_MOTION_2026_12_17.md) — actual local artifact analysis, matched 1801 LiDAR windows, no reduction in p95 disagreement from interpolation.
+
+- [Completed real NTU LiDAR timing audit and paired deskew protocol](NTU_LIDAR_TIMING_2026_12_17.md) — run 50035103776 and completed deskew run 50035809743; see [paired results](NTU_MODALITY_DESKEW_RESULTS_2026_12_17.md).
+- [Completed NTU FAST-LIVO2 modality ablation and deskew results](NTU_MODALITY_DESKEW_RESULTS_2026_12_17.md) — runs 50039044105 and 50035809743, mixed deskew effects and nearly identical LIVO/LIO ATE on development recording.

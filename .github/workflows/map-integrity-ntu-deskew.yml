@@ -1,0 +1,33 @@
+name: Real NTU VIRAL KISS-ICP deskew ablation
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/ntu-lidar-deskew-ablation]
+    paths:
+      - 'research/map_integrity/ntu_lidar_deskew.py'
+      - '.github/workflows/map-integrity-ntu-deskew.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --no-cache-dir -e . rosbags==0.10.11 kiss-icp==1.2.3
+      - name: Acquire original eee_03
+        run: curl --fail --location --retry 3 --max-time 2400 'https://huggingface.co/datasets/Yuan-Shenghai/NTU-VIRAL-DATASET/resolve/4a1b869551e7baff1eb6157a61c2f5c3e3d5ffbd/sequences/eee_03.zip' -o /tmp/eee_03.zip
+      - name: Compare native motion compensation on identical real LiDAR scans
+        run: python -m research.map_integrity.ntu_lidar_deskew --archive /tmp/eee_03.zip --work /tmp/ntu_deskew --output results/ntu_deskew
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ntu-viral-eee03-deskew
+          path: results/ntu_deskew/
+          if-no-files-found: warn
