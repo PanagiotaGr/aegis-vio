@@ -33,3 +33,5 @@ Store reports by immutable run ID, source SHA, configuration, commands, dependen
 
 - [NTU VIRAL raw-sensor audit](NTU_VIRAL_AUDIT_2026_12_17.md) — actual eee_03 ingestion, run 50025355504; calibration extraction pending.
 - [Completed frozen OpenVINS validation](OPENVINS_FROZEN_VALIDATION_2026_12_17.md) — run 50021280108, two additional actual EuRoC recordings.
+
+- [NTU VIRAL original calibration verification](NTU_VIRAL_CALIBRATION_2026_12_17.md) — run 50026616261, actual geometry checks, explicit camera shift signs and duplicate IMU noise key; no estimator replay.

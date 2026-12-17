@@ -10,3 +10,6 @@ Next steps: acquire exact calibration files and verify direction, timing offsets
 
 ## Actual ingestion outcome
 The original eee_03 archive and ROS bag audit passed (50025355504), with all 1813 stereo pairs associated. See [actual audit results](results/NTU_VIRAL_AUDIT_2026_12_17.md). Original calibration files have been inventoried, not yet semantically validated. New extraction workflow checks their exact original ZIP inventory before inspecting matrices.
+
+## Calibration inspection
+Original seven calibration YAMLs extracted successfully in run 50026616261. See [verified numerical properties and IMU noise ambiguity](results/NTU_VIRAL_CALIBRATION_2026_12_17.md). Do not use the duplicate gyro_std as a verified noise parameter. No timing correction or pose replay has occurred yet.

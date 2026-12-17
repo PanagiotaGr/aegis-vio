@@ -41,6 +41,16 @@ CalibrationLoader.add_constructor('tag:yaml.org,2002:opencv-matrix', matrix)
 def inspect_yaml(raw):
     source = raw.decode('utf-8-sig')
     source = '\n'.join(line for line in source.splitlines() if not line.startswith('%YAML:'))
+    # Inspect the source nodes before normal YAML construction loses duplicates.
+    root = yaml.compose(source, Loader=CalibrationLoader)
+    if not isinstance(root, yaml.MappingNode):
+        raise ValueError('Expected calibration mapping')
+    entries = {}
+    for key, value in root.value:
+        if isinstance(key, yaml.ScalarNode):
+            entries.setdefault(key.value, []).append(
+                value.value if isinstance(value, yaml.ScalarNode) else '<non-scalar>')
+    duplicates = {k: v for k, v in entries.items() if len(v) > 1}
     data = yaml.load(source, Loader=CalibrationLoader)
     if not isinstance(data, dict):
         raise ValueError('Expected calibration mapping')
@@ -66,7 +76,8 @@ def inspect_yaml(raw):
         elif isinstance(value, float) and not np.isfinite(value):
             raise ValueError(f'Nonfinite calibration scalar: {key}')
     visit(data, '')
-    return {'top_level_keys': sorted(map(str, data)), 'matrix_candidates': matrices}
+    return {'top_level_keys': sorted(map(str, data)), 'matrix_candidates': matrices,
+            'duplicate_top_level_keys': duplicates, 'unambiguous_top_level': not duplicates}
 
 
 def extract(archive, output, expected=EXPECTED):

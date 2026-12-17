@@ -5,7 +5,6 @@ import pytest
 
 from research.map_integrity.ntu_viral_calibration import extract, inspect_yaml
 
-
 SAMPLE = b'%YAML:1.0\n---\nT: !!opencv-matrix\n  rows: 4\n  cols: 4\n  dt: d\n  data: [1,0,0,.1,0,1,0,0,0,0,1,0,0,0,0,1]\n'
 
 
@@ -29,3 +28,9 @@ def test_extract_verified_member(tmp_path):
     assert extract(archive, tmp_path/'out', expected)['camera_left.yaml']['bytes'] == len(SAMPLE)
     with pytest.raises(ValueError):
         extract(archive, tmp_path/'bad', {'camera_left.yaml': (1, '00000000')})
+
+
+def test_duplicate_noise_keys_are_preserved():
+    out = inspect_yaml(b'gyro_std: 0.003\ngyro_std: 0.00002\n')
+    assert out['duplicate_top_level_keys'] == {'gyro_std': ['0.003', '0.00002']}
+    assert not out['unambiguous_top_level']
