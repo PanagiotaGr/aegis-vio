@@ -7,6 +7,6 @@ Recorded sensor evidence (not synthetic):
 - [Frozen additional-recording evaluation](FROZEN_SELECTIVE_2026_12_17.md) — run 50009470839.
 - [Causal shadow-policy pilot](ONLINE_INTEGRITY_2026_12_17.md) and [additional recordings](SHADOW_ADDITIONAL_2026_12_17.md) — run 50010678151.
 - [Observed recovery audit](RECOVERY_AUDIT_2026_12_17.md) — retrospective real CSV analysis, not active recovery.
-- OpenVINS retry run 50008869235: real replay completed its playback step, comparison pending at time of writing. No external VIO numerical results yet.
+- [Recovered OpenVINS comparison](OPENVINS_RECOVERED_2026_12_17.md) — run 50008869235, local analysis of real saved trajectories after automation failed at Git metadata capture; retry and divergence diagnosis pending.
 
 Store reports by immutable run ID, source SHA, configuration, commands, dependencies, input provenance, split IDs and failures. Do not commit raw sensor data without checking license. No synthetic evidence for scientific claims. No missing metrics filled with zeros. Separate retrospective, causal shadow, physical closed-loop and oracle-assisted analyses. The five Machine Hall recordings are now examined data; future confirmatory work requires a new frozen split. See [evidence-backed draft](../paper/PREDICTIVE_INTEGRITY.md).

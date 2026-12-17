@@ -12,7 +12,7 @@ RQ1: Do current and recent estimator diagnostics rank short-horizon displacement
 
 ## 2. Related work
 
-SUPER (https://arxiv.org/abs/2512.14189) explicitly studies sensitivity-based uncertainty-aware performance and risk assessment, so predicting degradation alone is not a novelty claim. OpenVINS (https://doi.org/10.1109/ICRA40945.2020.9196524) provides an external VIO reference; comparison is pending. KISS-ICP (https://doi.org/10.1109/LRA.2023.3236571) provides a strong LiDAR-only reference. BundleFusion (https://arxiv.org/abs/1604.01093) demonstrates prior map reintegration. See ../RELATED_WORK.md and ../EXTERNAL_BASELINES.md. A full novelty and method comparison is required before submission.
+SUPER (https://arxiv.org/abs/2512.14189) explicitly studies sensitivity-based uncertainty-aware performance and risk assessment, so predicting degradation alone is not a novelty claim. OpenVINS (https://doi.org/10.1109/ICRA40945.2020.9196524) provides an external VIO reference; a preliminary comparison is available; complete automated validation and failure diagnosis are pending. KISS-ICP (https://doi.org/10.1109/LRA.2023.3236571) provides a strong LiDAR-only reference. BundleFusion (https://arxiv.org/abs/1604.01093) demonstrates prior map reintegration. See ../RELATED_WORK.md and ../EXTERNAL_BASELINES.md. A full novelty and method comparison is required before submission.
 
 ## 3. Method
 
@@ -52,7 +52,7 @@ KITTI actual stereo VO and LiDAR on 60-frame prefixes, not full VIO mapping. KIS
 
 ### 4.5 External VIO
 
-Pending completed and audited OpenVINS outputs. Use common timestamp support and SE(3) aligned metrics, document different initialization. Do not compare aligned external values directly to unaligned internal table. No numerical claim until verified.
+Recovered actual trajectories from the failed automation run (see ../results/OPENVINS_RECOVERED_2026_12_17.md). Local common-timestamp SE(3)-aligned ATE on V1_02: OpenVINS 0.051 m, AEGIS structureless fixed 0.247 m. On MH_04, the specific OpenVINS configuration diverged (aligned ATE 10323.8 m), while AEGIS structureless fixed gave 0.596 m. Report divergence separately, do not claim general superiority. Initialization and calibration differ, and complete automated comparison needs a retry. Do not compare aligned external values directly to unaligned internal table.
 
 ## 5. Limitations and next work
 

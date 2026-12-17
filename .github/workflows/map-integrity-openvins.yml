@@ -80,6 +80,9 @@ jobs:
           test "$(wc -l < "$out/poseimu.tum")" -ge 30
       - name: Compare common timestamps against AEGIS
         run: |
+          # Trust only the Actions checkout, not arbitrary repositories.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          test "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)" = "$GITHUB_SHA"
           out="$PWD/results/openvins/${{ matrix.sequence }}"
           /tmp/aegis-env/bin/python scripts/run_euroc_stereo_inertial.py --sequence datasets/euroc/${{ matrix.sequence }} --skip-pairs 100 --include-structureless --output-dir "$out/aegis"
           for method in fixed adaptive pixel_fixed pixel_adaptive; do
