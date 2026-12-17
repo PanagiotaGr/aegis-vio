@@ -1,0 +1,68 @@
+name: Native moving texture and health-gated SLAM experiment
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/dynamic-visual-observability]
+    paths:
+      - '.github/workflows/native-observability-mapping.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {case: control-1, scene: enriched, gate: 'false'}
+          - {case: control-2, scene: enriched, gate: 'false'}
+          - {case: texture-1, scene: moving-texture, gate: 'false'}
+          - {case: texture-2, scene: moving-texture, gate: 'false'}
+          - {case: map-gate-1, scene: enriched, gate: 'true'}
+          - {case: map-gate-2, scene: enriched, gate: 'true'}
+          - {case: dropout-map-gate, scene: enriched, gate: 'true'}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native ROS 2 Jazzy Gazebo and Nav2
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ros-jazzy-ros-gz ros-jazzy-cv-bridge ros-jazzy-navigation2 ros-jazzy-tf2-ros ros-jazzy-rviz2 ros-jazzy-slam-toolbox ros-jazzy-rosbag2 ros-jazzy-rosbag2-storage-mcap python3-opencv python3-numpy python3-colcon-common-extensions libgl1-mesa-dri libegl1 libegl-mesa0
+      - name: Run independent native mission and evaluate MCAP
+        env:
+          AEGIS_SLAM_HEALTH_GATE: ${{ matrix.gate }}
+          SCENARIO: ${{ matrix.case }}
+          SCENE: ${{ matrix.scene }}
+        timeout-minutes: 15
+        run: |
+          mission=0
+          if [ "$SCENARIO" = dropout-map-gate ]; then
+            export AEGIS_NAV_DROPOUT=true AEGIS_NAV_DROPOUT_START_S=12.0 AEGIS_NAV_DROPOUT_DURATION_S=3.0
+            out=results/slam/vio-vio-true-structureless-enriched-dropout-12.0-3.0-health-gate
+            bash scripts/run_slam_navigation.sh vio true structureless enriched || mission=$?
+          else
+            out="results/dynamic/vio-vio-true-structureless-$SCENE"
+            if [ "$AEGIS_SLAM_HEALTH_GATE" = true ]; then out="$out-health-gate"; fi
+            bash scripts/run_dynamic_navigation.sh vio true structureless "$SCENE" || mission=$?
+          fi
+          source /opt/ros/jazzy/setup.bash
+          export PYTHONPATH="$PWD:${PYTHONPATH:-}"
+          trajectory=0
+          python3 scripts/evaluate_nav_trajectory.py "$out" || trajectory=$?
+          recovery=0
+          if [ "$SCENARIO" = dropout-map-gate ]; then
+            python3 scripts/evaluate_nav_dropout.py "$out" || recovery=$?
+          fi
+          mkdir -p "$out"
+          printf 'mission=%s\ntrajectory=%s\nrecovery=%s\n' "$mission" "$trajectory" "$recovery" | tee "$out/validation_status.txt" >> "$GITHUB_STEP_SUMMARY"
+          test "$mission" = 0 && test "$trajectory" = 0 && test "$recovery" = 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-observability-${{ matrix.case }}
+          path: results/
+          if-no-files-found: error

@@ -1,5 +1,7 @@
 """Select wheel or experimental VIO odometry, never ground truth."""
 import math
+import json
+from aegis_vio.navigation.slam_health_gate import SlamHealthGate
 from aegis_vio.navigation.scan_sync import ScanSync
 
 import rclpy
@@ -10,6 +12,7 @@ from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
+from std_msgs.msg import String
 from tf2_ros import StaticTransformBroadcaster, TransformBroadcaster
 
 
@@ -28,6 +31,11 @@ class Relay(Node):
         self.last_stamp = -1
         self.source = source
         self.sync = ScanSync()
+        self.declare_parameter("slam_health_gate", False)
+        self.health_gate = SlamHealthGate() if (source == "vio" and self.get_parameter("slam_health_gate").value) else None
+        self.health_rejected = 0
+        if self.health_gate is not None:
+            self.create_subscription(String, "/aegis/visual_health", self.on_health, 10)
         self.create_timer(5., self.log_sync)
         self.create_subscription(Odometry, "/wheel/odom" if source == "wheel" else "/aegis/odom", self.odom, qos_profile_sensor_data)
         self.create_subscription(LaserScan, "/scan_raw", self.scan, qos_profile_sensor_data)
@@ -76,8 +84,22 @@ class Relay(Node):
         self.sync.append(stamp, msg)
         self.flush_scans()
 
+    def on_health(self, msg):
+        try:
+            self.health_gate.update(json.loads(msg.data))
+        except (ValueError, TypeError):
+            self.health_gate.reset()
+        self.flush_scans()
+
     def flush_scans(self):
-        for _, msg in self.sync.release(self.last_stamp, self.get_clock().now().nanoseconds):
+        now = self.get_clock().now().nanoseconds
+        limit = self.last_stamp
+        if self.health_gate is not None:
+            limit = min(limit, self.health_gate.state_ns if self.health_gate.state_ns is not None else -1)
+        for stamp, msg in self.sync.release(limit, now):
+            if self.health_gate is not None and not self.health_gate.allows(stamp, now):
+                self.health_rejected += 1
+                continue
             self.slam_scan_pub.publish(msg)
 
     def log_sync(self):
@@ -86,7 +108,7 @@ class Relay(Node):
             self.get_logger().info(
                 f"scan_sync queued={len(self.sync.pending)} forwarded={self.sync.forwarded} "
                 f"dropped={self.sync.dropped} last_odom_ns={self.last_stamp} "
-                f"last_scan_ns={self.sync.latest_scan}")
+                f"last_scan_ns={self.sync.latest_scan} health_rejected={self.health_rejected}")
 
 def main():
     rclpy.init()

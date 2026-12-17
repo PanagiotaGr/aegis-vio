@@ -5,10 +5,11 @@ is changed. The navigation stack never receives this scene geometry.
 """
 from pathlib import Path
 import random
+import math
 import xml.etree.ElementTree as ET
 
 
-def enrich(source, output, seed=37):
+def enrich(source, output, seed=37, moving_texture=False):
     tree = ET.parse(source)
     world = tree.getroot().find("world")
     rng = random.Random(seed)
@@ -51,6 +52,28 @@ def enrich(source, output, seed=37):
     panel("nav_obstacle","x",.182,(-.32,.32),(-.27,.27),8,7)
     panel("nav_obstacle","y",-.352,(-.16,.16),(-.27,.27),4,7)
     panel("nav_obstacle","y",.352,(-.16,.16),(-.27,.27),4,7)
+    if moving_texture:
+        # Experimental visual-only texture on the moving cylinder. It is not
+        # a stationary landmark: moving feature bias is explicitly evaluated.
+        link = world.find("model[@name='crossing_obstacle']/link")
+        if link is None:
+            raise ValueError("Moving texture requires the dynamic world")
+        for i in range(24):
+            angle = 2*math.pi*i/24
+            for j in range(7):
+                z = -.24 + .08*j + rng.uniform(-.008, .008)
+                radius = .202
+                v = ET.SubElement(link, "visual", {"name": f"moving_texture_{i:02}_{j:02}"})
+                ET.SubElement(v, "pose").text = (
+                    f"{radius*math.cos(angle)} {radius*math.sin(angle)} {z} 0 0 {angle}")
+                box = ET.SubElement(ET.SubElement(v, "geometry"), "box")
+                ET.SubElement(box, "size").text = f".002 {rng.uniform(.022,.037)} {rng.uniform(.032,.060)}"
+                material = ET.SubElement(v, "material")
+                shade = rng.choice((.025,.08,.20,.82,.97))
+                color = f"{shade} {shade} {shade} 1"
+                ET.SubElement(material, "ambient").text = color
+                ET.SubElement(material, "diffuse").text = color
+                count += 1
     output=Path(output)
     output.parent.mkdir(parents=True,exist_ok=True)
     tree.write(output,encoding="utf-8",xml_declaration=True)
@@ -63,5 +86,6 @@ if __name__=="__main__":
     p.add_argument("source",type=Path)
     p.add_argument("output",type=Path)
     p.add_argument("--seed",type=int,default=37)
+    p.add_argument("--moving-texture", action="store_true")
     a=p.parse_args()
-    print(f"Added {enrich(a.source,a.output,a.seed)} visual landmarks")
+    print(f"Added {enrich(a.source,a.output,a.seed,a.moving_texture)} visual landmarks")
