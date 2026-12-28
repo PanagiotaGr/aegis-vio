@@ -1,0 +1,30 @@
+name: Dynamic covariance benchmark
+on:
+  push:
+    branches: ['research/estimator-consistency']
+    paths:
+      - '.github/workflows/dynamic-covariance-benchmark.yml'
+      - 'aegis_vio/evaluation/dynamic_covariance_benchmark.py'
+  workflow_dispatch:
+jobs:
+  benchmark:
+    runs-on: ubuntu-22.04
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==1.26.4 scipy==1.13.1
+      - name: Execute twice and verify
+        run: |
+          python -m aegis_vio.evaluation.dynamic_covariance_benchmark > dynamic-covariance.json
+          python -m aegis_vio.evaluation.dynamic_covariance_benchmark > repeat.json
+          cmp dynamic-covariance.json repeat.json
+          cat dynamic-covariance.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dynamic-covariance-results
+          path: dynamic-covariance.json
