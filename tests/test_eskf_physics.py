@@ -290,3 +290,53 @@ def test_stochastic_stationary_imu_bias_walk_consistency():
             mean = float(np.mean(values))
             print(f"stochastic IMU DOF={dof} step={k} mean={mean:.6f} bounds=({lo:.6f}, {hi:.6f})")
             assert lo <= mean <= hi, (dof, k, mean, lo, hi)
+
+
+def test_dynamic_translational_imu_consistency():
+    """Accelerating truth with fixed attitude, noisy IMU and position dropout."""
+    from scipy.stats import chi2
+
+    rng = np.random.default_rng(20261231)
+    n, dt = 200, .02
+    noise = IMUNoise(gyro=.002, accel=.03, gyro_bias=.0005, accel_bias=.005)
+    R = np.eye(3)*.0004
+    nees = {20: [], 40: [], 60: []}
+    nis = {20: [], 60: []}
+    for _ in range(n):
+        p, v, bg, ba = np.zeros((4, 3))
+        ekf = ErrorStateEKF(state=VIOState(covariance=np.eye(15)*1e-10),
+                            noise=noise)
+        for k in range(1, 61):
+            t = (k-.5)*dt
+            a = np.array([.8*np.cos(3*t), .6*np.sin(2*t), .2*np.cos(t)])
+            p += v*dt + .5*a*dt**2
+            v += a*dt
+            ug, vg, ua, va = rng.standard_normal((4, 3))
+            sg, sa = noise.gyro_bias*np.sqrt(dt), noise.accel_bias*np.sqrt(dt)
+            gyro = bg + sg*(.5*ug+vg/np.sqrt(12))
+            gyro += noise.gyro/np.sqrt(dt)*rng.standard_normal(3)
+            accel = a + np.array([0., 0., 9.81]) + ba
+            accel += sa*(.5*ua+va/np.sqrt(12))
+            accel += noise.accel/np.sqrt(dt)*rng.standard_normal(3)
+            ekf.propagate(accel, gyro, dt)
+            bg += sg*ug
+            ba += sa*ua
+            if k % 5 == 0 and (k <= 20 or k > 40):
+                result = ekf.visual_position_update(
+                    p+rng.multivariate_normal(np.zeros(3), R), R)
+                if k in nis:
+                    nis[k].append(result["nis"])
+            if k in nees:
+                s = ekf.state
+                q = s.q_wb
+                vn = np.linalg.norm(q[1:])
+                angle = (-2*np.arctan2(vn, q[0])*q[1:]/vn
+                         if vn > 1e-12 else -2*q[1:])
+                error = np.r_[p-s.p_wb, v-s.v_wb, angle, bg-s.b_g, ba-s.b_a]
+                nees[k].append(float(error @ np.linalg.solve(s.covariance, error)))
+    for dof, groups in ((15, nees), (3, nis)):
+        lo, hi = chi2.ppf([.001, .999], n*dof)/n
+        for k, values in groups.items():
+            mean = float(np.mean(values))
+            print(f"dynamic translation DOF={dof} step={k} mean={mean:.6f} bounds=({lo:.6f}, {hi:.6f})")
+            assert lo <= mean <= hi, (dof, k, mean, lo, hi)
