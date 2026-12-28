@@ -6,6 +6,7 @@ on:
       - '.github/workflows/warehouse-exploration.yml'
       - 'ros2_ws/src/aegis_vio_ros/**'
       - 'tools/warehouse_metrics.py'
+      - 'tools/warehouse_map_accuracy.py'
   workflow_dispatch:
 
 jobs:
