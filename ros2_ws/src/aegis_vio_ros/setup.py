@@ -20,5 +20,6 @@ setup(
         "nav_guard = aegis_vio_ros.nav_guard:main",
         "nav_pilot = aegis_vio_ros.nav_pilot:main",
         "slam_pilot = aegis_vio_ros.slam_pilot:main",
+        "frontier_explorer = aegis_vio_ros.frontier_explorer:main",
     ]},
 )
