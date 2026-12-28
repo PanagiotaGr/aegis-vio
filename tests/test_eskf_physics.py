@@ -57,3 +57,37 @@ def test_bad_timestep_rejected(dt):
 def test_invalid_measurement_covariance_rejected():
     with pytest.raises(ValueError):
         ErrorStateEKF().visual_position_update(np.zeros(3), -np.eye(3))
+
+
+# Regression tests for invalid estimator state and atomic correction.
+def test_state_rejects_nonfinite_inputs():
+    import pytest
+    from aegis_vio.core.state import VIOState, normalize_quaternion
+    for value in (np.nan, np.inf, -np.inf):
+        with pytest.raises(ValueError):
+            normalize_quaternion([1., value, 0., 0.])
+        with pytest.raises(ValueError):
+            VIOState(p_wb=[value, 0., 0.])
+        with pytest.raises(ValueError):
+            VIOState(covariance=np.eye(15) * value)
+
+
+def test_quaternion_normalization_large_finite_values():
+    from aegis_vio.core.state import normalize_quaternion
+    np.testing.assert_allclose(normalize_quaternion([1e308, 1e308, 0., 0.]),
+                               [2**-0.5, 2**-0.5, 0., 0.])
+
+
+def test_invalid_error_injection_is_atomic():
+    import pytest
+    from aegis_vio.core.state import VIOState
+    state = VIOState()
+    dx = np.ones(15)
+    dx[7] = np.nan
+    with pytest.raises(ValueError):
+        state.inject_error(dx)
+    np.testing.assert_array_equal(state.p_wb, np.zeros(3))
+    np.testing.assert_array_equal(state.v_wb, np.zeros(3))
+    np.testing.assert_array_equal(state.q_wb, [1., 0., 0., 0.])
+    np.testing.assert_array_equal(state.b_g, np.zeros(3))
+    np.testing.assert_array_equal(state.b_a, np.zeros(3))

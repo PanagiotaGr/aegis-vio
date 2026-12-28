@@ -9,10 +9,16 @@ import numpy as np
 def normalize_quaternion(q: np.ndarray) -> np.ndarray:
     """Return a unit quaternion in [w, x, y, z] order."""
     q = np.asarray(q, dtype=float).reshape(4)
-    n = np.linalg.norm(q)
-    if n < 1e-12:
+    if not np.all(np.isfinite(q)):
+        raise ValueError("Quaternion must be finite")
+    scale = np.max(np.abs(q))
+    if scale == 0:
         raise ValueError("Cannot normalize near-zero quaternion")
-    q = q / n
+    scaled = q / scale
+    n = np.linalg.norm(scaled)
+    if scale < 1e-12 / n:
+        raise ValueError("Cannot normalize near-zero quaternion")
+    q = scaled / n
     if q[0] < 0:
         q = -q
     return q
@@ -67,6 +73,10 @@ class VIOState:
         self.b_g = np.asarray(self.b_g, dtype=float).reshape(3)
         self.b_a = np.asarray(self.b_a, dtype=float).reshape(3)
         self.covariance = np.asarray(self.covariance, dtype=float).reshape(15, 15)
+        if not all(np.isfinite(x).all() for x in (
+            self.p_wb, self.v_wb, self.b_g, self.b_a, self.covariance
+        )):
+            raise ValueError("State and covariance must be finite")
         self.covariance = 0.5 * (self.covariance + self.covariance.T)
 
     @property
@@ -77,8 +87,14 @@ class VIOState:
     def inject_error(self, dx: np.ndarray) -> None:
         """Inject a 15D error-state correction into the nominal state."""
         dx = np.asarray(dx, dtype=float).reshape(15)
-        self.p_wb += dx[0:3]
-        self.v_wb += dx[3:6]
-        self.q_wb = quaternion_multiply(self.q_wb, small_angle_quaternion(dx[6:9]))
-        self.b_g += dx[9:12]
-        self.b_a += dx[12:15]
+        if not np.isfinite(dx).all():
+            raise ValueError("Error-state correction must be finite")
+        p = self.p_wb + dx[0:3]
+        v = self.v_wb + dx[3:6]
+        q = quaternion_multiply(self.q_wb, small_angle_quaternion(dx[6:9]))
+        bg = self.b_g + dx[9:12]
+        ba = self.b_a + dx[12:15]
+        if not all(np.isfinite(x).all() for x in (p, v, q, bg, ba)):
+            raise ValueError("Corrected state must be finite")
+        self.p_wb, self.v_wb, self.q_wb = p, v, q
+        self.b_g, self.b_a = bg, ba
