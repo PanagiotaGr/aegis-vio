@@ -9,7 +9,7 @@ from rclpy.action import ActionClient
 from rclpy.qos import QoSProfile, DurabilityPolicy, ReliabilityPolicy
 from nav_msgs.msg import OccupancyGrid
 from nav2_msgs.action import NavigateToPose
-from std_msgs.msg import Float32
+from std_msgs.msg import Float64
 from tf2_ros import Buffer, TransformListener
 
 
@@ -19,7 +19,7 @@ class Explorer(Node):
         self.grid = None
         self.busy = False
         self.risk = 1.
-        self.risk_time = 0.
+        self.risk_time = -float("inf")
         self.blacklist = []
         self.tf = Buffer()
         self.listener = TransformListener(self.tf, self)
@@ -27,7 +27,7 @@ class Explorer(Node):
         qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
                          reliability=ReliabilityPolicy.RELIABLE)
         self.create_subscription(OccupancyGrid, "/map", self.map_callback, qos)
-        self.create_subscription(Float32, "/aegis/risk", self.risk_callback, 10)
+        self.create_subscription(Float64, "/aegis/risk", self.risk_callback, 10)
         self.create_timer(2., self.tick)
 
     def map_callback(self, msg):
