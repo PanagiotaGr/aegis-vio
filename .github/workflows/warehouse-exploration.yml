@@ -29,28 +29,49 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1 QT_X11_NO_MITSHM=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
           export DISPLAY=:99
           mkdir -p results/warehouse
-          Xvfb :99 -screen 0 1280x720x24 -ac +extension GLX +render -noreset >results/warehouse/xvfb.log 2>&1 &
+
+          Xvfb :99 -screen 0 1280x720x24 -ac +extension GLX +render -noreset             >results/warehouse/xvfb.log 2>&1 &
           xvfb_pid=$!
-          trap 'kill -INT "$xvfb_pid" 2>/dev/null || true' EXIT
+
+          stop_group() {
+            local pid="${1:-}"
+            test -n "$pid" || return 0
+            kill -INT -- "-$pid" 2>/dev/null || true
+            sleep 1
+            kill -TERM -- "-$pid" 2>/dev/null || true
+            sleep 1
+            kill -KILL -- "-$pid" 2>/dev/null || true
+          }
+
+          cleanup() {
+            set +e
+            stop_group "${recorder:-}"
+            stop_group "${launcher:-}"
+            stop_group "${video_pid:-}"
+            kill -TERM "$xvfb_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
           cd ros2_ws
           colcon build --packages-select aegis_vio_ros
           source install/setup.bash
           cd ..
-          ffmpeg -y -loglevel warning -video_size 1280x720 -framerate 10 -f x11grab -i :99.0 results/warehouse/warehouse.mp4 >results/warehouse/ffmpeg.log 2>&1 &
+
+          setsid ffmpeg -y -loglevel warning -video_size 1280x720 -framerate 10             -f x11grab -i :99.0 results/warehouse/warehouse.mp4             >results/warehouse/ffmpeg.log 2>&1 &
           video_pid=$!
-          ros2 launch aegis_vio_ros dynamic_slam_lab.launch.py             odom_source:=vio require_vio:=true backend:=structureless             gui:=true rviz:=true             world:="$PWD/ros2_ws/src/aegis_vio_ros/worlds/aegis_warehouse.sdf"             >results/warehouse/launch.log 2>&1 &
+
+          setsid ros2 launch aegis_vio_ros dynamic_slam_lab.launch.py             odom_source:=vio require_vio:=true backend:=structureless             gui:=true rviz:=true             world:="$PWD/ros2_ws/src/aegis_vio_ros/worlds/aegis_warehouse.sdf"             >results/warehouse/launch.log 2>&1 &
           launcher=$!
-          ros2 bag record -s mcap -o results/warehouse/bag             /map /tf /tf_static /aegis/odom /ground_truth/odom /scan             /aegis/risk /aegis/nav_guard_diagnostics /cmd_vel             >results/warehouse/bag.log 2>&1 &
+
+          setsid ros2 bag record -s mcap -o results/warehouse/bag             /map /tf /tf_static /aegis/odom /ground_truth/odom /scan             /aegis/risk /aegis/nav_guard_diagnostics /cmd_vel             >results/warehouse/bag.log 2>&1 &
           recorder=$!
-          timeout -s INT 240 ros2 run aegis_vio_ros frontier_explorer             --ros-args -p use_sim_time:=true             >results/warehouse/explorer.log 2>&1 || test "$?" = 124
-          timeout 30 ros2 run nav2_map_server map_saver_cli             -f results/warehouse/map --ros-args -p use_sim_time:=true             >results/warehouse/map_saver.log 2>&1
+
+          timeout -k 10s -s INT 240 ros2 run aegis_vio_ros frontier_explorer             --ros-args -p use_sim_time:=true             >results/warehouse/explorer.log 2>&1 || test "$?" = 124
+
+          timeout -k 10s 30 ros2 run nav2_map_server map_saver_cli             -f results/warehouse/map --ros-args -p use_sim_time:=true             >results/warehouse/map_saver.log 2>&1
+
           python3 tools/warehouse_metrics.py results/warehouse/map.pgm             --output results/warehouse/metrics.json
-          kill -INT "$recorder" 2>/dev/null || true
-          wait "$recorder" || true
-          kill -INT "$launcher" 2>/dev/null || true
-          kill -INT "$video_pid" 2>/dev/null || true
-          wait "$launcher" || true
-          wait "$video_pid" || true
+
           test -s results/warehouse/map.yaml
           test -s results/warehouse/map.pgm
           test -s results/warehouse/metrics.json
