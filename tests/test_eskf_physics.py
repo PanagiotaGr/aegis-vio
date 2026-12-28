@@ -340,3 +340,56 @@ def test_dynamic_translational_imu_consistency():
             mean = float(np.mean(values))
             print(f"dynamic translation DOF={dof} step={k} mean={mean:.6f} bounds=({lo:.6f}, {hi:.6f})")
             assert lo <= mean <= hi, (dof, k, mean, lo, hi)
+
+
+def test_dynamic_se3_imu_consistency():
+    """Simultaneous translation and rotation with noisy IMU and bias walks."""
+    from scipy.spatial.transform import Rotation
+    from scipy.stats import chi2
+
+    rng = np.random.default_rng(20270101)
+    n, dt = 200, .02
+    noise = IMUNoise(gyro=.002, accel=.03, gyro_bias=.0005, accel_bias=.005)
+    R = np.eye(3)*.0004
+    nees = {20: [], 40: [], 60: []}
+    nis = {20: [], 60: []}
+    for _ in range(n):
+        p, v, bg, ba = np.zeros((4, 3))
+        attitude = Rotation.identity()
+        ekf = ErrorStateEKF(state=VIOState(covariance=np.eye(15)*1e-10),
+                            noise=noise)
+        for k in range(1, 61):
+            t = (k-.5)*dt
+            a = np.array([.8*np.cos(3*t), .6*np.sin(2*t), .2*np.cos(t)])
+            w = np.array([.3*np.cos(t), .25*np.sin(2*t), .5])
+            midpoint = attitude * Rotation.from_rotvec(w*dt/2)
+            specific_force = midpoint.inv().apply(a + [0., 0., 9.81])
+            p += v*dt + .5*a*dt**2
+            v += a*dt
+            attitude = attitude * Rotation.from_rotvec(w*dt)
+            ug, vg, ua, va = rng.standard_normal((4, 3))
+            sg, sa = noise.gyro_bias*np.sqrt(dt), noise.accel_bias*np.sqrt(dt)
+            gyro = w + bg + sg*(.5*ug+vg/np.sqrt(12))
+            gyro += noise.gyro/np.sqrt(dt)*rng.standard_normal(3)
+            accel = specific_force + ba + sa*(.5*ua+va/np.sqrt(12))
+            accel += noise.accel/np.sqrt(dt)*rng.standard_normal(3)
+            ekf.propagate(accel, gyro, dt)
+            bg += sg*ug
+            ba += sa*ua
+            if k % 5 == 0 and (k <= 20 or k > 40):
+                result = ekf.visual_position_update(
+                    p+rng.multivariate_normal(np.zeros(3), R), R)
+                if k in nis:
+                    nis[k].append(result["nis"])
+            if k in nees:
+                s = ekf.state
+                estimate = Rotation.from_quat(np.r_[s.q_wb[1:], s.q_wb[0]])
+                angle = (estimate.inv()*attitude).as_rotvec()
+                error = np.r_[p-s.p_wb, v-s.v_wb, angle, bg-s.b_g, ba-s.b_a]
+                nees[k].append(float(error @ np.linalg.solve(s.covariance, error)))
+    for dof, groups in ((15, nees), (3, nis)):
+        lo, hi = chi2.ppf([.001, .999], n*dof)/n
+        for k, values in groups.items():
+            mean = float(np.mean(values))
+            print(f"SE3 DOF={dof} step={k} mean={mean:.6f} bounds=({lo:.6f}, {hi:.6f})")
+            assert lo <= mean <= hi, (dof, k, mean, lo, hi)
