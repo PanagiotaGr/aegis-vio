@@ -32,12 +32,24 @@ jobs:
 
           Xvfb :99 -screen 0 1280x720x24 -ac +extension GLX +render -noreset             >results/warehouse/xvfb.log 2>&1 &
           xvfb_pid=$!
+          sleep 2
 
           stop_group() {
             local pid="${1:-}"
             test -n "$pid" || return 0
-            kill -INT -- "-$pid" 2>/dev/null || true
+            kill -TERM -- "-$pid" 2>/dev/null || true
             sleep 1
+            kill -KILL -- "-$pid" 2>/dev/null || true
+          }
+
+          stop_gracefully() {
+            local pid="${1:-}"
+            test -n "$pid" || return 0
+            kill -INT -- "-$pid" 2>/dev/null || true
+            for _ in {1..10}; do
+              kill -0 "$pid" 2>/dev/null || return 0
+              sleep 1
+            done
             kill -TERM -- "-$pid" 2>/dev/null || true
             sleep 1
             kill -KILL -- "-$pid" 2>/dev/null || true
@@ -45,8 +57,8 @@ jobs:
 
           cleanup() {
             set +e
-            stop_group "${recorder:-}"
             stop_group "${launcher:-}"
+            stop_group "${recorder:-}"
             stop_group "${video_pid:-}"
             kill -TERM "$xvfb_pid" 2>/dev/null || true
           }
@@ -72,11 +84,17 @@ jobs:
 
           python3 tools/warehouse_metrics.py results/warehouse/map.pgm             --output results/warehouse/metrics.json
 
+          stop_gracefully "$recorder"
+          stop_group "$launcher"
+          stop_gracefully "$video_pid"
+          kill -TERM "$xvfb_pid" 2>/dev/null || true
+
           test -s results/warehouse/map.yaml
           test -s results/warehouse/map.pgm
           test -s results/warehouse/metrics.json
           test -s results/warehouse/bag/metadata.yaml
           test -s results/warehouse/warehouse.mp4
+          ffprobe -v error -show_entries format=duration             -of default=noprint_wrappers=1:nokey=1 results/warehouse/warehouse.mp4
       - uses: actions/upload-artifact@v4
         if: always()
         with:
