@@ -70,8 +70,10 @@ def test_state_rejects_nonfinite_inputs():
             normalize_quaternion([1., value, 0., 0.])
         with pytest.raises(ValueError):
             VIOState(p_wb=[value, 0., 0.])
+        covariance = np.eye(15)
+        covariance[0, 0] = value
         with pytest.raises(ValueError):
-            VIOState(covariance=np.eye(15) * value)
+            VIOState(covariance=covariance)
 
 
 def test_quaternion_normalization_large_finite_values():
@@ -159,3 +161,30 @@ def test_structureless_factor_has_four_gauge_null_directions():
     G[18:21, 3] = rotation_matrix(clone.q_wb).T @ z
     np.testing.assert_allclose(H @ G, 0., atol=1e-9)
     np.testing.assert_allclose(residual, 0., atol=1e-12)
+
+
+def test_monte_carlo_position_nis_nees():
+    """Independent one-step Gaussian position updates with known truth."""
+    from scipy.stats import chi2
+
+    rng = np.random.default_rng(20261228)
+    n = 1000
+    P = np.diag([.04, .09, .16])
+    R = np.diag([.01, .02, .03])
+    nis, nees = [], []
+    for _ in range(n):
+        truth = rng.multivariate_normal(np.zeros(3), P)
+        measurement = truth + rng.multivariate_normal(np.zeros(3), R)
+        covariance = np.eye(15) * .001
+        covariance[:3, :3] = P
+        ekf = ErrorStateEKF(state=VIOState(covariance=covariance))
+        result = ekf.visual_position_update(measurement, R)
+        error = truth - ekf.state.p_wb
+        nis.append(result["nis"])
+        nees.append(float(error @ np.linalg.solve(
+            ekf.state.covariance[:3, :3], error)))
+    # Bonferroni-adjusted simultaneous 99% acceptance for two statistics.
+    lo, hi = chi2.ppf([.0025, .9975], 3*n) / n
+    for name, samples in (("NIS", nis), ("position NEES", nees)):
+        mean = float(np.mean(samples))
+        assert lo <= mean <= hi, (name, mean, lo, hi)
