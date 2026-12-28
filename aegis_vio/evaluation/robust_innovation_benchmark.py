@@ -9,6 +9,19 @@ from aegis_vio.core.state import VIOState
 from aegis_vio.estimation.ekf import ErrorStateEKF, IMUNoise
 
 
+def whiteness_pvalue(values, lag=3):
+    """Approximate componentwise Ljung-Box p-values, observation-index lags."""
+    x = np.asarray(values)
+    x = x-x.mean(axis=0)
+    n = len(x)
+    denominator = np.maximum(np.sum(x*x, axis=0), 1e-12)
+    q = np.zeros(3)
+    for k in range(1, lag+1):
+        rho = np.sum(x[k:]*x[:-k], axis=0)/denominator
+        q += rho*rho/(n-k)
+    return chi2.sf(n*(n+2)*q, lag)
+
+
 def benchmark(n=200, bootstrap=2000, domain="gaussian"):
     cal = np.random.default_rng(20270104)
     q = cal.uniform(0, 1, 2000)
@@ -28,6 +41,7 @@ def benchmark(n=200, bootstrap=2000, domain="gaussian"):
         rows = [[] for name in names]
         previous = rng.normal(size=3)
         histories = [[] for name in names]
+        diagnostics = [[] for name in names]
         for k in range(1, 101):
             t = (k-.5)*dt
             a = np.array([.8*np.cos(3*t), .6*np.sin(2*t), .2*np.cos(t)])
@@ -57,7 +71,7 @@ def benchmark(n=200, bootstrap=2000, domain="gaussian"):
                 previous = .8*previous+.6*innovation
                 innovation = previous
             z = p+.1*np.sqrt(1+8*(1-quality))*innovation
-            for name, ekf, row, history in zip(names, filters, rows, histories):
+            for name, ekf, row, history, diagnostic in zip(names, filters, rows, histories, diagnostics):
                 alpha = 1 if name == "fixed" else (1+slope/2 if name == "fixed_calibrated" else 1+slope*(1-quality))
                 r = .01*alpha
                 raw = (z-ekf.state.p_wb)/np.sqrt(r)
@@ -77,6 +91,7 @@ def benchmark(n=200, bootstrap=2000, domain="gaussian"):
                 delta = corrected-ekf.state.p_wb
                 s = ekf.state.covariance[:3, :3]+np.eye(3)*r
                 pre_nis = float(delta@np.linalg.solve(s, delta))
+                diagnostic.append(np.linalg.solve(np.linalg.cholesky(s), delta))
                 inflation = max(1., pre_nis/7.8147279) if name in ("robust", "combined") else 1.
                 nis = ekf.visual_position_update(corrected, np.eye(3)*r*inflation)["nis"]
                 history.append(raw)
@@ -85,14 +100,15 @@ def benchmark(n=200, bootstrap=2000, domain="gaussian"):
                 cov = ekf.state.covariance[:3, :3]
                 nees = float(e@np.linalg.solve(cov, e))
                 row.append([e@e, nis, nees, nees <= chi2.ppf(.95, 3), np.trace(cov), pre_nis])
-        for name, row in zip(names, rows):
-            metrics[name].append(np.mean(row, axis=0))
+        for name, row, diagnostic in zip(names, rows, diagnostics):
+            rejection = np.any(whiteness_pvalue(diagnostic) < .05/3)
+            metrics[name].append(np.r_[np.mean(row, axis=0), float(rejection)])
     arrays = {name: np.asarray(rows) for name, rows in metrics.items()}
     result = {}
     for name, arr in arrays.items():
         m = arr.mean(axis=0)
         result[name] = dict(rmse=float(np.sqrt(m[0])), nis=float(m[1]),
-                            nees=float(m[2]), coverage95=float(m[3]), trace=float(m[4]), pre_robust_nis=float(m[5]))
+                            nees=float(m[2]), coverage95=float(m[3]), trace=float(m[4]), pre_robust_nis=float(m[5]), whiteness_rejection_rate=float(m[6]))
     rng = np.random.default_rng(20270106)
     idx = rng.integers(0, n, size=(bootstrap, n))
     intervals = {}
