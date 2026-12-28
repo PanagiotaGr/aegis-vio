@@ -91,3 +91,26 @@ def test_invalid_error_injection_is_atomic():
     np.testing.assert_array_equal(state.q_wb, [1., 0., 0., 0.])
     np.testing.assert_array_equal(state.b_g, np.zeros(3))
     np.testing.assert_array_equal(state.b_a, np.zeros(3))
+
+
+@pytest.mark.parametrize("dt", [0.001, 0.1, 1.0])
+def test_van_loan_integrated_white_acceleration(dt):
+    from aegis_vio.estimation.ekf import discretize_van_loan
+    A = np.array([[0., 1.], [0., 0.]])
+    L = np.array([[0.], [1.]])
+    F, Q = discretize_van_loan(A, L, np.array([[2.]]), dt)
+    np.testing.assert_allclose(F, [[1., dt], [0., 1.]], atol=1e-14)
+    np.testing.assert_allclose(Q, 2*np.array([[dt**3/3, dt**2/2],
+                                            [dt**2/2, dt]]), atol=1e-14)
+    assert np.linalg.eigvalsh(Q).min() >= 0
+
+
+def test_covariance_stabilization_reports_material_violation():
+    with pytest.warns(RuntimeWarning, match="Covariance PSD violation"):
+        P = ErrorStateEKF._stabilize_covariance(np.diag([-0.01, 1.]))
+    assert np.linalg.eigvalsh(P).min() >= 0
+
+
+def test_covariance_stabilization_rejects_nonfinite():
+    with pytest.raises(ValueError, match="finite"):
+        ErrorStateEKF._stabilize_covariance(np.array([[np.nan]]))
