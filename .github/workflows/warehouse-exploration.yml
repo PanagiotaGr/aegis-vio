@@ -83,6 +83,7 @@ jobs:
           timeout -k 10s 30 ros2 run nav2_map_server map_saver_cli             -f results/warehouse/map --ros-args -p use_sim_time:=true             >results/warehouse/map_saver.log 2>&1
 
           python3 tools/warehouse_metrics.py results/warehouse/map.pgm             --output results/warehouse/metrics.json
+          python3 tools/warehouse_map_accuracy.py             --sdf ros2_ws/src/aegis_vio_ros/worlds/aegis_warehouse.sdf             --map-yaml results/warehouse/map.yaml             --pgm results/warehouse/map.pgm             --output results/warehouse/accuracy.json
 
           stop_gracefully "$recorder"
           stop_group "$launcher"
