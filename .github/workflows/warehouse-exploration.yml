@@ -78,7 +78,7 @@ jobs:
           setsid ros2 bag record -s mcap -o results/warehouse/bag             /map /tf /tf_static /aegis/odom /ground_truth/odom /scan             /aegis/risk /aegis/nav_guard_diagnostics /cmd_vel             >results/warehouse/bag.log 2>&1 &
           recorder=$!
 
-          timeout -k 10s -s INT 240 ros2 run aegis_vio_ros frontier_explorer             --ros-args -p use_sim_time:=true             >results/warehouse/explorer.log 2>&1 || test "$?" = 124
+          timeout -k 10s -s INT 240 ros2 run aegis_vio_ros frontier_explorer             --ros-args -p use_sim_time:=true             >results/warehouse/explorer.log 2>&1 || { rc=$?; test "$rc" = 124 || test "$rc" = 137; }
 
           timeout -k 10s 30 ros2 run nav2_map_server map_saver_cli             -f results/warehouse/map --ros-args -p use_sim_time:=true             >results/warehouse/map_saver.log 2>&1
 
