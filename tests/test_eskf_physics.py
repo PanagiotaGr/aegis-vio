@@ -114,3 +114,56 @@ def test_covariance_stabilization_reports_material_violation():
 def test_covariance_stabilization_rejects_nonfinite():
     with pytest.raises(ValueError, match="finite"):
         ErrorStateEKF._stabilize_covariance(np.array([[np.nan]]))
+
+
+def _geometry():
+    clone = VIOState(p_wb=[.1, -.2, .3],
+                     q_wb=small_angle_quaternion([.1, -.15, .2]))
+    current = VIOState(p_wb=[.4, -.1, .35],
+                       q_wb=small_angle_quaternion([.12, -.1, .25]))
+    left = np.eye(4)
+    left[:3, 3] = [.03, -.02, .01]
+    right = left.copy()
+    right[0, 3] += .12
+    return current, clone, np.array([.6, .2, 4.]), [420., 415., 320., 240.], left, right
+
+
+def test_reprojection_right_error_jacobian():
+    from copy import deepcopy
+    from aegis_vio.estimation.reprojection import projection
+    from aegis_vio.estimation.ekf import rotation_matrix
+    current, _, point, K, left, _ = _geometry()
+    left[:3, :3] = rotation_matrix(small_angle_quaternion([.05, .1, -.08]))
+    _, H = projection(current, point, K, left)
+    numeric = np.zeros_like(H)
+    eps = 1e-6
+    for j in range(15):
+        dx = np.eye(15)[j] * eps
+        plus, minus = deepcopy(current), deepcopy(current)
+        plus.inject_error(dx)
+        minus.inject_error(-dx)
+        numeric[:, j] = (projection(plus, point, K, left)[0]
+                         - projection(minus, point, K, left)[0]) / (2*eps)
+    np.testing.assert_allclose(H, numeric, atol=1e-6, rtol=1e-6)
+
+
+def test_structureless_factor_has_four_gauge_null_directions():
+    from aegis_vio.estimation.structureless import nullspace_factor
+    from aegis_vio.estimation.reprojection import projection
+    from aegis_vio.estimation.ekf import rotation_matrix
+    current, clone, point, K, left, right = _geometry()
+    transforms = (left, right, left)
+    pixels = np.array([projection(s, point, K, T)[0]
+                       for s, T in zip((clone, clone, current), transforms)])
+    H, residual = nullspace_factor(current, clone, point, pixels,
+                                   (K, K, K), transforms)
+    G = np.zeros((21, 4))
+    G[:3, :3] = G[15:18, :3] = np.eye(3)
+    z = np.array([0., 0., 1.])
+    G[:3, 3] = np.cross(z, current.p_wb)
+    G[3:6, 3] = np.cross(z, current.v_wb)
+    G[6:9, 3] = rotation_matrix(current.q_wb).T @ z
+    G[15:18, 3] = np.cross(z, clone.p_wb)
+    G[18:21, 3] = rotation_matrix(clone.q_wb).T @ z
+    np.testing.assert_allclose(H @ G, 0., atol=1e-9)
+    np.testing.assert_allclose(residual, 0., atol=1e-12)
