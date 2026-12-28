@@ -188,3 +188,52 @@ def test_monte_carlo_position_nis_nees():
     for name, samples in (("NIS", nis), ("position NEES", nees)):
         mean = float(np.mean(samples))
         assert lo <= mean <= hi, (name, mean, lo, hi)
+
+
+def test_multistep_position_consistency_with_dropout():
+    """Matched linear p/v submodel; independent trials at fixed checkpoints."""
+    from scipy.stats import chi2
+
+    rng = np.random.default_rng(20261229)
+    n, dt = 200, .1
+    R = np.eye(3) * .01
+    P0 = np.eye(6) * .02
+    F = np.eye(6)
+    F[:3, 3:] = dt * np.eye(3)
+    # Zero process noise isolates propagation and measurement consistency.
+    checkpoints = (5, 15, 20)
+    nees = {k: [] for k in checkpoints}
+    nis = {k: [] for k in (5, 20)}
+    traces = []
+    for _ in range(n):
+        truth = rng.multivariate_normal(np.zeros(6), P0)
+        P = np.eye(15) * 1e-10
+        P[:6, :6] = P0
+        ekf = ErrorStateEKF(state=VIOState(covariance=P),
+                            gravity=np.zeros(3), noise=IMUNoise(0, 0, 0, 0))
+        trace = []
+        for k in range(1, 21):
+            truth = F @ truth
+            ekf.propagate(np.zeros(3), np.zeros(3), dt)
+            if k <= 5 or k > 15:
+                result = ekf.visual_position_update(
+                    truth[:3] + rng.multivariate_normal(np.zeros(3), R), R)
+                if k in nis:
+                    nis[k].append(result["nis"])
+            if k in checkpoints:
+                error = truth - np.r_[ekf.state.p_wb, ekf.state.v_wb]
+                cov = ekf.state.covariance[:6, :6]
+                nees[k].append(float(error @ np.linalg.solve(cov, error)))
+                trace.append(float(np.trace(cov[:3, :3])))
+        traces.append(trace)
+    # Five checkpoint statistics; simultaneous family-wise 99% interval.
+    for dof, groups in ((6, nees), (3, nis)):
+        lo, hi = chi2.ppf([.001, .999], n*dof) / n
+        for k, values in groups.items():
+            mean = float(np.mean(values))
+            print(f"DOF={dof} step={k} mean={mean:.6f} bounds=({lo:.6f}, {hi:.6f})")
+            assert lo <= mean <= hi, (dof, k, mean, lo, hi)
+    nominal, dropout, recovery = np.mean(traces, axis=0)
+    print(f"Position covariance trace: {nominal:.6f}, {dropout:.6f}, {recovery:.6f}")
+    assert dropout > nominal
+    assert recovery < dropout
