@@ -1,9 +1,13 @@
 """Physical and numerical regression checks for the research ESKF."""
+from copy import deepcopy
+
 import numpy as np
 import pytest
 
-from aegis_vio.core.state import VIOState, small_angle_quaternion
-from aegis_vio.estimation.ekf import ErrorStateEKF, IMUNoise
+from aegis_vio.core.state import VIOState, normalize_quaternion, small_angle_quaternion
+from aegis_vio.estimation.ekf import ErrorStateEKF, IMUNoise, discretize_van_loan, rotation_matrix
+from aegis_vio.estimation.reprojection import projection
+from aegis_vio.estimation.structureless import nullspace_factor
 from aegis_vio.uncertainty.metrics import is_psd
 
 
@@ -61,8 +65,6 @@ def test_invalid_measurement_covariance_rejected():
 
 # Regression tests for invalid estimator state and atomic correction.
 def test_state_rejects_nonfinite_inputs():
-    import pytest
-    from aegis_vio.core.state import VIOState, normalize_quaternion
     for value in (np.nan, np.inf, -np.inf):
         with pytest.raises(ValueError):
             normalize_quaternion([1., value, 0., 0.])
@@ -73,14 +75,11 @@ def test_state_rejects_nonfinite_inputs():
 
 
 def test_quaternion_normalization_large_finite_values():
-    from aegis_vio.core.state import normalize_quaternion
     np.testing.assert_allclose(normalize_quaternion([1e308, 1e308, 0., 0.]),
                                [2**-0.5, 2**-0.5, 0., 0.])
 
 
 def test_invalid_error_injection_is_atomic():
-    import pytest
-    from aegis_vio.core.state import VIOState
     state = VIOState()
     dx = np.ones(15)
     dx[7] = np.nan
@@ -95,7 +94,6 @@ def test_invalid_error_injection_is_atomic():
 
 @pytest.mark.parametrize("dt", [0.001, 0.1, 1.0])
 def test_van_loan_integrated_white_acceleration(dt):
-    from aegis_vio.estimation.ekf import discretize_van_loan
     A = np.array([[0., 1.], [0., 0.]])
     L = np.array([[0.], [1.]])
     F, Q = discretize_van_loan(A, L, np.array([[2.]]), dt)
@@ -129,9 +127,6 @@ def _geometry():
 
 
 def test_reprojection_right_error_jacobian():
-    from copy import deepcopy
-    from aegis_vio.estimation.reprojection import projection
-    from aegis_vio.estimation.ekf import rotation_matrix
     current, _, point, K, left, _ = _geometry()
     left[:3, :3] = rotation_matrix(small_angle_quaternion([.05, .1, -.08]))
     _, H = projection(current, point, K, left)
@@ -148,9 +143,6 @@ def test_reprojection_right_error_jacobian():
 
 
 def test_structureless_factor_has_four_gauge_null_directions():
-    from aegis_vio.estimation.structureless import nullspace_factor
-    from aegis_vio.estimation.reprojection import projection
-    from aegis_vio.estimation.ekf import rotation_matrix
     current, clone, point, K, left, right = _geometry()
     transforms = (left, right, left)
     pixels = np.array([projection(s, point, K, T)[0]
