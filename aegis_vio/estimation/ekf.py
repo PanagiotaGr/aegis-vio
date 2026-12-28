@@ -4,6 +4,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+import warnings
+from scipy.linalg import expm
 
 from aegis_vio.core.state import VIOState, quaternion_multiply, small_angle_quaternion
 
@@ -18,6 +20,21 @@ def rotation_matrix(q: np.ndarray) -> np.ndarray:
     w, x, y, z = q
     v = np.array([x, y, z])
     return np.eye(3) + 2 * w * skew(v) + 2 * skew(v) @ skew(v)
+
+
+def discretize_van_loan(A, L, Qc, dt):
+    """Reference discretization for a frozen continuous-time linear model."""
+    A, L, Qc = (np.asarray(x, dtype=float) for x in (A, L, Qc))
+    if not np.isfinite(dt) or dt <= 0:
+        raise ValueError("dt must be finite and positive")
+    if not all(np.isfinite(x).all() for x in (A, L, Qc)):
+        raise ValueError("Discretization inputs must be finite")
+    n = A.shape[0]
+    W = L @ Qc @ L.T
+    E = expm(np.block([[A, W], [np.zeros((n, n)), -A.T]]) * dt)
+    F = E[:n, :n]
+    Qd = E[:n, n:] @ F.T
+    return F, 0.5 * (Qd + Qd.T)
 
 
 @dataclass
@@ -120,6 +137,17 @@ class ErrorStateEKF:
 
     @staticmethod
     def _stabilize_covariance(P: np.ndarray) -> np.ndarray:
+        if not np.isfinite(P).all():
+            raise ValueError("Covariance must be finite")
         P = 0.5 * (P + P.T)
-        jitter = max(0.0, 1e-10 - float(np.min(np.linalg.eigvalsh(P))))
+        eigenvalues = np.linalg.eigvalsh(P)
+        minimum = float(eigenvalues[0])
+        scale = max(1.0, float(np.max(np.abs(eigenvalues))))
+        if minimum < -1e-10 * scale:
+            warnings.warn(
+                f"Covariance PSD violation: min eigenvalue={minimum:.6e}; "
+                f"diagonal correction={1e-10 - minimum:.6e}",
+                RuntimeWarning, stacklevel=2,
+            )
+        jitter = max(0.0, 1e-10 - minimum)
         return P + np.eye(P.shape[0]) * jitter
