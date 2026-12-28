@@ -1,0 +1,28 @@
+name: Domain shift benchmark
+on:
+  push:
+    branches: ['research/estimator-consistency']
+    paths:
+      - '.github/workflows/domain-shift-benchmark.yml'
+      - 'aegis_vio/evaluation/domain_shift_benchmark.py'
+jobs:
+  benchmark:
+    runs-on: ubuntu-22.04
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy==1.26.4 scipy==1.13.1
+      - run: |
+          python -m aegis_vio.evaluation.domain_shift_benchmark > domain-shift.json
+          python -m aegis_vio.evaluation.domain_shift_benchmark > repeat.json
+          cmp domain-shift.json repeat.json
+          cat domain-shift.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: domain-shift-results
+          path: domain-shift.json
