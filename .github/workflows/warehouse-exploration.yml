@@ -1,0 +1,44 @@
+name: Warehouse exploration
+on:
+  push:
+    branches: [research/aegis-slam-simulation]
+    paths: ['.github/workflows/warehouse-exploration.yml', 'ros2_ws/src/aegis_vio_ros/**']
+  workflow_dispatch:
+jobs:
+  explore:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ros-jazzy-ros-gz ros-jazzy-cv-bridge ros-jazzy-navigation2 ros-jazzy-tf2-ros ros-jazzy-slam-toolbox ros-jazzy-rosbag2-storage-mcap python3-opencv python3-numpy python3-scipy python3-colcon-common-extensions libgl1-mesa-dri libegl1 libegl-mesa0
+      - name: Run native warehouse exploration
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          export PYTHONPATH="$PWD:${PYTHONPATH:-}" LIBGL_ALWAYS_SOFTWARE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+          mkdir -p results/warehouse
+          cd ros2_ws
+          colcon build --packages-select aegis_vio_ros
+          source install/setup.bash
+          cd ..
+          ros2 launch aegis_vio_ros dynamic_slam_lab.launch.py odom_source:=vio require_vio:=true backend:=structureless world:="$PWD/ros2_ws/src/aegis_vio_ros/worlds/aegis_warehouse.sdf" >results/warehouse/launch.log 2>&1 &
+          launcher=$!
+          trap 'kill -INT "$launcher" 2>/dev/null || true' EXIT
+          ros2 bag record -s mcap -o results/warehouse/bag /map /tf /tf_static /aegis/odom /ground_truth/odom /scan /aegis/risk /cmd_vel >results/warehouse/bag.log 2>&1 &
+          recorder=$!
+          timeout -s INT 240 ros2 run aegis_vio_ros frontier_explorer --ros-args -p use_sim_time:=true >results/warehouse/explorer.log 2>&1 || test "$?" = 124
+          timeout 30 ros2 run nav2_map_server map_saver_cli -f results/warehouse/map --ros-args -p use_sim_time:=true
+          kill -INT "$recorder"
+          wait "$recorder" || true
+          test -s results/warehouse/map.yaml
+          test -s results/warehouse/bag/metadata.yaml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: warehouse-exploration
+          path: results/warehouse/
