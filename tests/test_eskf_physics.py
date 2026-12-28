@@ -237,3 +237,56 @@ def test_multistep_position_consistency_with_dropout():
     print(f"Position covariance trace: {nominal:.6f}, {dropout:.6f}, {recovery:.6f}")
     assert dropout > nominal
     assert recovery < dropout
+
+
+def test_stochastic_stationary_imu_bias_walk_consistency():
+    """Stationary truth, noisy sampled IMU and independent bias random walks."""
+    from scipy.stats import chi2
+
+    rng = np.random.default_rng(20261230)
+    n, dt, steps = 200, .02, 50
+    noise = IMUNoise(gyro=.002, accel=.03, gyro_bias=.0005, accel_bias=.005)
+    R = np.eye(3) * .0004
+    nees = {20: [], 40: [], 50: []}
+    nis = {20: [], 50: []}
+    for _ in range(n):
+        bg, ba = np.zeros(3), np.zeros(3)
+        ekf = ErrorStateEKF(
+            state=VIOState(covariance=np.eye(15)*1e-10),
+            noise=noise,
+        )
+        for k in range(1, steps+1):
+            # Brownian endpoint and interval-average bias increments have
+            # covariance q*dt*[[1, 1/2], [1/2, 1/3]].
+            ug, vg, ua, va = rng.standard_normal((4, 3))
+            dbg = noise.gyro_bias*np.sqrt(dt)*ug
+            dba = noise.accel_bias*np.sqrt(dt)*ua
+            avg_g = noise.gyro_bias*np.sqrt(dt)*(.5*ug + vg/np.sqrt(12))
+            avg_a = noise.accel_bias*np.sqrt(dt)*(.5*ua + va/np.sqrt(12))
+            gyro = bg + avg_g + noise.gyro/np.sqrt(dt)*rng.standard_normal(3)
+            accel = (np.array([0., 0., 9.81]) + ba + avg_a
+                     + noise.accel/np.sqrt(dt)*rng.standard_normal(3))
+            ekf.propagate(accel, gyro, dt)
+            bg += dbg
+            ba += dba
+            if k % 5 == 0 and (k <= 20 or k > 40):
+                result = ekf.visual_position_update(
+                    rng.multivariate_normal(np.zeros(3), R), R)
+                if k in nis:
+                    nis[k].append(result["nis"])
+            if k in nees:
+                s = ekf.state
+                # True attitude is identity; right error is log(q_est^-1).
+                q = s.q_wb
+                vnorm = np.linalg.norm(q[1:])
+                angle = (-2*np.arctan2(vnorm, q[0])*q[1:]/vnorm
+                         if vnorm > 1e-12 else -2*q[1:])
+                error = np.r_[-s.p_wb, -s.v_wb, angle, bg-s.b_g, ba-s.b_a]
+                nees[k].append(float(error @ np.linalg.solve(s.covariance, error)))
+    # Five fixed-time statistics, Bonferroni family-wise 99% interval.
+    for dof, groups in ((15, nees), (3, nis)):
+        lo, hi = chi2.ppf([.001, .999], n*dof)/n
+        for k, values in groups.items():
+            mean = float(np.mean(values))
+            print(f"stochastic IMU DOF={dof} step={k} mean={mean:.6f} bounds=({lo:.6f}, {hi:.6f})")
+            assert lo <= mean <= hi, (dof, k, mean, lo, hi)
