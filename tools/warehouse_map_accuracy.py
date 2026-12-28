@@ -12,7 +12,9 @@ import numpy as np
 
 
 def vec(text, n=6):
-    values = [float(x) for x in (text or "").split()]
+    # Accept both SDF whitespace vectors and YAML-style comma-separated values.
+    number_pattern = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
+    values = [float(x) for x in re.findall(number_pattern, text or "")]
     return (values + [0.0] * n)[:n]
 
 
