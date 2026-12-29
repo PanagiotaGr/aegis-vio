@@ -50,8 +50,7 @@
 ```bash
 git clone https://github.com/PanagiotaGr/aegis-vio.git
 cd aegis-vio
-pip install -r requirements.txt
-pip install -e .
+python -m pip install -e '.[dev,research]'
 python scripts/run_simulation.py --scenario mixed --output_dir results/simulation
 pytest tests/ -v
 ```
