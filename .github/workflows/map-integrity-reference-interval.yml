@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install --no-cache-dir -e . remotezip pykitti kiss-icp==1.2.3
+      - run: pip install --no-cache-dir -e '.[research]' pykitti kiss-icp==1.2.3
       - name: Calibrate on 0005 and evaluate new actual KITTI recordings
         run: python -m research.map_integrity.reference_interval_replay --root /tmp/kitti --output results/reference_interval.json
       - uses: actions/upload-artifact@v4

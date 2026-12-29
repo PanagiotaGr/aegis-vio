@@ -23,7 +23,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install estimator and range download
-        run: pip install --no-cache-dir -e . remotezip
+        run: pip install --no-cache-dir -e '.[research]'
       - name: Fetch and verify real ASL sequence
         run: python scripts/download_euroc_v102.py
       - name: Run real camera and IMU replay
