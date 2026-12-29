@@ -19,6 +19,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("require_vio", default_value="true"),
         DeclareLaunchArgument("odom_source", default_value="wheel"),
+        DeclareLaunchArgument("slam_health_gate", default_value="false"),
         DeclareLaunchArgument("backend", default_value="ground"),
         DeclareLaunchArgument("world", default_value=str(root / "worlds/aegis_nav_dynamic.sdf")),
         DeclareLaunchArgument("gui", default_value="false"),
@@ -33,7 +34,8 @@ def generate_launch_description():
              condition=IfCondition(LaunchConfiguration("rviz"))),
         Node(package="ros_gz_bridge", executable="parameter_bridge",
              parameters=[{"config_file": str(root / "config/bridge_dynamic.yaml")}]),
-        Node(package="aegis_vio_ros", executable="nav_relay", parameters=[sim, {"odom_source": LaunchConfiguration("odom_source")}]),
+        Node(package="aegis_vio_ros", executable="nav_relay", parameters=[sim, {"odom_source": LaunchConfiguration("odom_source"),
+                                      "slam_health_gate": ParameterValue(LaunchConfiguration("slam_health_gate"), value_type=bool)}]),
         Node(package="aegis_vio_ros", executable="estimator",
              parameters=[sim, {"dropout": False, "backend": LaunchConfiguration("backend")}]),
         Node(package="aegis_vio_ros", executable="nav_guard",
