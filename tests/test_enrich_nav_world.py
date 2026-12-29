@@ -21,3 +21,18 @@ def test_native_scene_enrichment_preserves_physics(tmp_path):
         other = tmp_path / ("repeat_" + filename)
         enrich(source, other)
         assert target.read_bytes() == other.read_bytes()
+
+
+def test_moving_texture_is_opt_in_visual_only(tmp_path):
+    source = Path(__file__).resolve().parents[1] / "ros2_ws/src/aegis_vio_ros/worlds/aegis_nav_dynamic.sdf"
+    baseline, textured, repeat = (tmp_path / name for name in ("base.sdf", "texture.sdf", "repeat.sdf"))
+    assert enrich(source, baseline) == 568
+    assert enrich(source, textured, moving_texture=True) == 736
+    enrich(source, repeat, moving_texture=True)
+    assert textured.read_bytes() == repeat.read_bytes()
+    a, b = ET.parse(baseline), ET.parse(textured)
+    for tag in ("collision", "inertial", "joint", "sensor", "plugin"):
+        assert [ET.tostring(x) for x in a.findall(f".//{tag}")] == [
+            ET.tostring(x) for x in b.findall(f".//{tag}")]
+    model = b.find(".//model[@name='crossing_obstacle']")
+    assert len(model.findall("link/visual")) == 169
