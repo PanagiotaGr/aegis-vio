@@ -21,3 +21,14 @@ def test_overlap_is_not_collision_free():
 def test_missing_time_alignment_rejected():
     with pytest.raises(ValueError):
         moving_clearance([[0,0,0],[10,0,0]],[[20,1,1],[30,1,1]])
+
+
+def test_invalid_trajectories_are_rejected():
+    with pytest.raises(ValueError, match="Insufficient"):
+        moving_clearance([[0, 0, 0]], [[0, 1, 1], [1, 1, 1]])
+
+    with pytest.raises(ValueError, match="Non-monotonic"):
+        moving_clearance([[1, 0, 0], [0, 0, 0]], [[0, 1, 1], [1, 1, 1]])
+
+    with pytest.raises(ValueError, match="Non-finite"):
+        moving_clearance([[0, 0, 0], [1, float("nan"), 0]], [[0, 1, 1], [1, 1, 1]])
