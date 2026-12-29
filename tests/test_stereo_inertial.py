@@ -20,10 +20,12 @@ def test_stereo_inertial_requires_imu_and_handles_visual_updates():
     assert not backend.push_stereo(0, None, None)
     assert backend.risk() == 1.0
 
+    backend.push_imu(0, [0., 0., 9.81], [0., 0., 0.])
+    assert not backend.push_stereo(100_000_000, None, None)
+
     pose = np.eye(4)
     pose[0, 3] = 0.1
     backend.vo.pose = pose
-    backend.push_imu(0, [0., 0., 9.81], [0., 0., 0.])
     assert backend.push_stereo(100_000_000, None, None)
     assert backend.visual_updates == 1
     assert backend.last_visual_ns == 100_000_000

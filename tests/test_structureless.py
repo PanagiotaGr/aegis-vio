@@ -87,3 +87,12 @@ def test_nullspace_factor_rejects_invalid_and_degenerate_geometry():
     with pytest.raises(ValueError, match="Degenerate"):
         nullspace_factor(state, state, point, [projection(state, point, k, same_transforms[0])[0]
                                                for k in K], K, same_transforms)
+
+
+def test_structureless_update_discards_tracks_rejected_by_factor():
+    K, T = setup_geometry()
+    backend = StructurelessStereoEKF(ErrorStateEKF())
+    backend.anchor()
+    result = backend.update([(np.array([.3, .2, 4.]), np.zeros((2, 2)))], K, T)
+    assert result == {"updated": False, "features": 0, "nis": None, "dof": 0}
+    assert backend.clone is None
