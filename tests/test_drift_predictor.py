@@ -1,6 +1,9 @@
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 
+from aegis_vio.evaluation import drift_predictor
 from aegis_vio.evaluation.drift_predictor import (
     drift_labels,
     features,
@@ -39,3 +42,28 @@ def test_fit_and_calibration_on_separate_data():
     assert np.mean(scores[y == 0] >= cutoff) <= .1
     with pytest.raises(ValueError):
         fit_logistic(x, np.ones(20))
+
+
+def test_drift_predictor_validates_streams_models_and_cutoffs(monkeypatch):
+    t = np.array([0., .1])
+    positions = np.zeros((2, 3))
+    with pytest.raises(ValueError, match="diagnostic stream"):
+        features(t, [0., 1.], [1., 0.], [0., 1.], [1., 2.], positions)
+    with pytest.raises(ValueError, match="drift-label"):
+        drift_labels(t, positions, positions, horizon_s=0.)
+    with pytest.raises(ValueError, match="training data"):
+        fit_logistic(np.zeros((2, 1)), np.array([0, 1]), l2=0.)
+    with pytest.raises(ValueError, match="model or features"):
+        predict({"mean": [0.], "std": [0.], "weights": [0., 1.]}, [[1.]])
+    with pytest.raises(ValueError, match="Calibration"):
+        select_cutoff([0, 1], [.2, .8], max_fpr=2.)
+    with pytest.raises(ValueError, match="No cutoff"):
+        select_cutoff([0, 1], [1., 1.], max_fpr=0.)
+
+    monkeypatch.setattr(
+        drift_predictor,
+        "minimize",
+        lambda *args, **kwargs: SimpleNamespace(success=False, x=np.zeros(2), message="forced"),
+    )
+    with pytest.raises(ValueError, match="Training failed"):
+        fit_logistic(np.array([[0.], [1.]]), np.array([0, 1]))
