@@ -13,7 +13,7 @@ import numpy as np
 from kiss_icp.config import KISSConfig
 from kiss_icp.kiss_icp import KissICP
 
-from research.map_integrity.calibration import fit_scale, evaluate_scale
+from research.map_integrity.calibration import evaluate_scale, fit_scale
 from research.map_integrity.kitti_acquire import DRIVES, acquire
 from research.map_integrity.real_kitti import capture, transform, voxel_set
 

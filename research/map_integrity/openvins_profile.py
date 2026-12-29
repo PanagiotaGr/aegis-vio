@@ -18,7 +18,7 @@ PROFILES = {
 def configure(text, profile):
     for key, value in PROFILES[profile].items():
         pattern = rf"^({key}:\s*)(true|false)([ \t]*(?:#.*)?)$"
-        text, count = re.subn(pattern, lambda m: m[1]+str(value).lower()+m[3], text,
+        text, count = re.subn(pattern, lambda m, value=value: m[1]+str(value).lower()+m[3], text,
                               flags=re.MULTILINE)
         if count != 1:
             raise ValueError(f"Expected exactly one pinned boolean setting: {key}")

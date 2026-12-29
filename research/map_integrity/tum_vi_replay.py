@@ -170,7 +170,7 @@ def replay(root, camera_file, imu_file, output):
     it, ir = read_stream(root,"imu0",7)
     gt, gd = mocap(root)
     imu = np.array([r[1:] for r in ir], float)
-    names = [dict((int(t),r[1]) for t,r in zip(ts,rs)) for ts,rs in ((lt,lr),(rt,rr))]
+    names = [{int(t): r[1] for t, r in zip(ts, rs)} for ts, rs in ((lt, lr), (rt, rr))]
     pairs = np.intersect1d(lt,rt)
     pairs = pairs[(pairs>=max(it[0],gt[0])) & (pairs<=min(it[-1],gt[-1]))][100:]
     if len(pairs)<30:

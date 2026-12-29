@@ -11,7 +11,7 @@ from research.map_integrity import real_health_study as health
 
 
 def stratified(speed, error, scores, edges):
-    speed, error, edges = map(lambda a: np.asarray(a, float), (speed, error, edges))
+    speed, error, edges = (np.asarray(a, float) for a in (speed, error, edges))
     if (speed.ndim != 1 or speed.shape != error.shape or not len(speed)
             or not np.isfinite(speed).all() or not np.isfinite(error).all()
             or not np.isfinite(edges).all() or np.any(np.diff(edges) <= 0)):

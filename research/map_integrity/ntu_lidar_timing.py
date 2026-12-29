@@ -49,8 +49,8 @@ def inspect_cloud(msg):
             "valid_t_min": int(v.min()), "valid_t_max": int(v.max()),
             "valid_t_span": int(v.max()-v.min()),
             "valid_zero_t": int((v == 0).sum()),
-            "distinct_valid_t": int(len(np.unique(v))),
-            "distinct_valid_rings": int(len(np.unique(rings))),
+            "distinct_valid_t": len(np.unique(v)),
+            "distinct_valid_rings": len(np.unique(rings)),
             "ring_min": int(rings.min()), "ring_max": int(rings.max()),
             "row_time_decreases": int((np.diff(t, axis=1) < 0).sum()),
             "column_time_decreases": int((np.diff(t, axis=0) < 0).sum())}

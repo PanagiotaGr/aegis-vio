@@ -1,7 +1,5 @@
 """Acquire a bounded prefix of official KITTI raw archives; no simulated fallback."""
 import hashlib
-import json
-from pathlib import Path
 
 from remotezip import RemoteZip
 

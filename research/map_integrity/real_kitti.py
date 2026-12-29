@@ -10,7 +10,7 @@ import numpy as np
 import pykitti
 
 from aegis_vio.frontend.stereo_vo import StereoVO
-from research.map_integrity.calibration import fit_scale, evaluate_scale
+from research.map_integrity.calibration import evaluate_scale, fit_scale
 from research.map_integrity.kitti_acquire import DATE, DRIVES, acquire
 
 

@@ -44,7 +44,7 @@ def inspect_yaml(raw):
     # Inspect the source nodes before normal YAML construction loses duplicates.
     root = yaml.compose(source, Loader=CalibrationLoader)
     if not isinstance(root, yaml.MappingNode):
-        raise ValueError('Expected calibration mapping')
+        raise TypeError('Expected calibration mapping')
     entries = {}
     for key, value in root.value:
         if isinstance(key, yaml.ScalarNode):
@@ -53,7 +53,7 @@ def inspect_yaml(raw):
     duplicates = {k: v for k, v in entries.items() if len(v) > 1}
     data = yaml.load(source, Loader=CalibrationLoader)
     if not isinstance(data, dict):
-        raise ValueError('Expected calibration mapping')
+        raise TypeError('Expected calibration mapping')
     matrices = {}
     def visit(value, key):
         if isinstance(value, dict):

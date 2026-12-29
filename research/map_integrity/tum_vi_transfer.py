@@ -4,8 +4,6 @@ import hashlib
 import json
 from pathlib import Path
 
-import numpy as np
-
 from research.map_integrity import real_health_study as health
 from research.map_integrity.selective_integrity import disjoint_indices, matched_curve
 from research.map_integrity.tum_vi_replay import ROOMS

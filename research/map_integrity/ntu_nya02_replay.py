@@ -14,7 +14,12 @@ import numpy as np
 from research.map_integrity import ntu_viral_audit as audit
 from research.map_integrity import ntu_viral_calibration as calibration
 from research.map_integrity.ntu_viral_odometry import (
-    REFERENCE, body_pose, evaluate, load_cal, transform, xyz,
+    REFERENCE,
+    body_pose,
+    evaluate,
+    load_cal,
+    transform,
+    xyz,
 )
 
 SEQUENCE = 'nya_02'

@@ -12,7 +12,12 @@ from research.map_integrity import ntu_viral_audit as audit
 from research.map_integrity import ntu_viral_calibration as calibration
 from research.map_integrity.ntu_lidar_timing import point_fields
 from research.map_integrity.ntu_viral_odometry import (
-    LIDAR, REFERENCE, body_pose, evaluate, load_cal, transform,
+    LIDAR,
+    REFERENCE,
+    body_pose,
+    evaluate,
+    load_cal,
+    transform,
 )
 
 
@@ -59,7 +64,7 @@ def replay(bag, cal_dir):
     store = get_typestore(Stores.ROS1_NOETIC)
     with Reader(bag) as reader:
         connections = [c for c in reader.connections if c.topic in (*LIDAR, REFERENCE)]
-        if {c.topic for c in connections} != set((*LIDAR, REFERENCE)):
+        if {c.topic for c in connections} != {*LIDAR, REFERENCE}:
             raise ValueError("Missing LiDAR or evaluation reference")
         for c, _, raw in reader.messages(connections=connections):
             if c.msgtype != audit.TOPICS[c.topic]:
