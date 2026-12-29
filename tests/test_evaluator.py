@@ -5,8 +5,10 @@ from src.evaluator import (
     align_trajectory,
     ate_position_rmse,
     normalized_estimation_error_squared,
+    normalized_innovation_squared,
     position_errors,
     relative_translation_errors,
+    rmse,
     rpe_translation_rmse,
     tracking_failure_rate,
     umeyama_alignment,
@@ -81,3 +83,49 @@ def test_tracking_failure_rate_counts_low_feature_frames():
     counts = np.array([80, 20, 30, 10])
 
     assert tracking_failure_rate(counts, minimum_features=30) == pytest.approx(0.5)
+
+
+def test_evaluator_rejects_empty_and_malformed_inputs():
+    with pytest.raises(ValueError, match="shape"):
+        position_errors(np.zeros((2, 2)), np.zeros((2, 2)))
+    with pytest.raises(ValueError, match="at least one"):
+        position_errors(np.empty((0, 3)), np.empty((0, 3)))
+    with pytest.raises(ValueError, match="at least one"):
+        rmse([])
+    with pytest.raises(ValueError, match="delta must"):
+        relative_translation_errors(np.zeros((2, 3)), np.zeros((2, 3)), delta=0)
+    with pytest.raises(ValueError, match="more poses"):
+        relative_translation_errors(np.zeros((1, 3)), np.zeros((1, 3)), delta=1)
+    with pytest.raises(ValueError, match="must not be empty"):
+        tracking_failure_rate([])
+
+
+def test_umeyama_supports_se3_and_rejects_degenerate_scale():
+    estimated = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.]])
+    ground_truth = estimated + np.array([3., -1., .5])
+    transform = umeyama_alignment(estimated, ground_truth, with_scale=False)
+    assert transform.scale == 1.0
+    np.testing.assert_allclose(transform.apply(estimated), ground_truth, atol=1e-9)
+
+    with pytest.raises(ValueError, match="degenerate trajectory"):
+        umeyama_alignment(np.zeros((3, 3)), np.ones((3, 3)))
+
+
+def test_umeyama_handles_reflection_with_proper_rotation():
+    estimated = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.]])
+    reflected = estimated @ np.diag([-1., 1., 1.])
+    transform = umeyama_alignment(estimated, reflected)
+    assert np.linalg.det(transform.rotation) > 0.0
+
+
+def test_consistency_metrics_validate_shapes_and_compute_nis():
+    with pytest.raises(ValueError, match="errors must"):
+        normalized_estimation_error_squared(np.zeros(2), np.eye(2)[None, ...])
+    with pytest.raises(ValueError, match="covariances must"):
+        normalized_estimation_error_squared(np.zeros((2, 2)), np.zeros((2, 3, 3)))
+
+    innovations = np.array([[1., 0.], [0., 2.]])
+    covariances = np.array([np.eye(2), 4. * np.eye(2)])
+    np.testing.assert_allclose(
+        normalized_innovation_squared(innovations, covariances), [1., 1.]
+    )
