@@ -14,7 +14,7 @@ For each delayed candidate, reverse a six-scan LiDAR window, align to the forwar
 
 ## Commands
 ```bash
-pip install -e . remotezip pykitti kiss-icp==1.2.3
+python -m pip install -e '.[research]' pykitti kiss-icp==1.2.3
 python -m research.map_integrity.cross_sensor --root /tmp/kitti --output /tmp/cross_sensor.json
 python -m research.map_integrity.compare_openvins --aegis path/to/pixel_adaptive.csv --openvins path/to/poseimu.tum --output /tmp/openvins.json
 ```

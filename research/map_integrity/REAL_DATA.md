@@ -13,7 +13,7 @@ The real LiDAR endpoint 3D voxel map uses a fixed resolution, real returns and t
 ## Execute
 Use the GitHub Actions workflow Real-data map integrity research or locally from root after installing dependencies:
 ```bash
-pip install -e . remotezip pykitti
+python -m pip install -e '.[research]' pykitti
 python -m research.map_integrity.real_kitti --root /tmp/kitti --output /tmp/kitti_report.json
 ```
 If official acquisition fails, acquire the data legitimately from KITTI and supply a local prefix with the exact required 60 synchronized frames per drive using --local. The local mode does not certify provenance.
