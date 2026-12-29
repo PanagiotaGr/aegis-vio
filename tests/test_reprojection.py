@@ -1,6 +1,7 @@
 import copy
 
 import numpy as np
+import pytest
 
 from aegis_vio.core.state import VIOState, small_angle_quaternion
 from aegis_vio.estimation.ekf import rotation_matrix
@@ -41,3 +42,8 @@ def test_known_map_simulation_reproducible_and_paired():
         assert a["feature_count"] == b["feature_count"]
         if a["dropout"]:
             assert a["nis_per_dof"] is None and b["nis_per_dof"] is None
+
+
+def test_known_map_simulation_validates_time_step():
+    with pytest.raises(ValueError, match="at least 40"):
+        simulate_known_map(7, steps=39)

@@ -1,5 +1,6 @@
 """Paired ESKF experiment invariants."""
 import numpy as np
+import pytest
 
 from aegis_vio.evaluation.paired_eskf import run_paired
 
@@ -23,3 +24,8 @@ def test_paired_experiment_repeatable_and_finite():
     assert result["metrics"]["fixed"]["ate_rmse_m_unaligned"] != (
         result["metrics"]["adaptive"]["ate_rmse_m_unaligned"]
     )
+
+
+def test_paired_experiment_validates_duration():
+    with pytest.raises(ValueError, match="at least 20"):
+        run_paired(seed=7, steps=19)

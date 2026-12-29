@@ -29,3 +29,5 @@ def test_exact_integer_timestamps_and_no_extrapolation():
 def test_reject_invalid_positions():
     with pytest.raises(ValueError):
         compare_odometry([(0, np.nan, 0, 0)], [], [])
+    with pytest.raises(ValueError, match="max_gap_ns"):
+        compare_odometry([], [], [], 0)

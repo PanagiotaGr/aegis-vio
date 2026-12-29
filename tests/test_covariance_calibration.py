@@ -22,3 +22,5 @@ def test_never_deflate_and_reject_invalid_values():
         fit_inflation([np.nan])
     with pytest.raises(ValueError):
         coverage_metrics([-1])
+    with pytest.raises(ValueError, match="Invalid target"):
+        fit_inflation([1.0], target=1.0)
