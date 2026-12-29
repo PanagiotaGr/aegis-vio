@@ -107,6 +107,17 @@ class BackendDouble:
         return {"updated": True, "features": len(rows), "nis": 6., "dof": 12}
 
 
+class FlexibleBackend(BackendDouble):
+    def __init__(self, updated=True):
+        super().__init__()
+        self.updated = updated
+        self.row_count = None
+
+    def update(self, rows, intrinsics, transforms, sigma):
+        self.row_count = len(rows)
+        return {"updated": self.updated, "features": len(rows), "nis": 6., "dof": 12}
+
+
 def test_structureless_inertial_anchors_and_updates(monkeypatch):
     vo = StructurelessVO()
     backend = StructurelessInertial(vo, ErrorStateEKF())
@@ -142,3 +153,71 @@ def test_structureless_inertial_rejects_short_match_set():
     assert not backend.push_stereo(100_000_000, None, None)
     assert backend.quality == 0.
     assert double.discards == 1
+    assert backend.risk() == 1.
+
+
+def test_structureless_inertial_validates_reference_and_timing():
+    invalid_vo = StructurelessVO()
+    invalid_vo.P1[:, 3] = 1.
+    with pytest.raises(ValueError, match="left-rectified"):
+        StructurelessInertial(invalid_vo, ErrorStateEKF())
+
+    backend = StructurelessInertial(StructurelessVO(), ErrorStateEKF())
+    assert not backend.push_stereo(0, None, None)
+    backend.push_imu(0, [0., 0., 9.81], [0., 0., 0.])
+    with pytest.raises(ValueError, match="Nonchronological"):
+        backend.push_imu(-1, [0., 0., 9.81], [0., 0., 0.])
+    with pytest.raises(ValueError, match="excessive IMU gap"):
+        backend.push_imu(300_000_001, [0., 0., 9.81], [0., 0., 0.])
+
+
+def test_structureless_inertial_rejects_bad_pnp(monkeypatch):
+    backend = StructurelessInertial(StructurelessVO(), ErrorStateEKF())
+    double = BackendDouble()
+    backend.backend = double
+    backend.push_imu(0, [0., 0., 9.81], [0., 0., 0.])
+    assert not backend.push_stereo(0, None, None)
+    monkeypatch.setattr(
+        "aegis_vio.estimation.structureless_inertial.cv2.solvePnPRansac",
+        lambda *args, **kwargs: (False, np.zeros(3), np.zeros(3), None),
+    )
+    assert not backend.push_stereo(100_000_000, None, None)
+    assert double.discards == 1
+
+
+def test_structureless_inertial_handles_duplicate_tracks_and_backend_rejection(monkeypatch):
+    vo = StructurelessVO()
+    backend = StructurelessInertial(vo, ErrorStateEKF())
+    double = FlexibleBackend(updated=False)
+    backend.backend = double
+    backend.push_imu(0, [0., 0., 9.81], [0., 0., 0.])
+    assert not backend.push_stereo(0, None, None)
+    xyz, old_desc, uv_l, uv_r = backend.tracks
+    backend.tracks = (xyz, old_desc, uv_l, np.tile(uv_r[0], (len(uv_r), 1)))
+    monkeypatch.setattr(
+        "aegis_vio.estimation.structureless_inertial.cv2.solvePnPRansac",
+        lambda *args, **kwargs: (True, np.zeros(3), np.zeros(3), np.arange(8).reshape(-1, 1)),
+    )
+    assert not backend.push_stereo(100_000_000, None, None)
+    assert double.row_count == 1
+    assert backend.quality == 0.
+
+
+def test_structureless_inertial_limits_rows_and_reports_stale_risk(monkeypatch):
+    backend = StructurelessInertial(StructurelessVO(count=45), ErrorStateEKF())
+    double = FlexibleBackend(updated=False)
+    backend.backend = double
+    backend.push_imu(0, [0., 0., 9.81], [0., 0., 0.])
+    assert not backend.push_stereo(0, None, None)
+    monkeypatch.setattr(
+        "aegis_vio.estimation.structureless_inertial.cv2.solvePnPRansac",
+        lambda *args, **kwargs: (True, np.zeros(3), np.zeros(3), np.arange(45).reshape(-1, 1)),
+    )
+    assert not backend.push_stereo(100_000_000, None, None)
+    assert double.row_count == 40
+
+    backend.last_visual_ns = 100_000_000
+    backend.push_imu(300_000_000, [0., 0., 9.81], [0., 0., 0.])
+    backend.push_imu(500_000_000, [0., 0., 9.81], [0., 0., 0.])
+    backend.push_imu(700_000_000, [0., 0., 9.81], [0., 0., 0.])
+    assert backend.risk() == 1.
