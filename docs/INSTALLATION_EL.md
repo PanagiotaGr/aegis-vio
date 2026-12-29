@@ -40,7 +40,10 @@ pytest tests/ -v
 ## 6. ROS2 launch
 
 ```bash
-ros2 launch aegis_vio aegis_vio.launch.py
+cd ros2_ws
+colcon build --packages-select aegis_vio_ros
+source install/setup.bash
+ros2 launch aegis_vio_ros gazebo.launch.py
 ```
 
-Το ROS2 package βρίσκεται στο `ros2_ws/src/aegis_vio/` και περιλαμβάνει nodes, launch file, configuration και custom messages.
+Το ROS2 package βρίσκεται στο `ros2_ws/src/aegis_vio_ros/` και περιλαμβάνει nodes, launch files, configuration και worlds για Gazebo.

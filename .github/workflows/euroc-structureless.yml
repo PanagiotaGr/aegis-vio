@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install --no-cache-dir -e '.[dev]' remotezip
+      - run: pip install --no-cache-dir -e '.[dev,research]'
       - run: pytest -q tests/test_structureless.py tests/test_stereo_vo.py
       - run: python scripts/download_euroc_v102.py
       - run: python scripts/run_euroc_stereo_inertial.py --sequence datasets/euroc/V1_02_medium --skip-pairs 100 --max-pairs 600 --include-structureless --output-dir results/euroc/pixel_pilot

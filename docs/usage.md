@@ -17,7 +17,16 @@ python scripts/evaluate_results.py --csv results/trajectory.csv
 The ROS2 workspace is located in:
 
 ```text
-ros2_ws/src/aegis_vio/
+ros2_ws/src/aegis_vio_ros/
 ```
 
-The ROS2 nodes are initial scaffolds and will be connected to the Python research modules as the estimator matures.
+Build the package from the workspace root before launching a node:
+
+```bash
+cd ros2_ws
+colcon build --packages-select aegis_vio_ros
+source install/setup.bash
+ros2 launch aegis_vio_ros gazebo.launch.py
+```
+
+The ROS2 nodes are integration scaffolds for the research modules and Gazebo sensors.

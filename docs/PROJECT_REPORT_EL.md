@@ -14,12 +14,12 @@
 
 | Layer | Ρόλος | Αρχεία |
 | --- | --- | --- |
-| State estimation | Error-State EKF και IMU propagation | `src/ekf.py`, `src/imu_integrator.py` |
-| Visual front-end | KLT feature tracking και visual quality score | `src/feature_tracker.py`, `src/vio_estimator.py` |
-| Uncertainty | Covariance, entropy, NEES, NIS, risk | `src/uncertainty.py` |
-| Navigation | Risk-aware state machine | `src/navigation.py` |
-| Evaluation | ATE, RPE και consistency metrics | `src/evaluator.py` |
-| ROS2 | Nodes, config, launch, messages | `ros2_ws/src/aegis_vio/` |
+| State estimation | Error-State EKF, stereo-inertial και structureless backends | `aegis_vio/estimation/`, `aegis_vio/core/` |
+| Visual front-end | Stereo VO και visual quality score | `aegis_vio/frontend/` |
+| Uncertainty | Covariance, entropy, NEES, NIS, risk | `aegis_vio/uncertainty/` |
+| Navigation | Risk-aware state machine και health monitoring | `aegis_vio/navigation/` |
+| Evaluation | ATE, RPE, calibration και consistency metrics | `aegis_vio/evaluation/` |
+| ROS2 | Nodes, config, launch και Gazebo worlds | `ros2_ws/src/aegis_vio_ros/` |
 
 ## Error-State EKF
 

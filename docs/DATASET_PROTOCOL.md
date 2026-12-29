@@ -50,7 +50,7 @@ public dataset measurements remain pending until run on downloaded data.
 ## Real stereo/IMU development run
 
 ```bash
-pip install -e . remotezip
+python -m pip install -e '.[research]'
 python scripts/download_euroc_v102.py
 python scripts/run_euroc_stereo_inertial.py --sequence datasets/euroc/V1_02_medium --skip-pairs 100 --max-pairs 600 --output-dir results/euroc/V1_02_medium
 ```

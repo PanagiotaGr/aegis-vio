@@ -259,7 +259,7 @@ git clone https://github.com/PanagiotaGr/aegis-vio.git
 cd aegis-vio
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install -e '.[dev]'
+python -m pip install -e '.[dev,research]'
 pytest -q
 python scripts/run_paired_eskf.py --seeds 7 11 23 37 53 71 89 101
 ```
@@ -267,7 +267,6 @@ python scripts/run_paired_eskf.py --seeds 7 11 23 37 53 71 89 101
 ### EuRoC stereo–inertial replay
 
 ```bash
-pip install remotezip
 python scripts/download_euroc_v102.py
 python scripts/run_euroc_stereo_inertial.py \
   --sequence datasets/euroc/V1_02_medium --skip-pairs 100 \
