@@ -13,6 +13,11 @@ def test_velocity_command_norm():
     assert np.isclose(np.linalg.norm(cmd), 0.5)
 
 
+def test_velocity_command_is_zero_at_target():
+    cmd = compute_velocity_command(np.array([1.0, 2.0]), np.array([1.0, 2.0]))
+    assert np.array_equal(cmd, np.zeros(2))
+
+
 def test_speed_scale():
     cmd = apply_speed_scale(np.array([1.0, 0.0]), 0.5)
     assert np.allclose(cmd, np.array([0.5, 0.0]))
@@ -21,6 +26,7 @@ def test_speed_scale():
 def test_controller_recovery_mode():
     controller = UncertaintyAwareController()
     assert controller.update(1.0) == NavigationMode.RECOVERY
+    assert controller.update(0.0) == NavigationMode.NOMINAL
 
 
 def test_controller_transitions_through_cautious_and_recovery_speeds():
