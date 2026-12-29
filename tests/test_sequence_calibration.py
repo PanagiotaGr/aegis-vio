@@ -19,3 +19,7 @@ def test_reject_overlap_or_invalid():
         evaluate_sequences({"a": [1.]}, {"b": [float("inf")]}, scale=1.)
     with pytest.raises(ValueError):
         evaluate_sequences({"a": [1.]}, {"b": [1.]}, scale=0.)
+    with pytest.raises(ValueError, match="sequence names"):
+        evaluate_sequences({" ": [1.]}, {"b": [1.]}, scale=1.)
+    with pytest.raises(ValueError, match="degrees of freedom"):
+        evaluate_sequences({"a": [1.]}, {"b": [1.]}, scale=1., dof=0)
