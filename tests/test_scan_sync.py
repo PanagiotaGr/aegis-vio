@@ -1,4 +1,11 @@
+import pytest
+
 from aegis_vio.navigation.scan_sync import ScanSync
+
+
+def test_invalid_buffer_limits_are_rejected():
+    with pytest.raises(ValueError, match="Invalid buffer limits"):
+        ScanSync(capacity=0)
 
 
 def test_wait_for_transform_and_preserve_stamp_and_payload():

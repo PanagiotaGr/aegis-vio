@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from aegis_vio.navigation.scan_guard import box_clearance, gated_velocity, laser_clearance
 
@@ -30,3 +31,10 @@ def test_box_clearance():
     assert c[0] < 0
     assert abs(c[1]) < 1e-12
     assert c[2] > 0
+
+
+def test_box_clearance_rejects_invalid_coordinates():
+    with pytest.raises(ValueError, match="finite XY"):
+        box_clearance([[1.0, float("nan")]])
+    with pytest.raises(ValueError, match="finite XY"):
+        box_clearance([[1.0, 2.0, 3.0]])
