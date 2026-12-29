@@ -1,7 +1,11 @@
 import numpy as np
 
 from src.navigation import apply_speed_scale, compute_velocity_command
-from src.uncertainty_aware_controller import NavigationMode, UncertaintyAwareController
+from src.uncertainty_aware_controller import (
+    ControllerConfig,
+    NavigationMode,
+    UncertaintyAwareController,
+)
 
 
 def test_velocity_command_norm():
@@ -17,3 +21,40 @@ def test_speed_scale():
 def test_controller_recovery_mode():
     controller = UncertaintyAwareController()
     assert controller.update(1.0) == NavigationMode.RECOVERY
+
+
+def test_controller_transitions_through_cautious_and_recovery_speeds():
+    controller = UncertaintyAwareController()
+    assert controller.speed_scale() == 1.0
+    assert controller.update(.10) == NavigationMode.CAUTIOUS
+    assert controller.speed_scale() == .5
+    assert controller.update(.35) == NavigationMode.RECOVERY
+    assert controller.speed_scale() == .2
+
+
+def test_controller_hysteresis_prevents_premature_recovery():
+    controller = UncertaintyAwareController()
+    controller.update(.10)
+    assert controller.update(.08) == NavigationMode.CAUTIOUS
+    assert controller.update(.06) == NavigationMode.NOMINAL
+
+    controller.update(.50)
+    assert controller.update(.31) == NavigationMode.CAUTIOUS
+    assert controller.update(.06) == NavigationMode.NOMINAL
+
+
+def test_controller_uses_custom_thresholds_and_speeds():
+    config = ControllerConfig(
+        cautious_threshold=.2,
+        recovery_threshold=.6,
+        hysteresis=.1,
+        nominal_speed=2.0,
+        cautious_speed=.75,
+        recovery_speed=.1,
+    )
+    controller = UncertaintyAwareController(config)
+    assert controller.speed_scale() == 2.0
+    assert controller.update(.2) == NavigationMode.CAUTIOUS
+    assert controller.speed_scale() == .75
+    assert controller.update(.6) == NavigationMode.RECOVERY
+    assert controller.speed_scale() == .1
