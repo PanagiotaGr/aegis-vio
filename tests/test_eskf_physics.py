@@ -81,6 +81,14 @@ def test_quaternion_normalization_large_finite_values():
                                [2**-0.5, 2**-0.5, 0., 0.])
 
 
+def test_quaternion_normalization_rejects_degenerate_and_canonicalizes_sign():
+    with pytest.raises(ValueError):
+        normalize_quaternion([0., 0., 0., 0.])
+    with pytest.raises(ValueError):
+        normalize_quaternion([1e-20, 0., 0., 0.])
+    np.testing.assert_array_equal(normalize_quaternion([-1., 0., 0., 0.]), [1., 0., 0., 0.])
+
+
 def test_invalid_error_injection_is_atomic():
     state = VIOState()
     dx = np.ones(15)
@@ -92,3 +100,22 @@ def test_invalid_error_injection_is_atomic():
     np.testing.assert_array_equal(state.q_wb, [1., 0., 0., 0.])
     np.testing.assert_array_equal(state.b_g, np.zeros(3))
     np.testing.assert_array_equal(state.b_a, np.zeros(3))
+
+
+def test_state_rejects_overflow_after_error_injection():
+    state = VIOState(p_wb=[1.7e308, 0., 0.])
+    dx = np.zeros(15)
+    dx[0] = 1.7e308
+    with np.errstate(over="ignore"), pytest.raises(ValueError, match="Corrected state"):
+        state.inject_error(dx)
+
+
+def test_eskf_rejects_invalid_noise_gravity_and_measurements():
+    with pytest.raises(ValueError, match="Noise densities"):
+        IMUNoise(gyro=-1.).covariance()
+    with pytest.raises(ValueError, match="Gravity"):
+        ErrorStateEKF(gravity=[0., 0., np.nan])
+    with pytest.raises(ValueError, match="IMU measurements"):
+        ErrorStateEKF().propagate([np.nan, 0., 0.], np.zeros(3), .01)
+    with pytest.raises(ValueError, match="Position"):
+        ErrorStateEKF().visual_position_update([np.nan, 0., 0.], np.eye(3))

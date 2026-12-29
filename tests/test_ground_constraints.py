@@ -52,6 +52,13 @@ def test_stationary_biases_and_motion_rejection():
         stationary_biases(a, w+.2, expected)
 
 
+def test_ground_constraints_validate_parameters_and_sample_blocks():
+    with pytest.raises(ValueError, match="noise or gate"):
+        update_ground_velocity(ErrorStateEKF(), sigma_lateral=0.)
+    with pytest.raises(ValueError, match="sample block"):
+        stationary_biases(np.zeros((2, 3)), np.zeros((2, 3)), np.zeros(3))
+
+
 class StationaryVO:
     def update(self, left, right):
         return np.eye(4), {"inliers": 40, "inlier_ratio": 1.0}

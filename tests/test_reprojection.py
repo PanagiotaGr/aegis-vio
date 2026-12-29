@@ -4,8 +4,8 @@ import numpy as np
 import pytest
 
 from aegis_vio.core.state import VIOState, small_angle_quaternion
-from aegis_vio.estimation.ekf import rotation_matrix
-from aegis_vio.estimation.reprojection import projection
+from aegis_vio.estimation.ekf import ErrorStateEKF, rotation_matrix
+from aegis_vio.estimation.reprojection import projection, update_known_landmarks
 from aegis_vio.evaluation.known_map_simulation import simulate_known_map
 
 
@@ -47,3 +47,16 @@ def test_known_map_simulation_reproducible_and_paired():
 def test_known_map_simulation_validates_time_step():
     with pytest.raises(ValueError, match="at least 40"):
         simulate_known_map(7, steps=39)
+
+
+def test_reprojection_validates_landmarks_and_pixel_noise():
+    state = VIOState()
+    with pytest.raises(ValueError, match="behind the camera"):
+        projection(state, [0., 0., -1.], [300., 300., 320., 240.], np.eye(4))
+    ekf = ErrorStateEKF(state)
+    points = np.tile([0., 0., 4.], (4, 1))
+    pixels = np.zeros((4, 2))
+    with pytest.raises(ValueError, match="at least four"):
+        update_known_landmarks(ekf, points[:3], pixels[:3], [300., 300., 320., 240.], np.eye(4), 1.)
+    with pytest.raises(ValueError, match="Pixel noise"):
+        update_known_landmarks(ekf, points, pixels, [300., 300., 320., 240.], np.eye(4), 0.)
