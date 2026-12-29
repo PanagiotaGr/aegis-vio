@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from aegis_vio.core.state import VIOState
 from aegis_vio.estimation.ekf import ErrorStateEKF
@@ -50,3 +51,39 @@ def test_clone_cross_covariance_and_pixel_update():
     assert abs(backend.ekf.state.p_wb[0]-.1) < before
     assert backend.clone is None
     assert np.min(np.linalg.eigvalsh(backend.ekf.state.covariance)) >= 0
+
+
+def test_structureless_rejects_invalid_measurements_and_duplicate_anchor():
+    K, T = setup_geometry()
+    backend = StructurelessStereoEKF(ErrorStateEKF())
+    with pytest.raises(ValueError, match="No stochastic pose clone"):
+        backend.augmented_covariance()
+    with pytest.raises(ValueError, match="clone and positive"):
+        backend.update([], K, T)
+
+    backend.anchor()
+    with pytest.raises(ValueError, match="Discard prior clone"):
+        backend.anchor()
+    with pytest.raises(ValueError, match="positive pixel noise"):
+        backend.update([], K, T, sigma_px=0.)
+    result = backend.update([], K, T)
+    assert result == {"updated": False, "features": 0, "nis": None, "dof": 0}
+    assert backend.clone is None
+
+
+def test_nullspace_factor_rejects_invalid_and_degenerate_geometry():
+    K, T = setup_geometry()
+    state = VIOState()
+    point = np.array([.3, .2, 4.])
+    pixels = [projection(s, point, k, t)[0] for s, k, t in zip((state, state, state), K, T)]
+    with pytest.raises(ValueError, match="three finite"):
+        nullspace_factor(state, state, point, np.zeros((2, 2)), K, T)
+    invalid = np.asarray(pixels)
+    invalid[0, 0] = np.nan
+    with pytest.raises(ValueError, match="three finite"):
+        nullspace_factor(state, state, point, invalid, K, T)
+
+    same_transforms = (np.eye(4), np.eye(4), np.eye(4))
+    with pytest.raises(ValueError, match="Degenerate"):
+        nullspace_factor(state, state, point, [projection(state, point, k, same_transforms[0])[0]
+                                               for k in K], K, same_transforms)
