@@ -10,6 +10,7 @@ readme = "README.md"
 requires-python = ">=3.9"
 license = "MIT"
 authors = [{name = "Panagiota Grosdouli"}]
+
 dependencies = [
   "numpy>=1.24",
   "scipy>=1.10",
@@ -24,6 +25,12 @@ dependencies = [
 dev = ["pytest>=7.3", "pytest-cov>=4.0", "ruff>=0.5", "black>=24.0"]
 research = ["remotezip>=0.12", "scikit-learn>=1.2"]
 ros2 = ["rosbags>=0.9"]
+
+[project.urls]
+Homepage = "https://github.com/PanagiotaGr/aegis-vio"
+Repository = "https://github.com/PanagiotaGr/aegis-vio"
+Issues = "https://github.com/PanagiotaGr/aegis-vio/issues"
+Documentation = "https://github.com/PanagiotaGr/aegis-vio#readme"
 
 [tool.setuptools.packages.find]
 include = ["aegis_vio*"]

@@ -364,7 +364,7 @@ Please cite the project using [CITATION.cff](CITATION.cff).
 }
 ```
 
-MIT is declared in the package and citation metadata; a standalone license text is not currently present in the repository root. External datasets retain their own terms.
+License: [MIT](LICENSE). External datasets retain their own terms.
 
 ---
 
