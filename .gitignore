@@ -28,6 +28,10 @@ results/*
 # Local environments/cache
 venv/
 .pytest_cache/
+pytest-of-*/
+coverage.xml
+.coverage
+htmlcov/
 __pycache__/
 *.egg-info/
 

@@ -1,18 +1,5 @@
-from setuptools import find_packages, setup
+"""Compatibility entry point; project metadata lives in pyproject.toml."""
 
-setup(
-    name="aegis-vio",
-    version="0.1.0",
-    description="Uncertainty-aware visual-inertial navigation for autonomous robots",
-    author="Panagiota Grosdouli",
-    packages=find_packages(),
-    install_requires=[
-        "numpy",
-        "pandas",
-        "opencv-python",
-        "matplotlib",
-        "scipy",
-        "pyyaml",
-        "tqdm",
-    ],
-)
+from setuptools import setup
+
+setup()

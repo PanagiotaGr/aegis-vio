@@ -2,7 +2,11 @@
 import numpy as np
 import pytest
 
-from aegis_vio.core.state import VIOState, small_angle_quaternion
+from aegis_vio.core.state import (
+    VIOState,
+    normalize_quaternion,
+    small_angle_quaternion,
+)
 from aegis_vio.estimation.ekf import ErrorStateEKF, IMUNoise
 from aegis_vio.uncertainty.metrics import is_psd
 
@@ -61,26 +65,23 @@ def test_invalid_measurement_covariance_rejected():
 
 # Regression tests for invalid estimator state and atomic correction.
 def test_state_rejects_nonfinite_inputs():
-    import pytest
-    from aegis_vio.core.state import VIOState, normalize_quaternion
     for value in (np.nan, np.inf, -np.inf):
         with pytest.raises(ValueError):
             normalize_quaternion([1., value, 0., 0.])
         with pytest.raises(ValueError):
             VIOState(p_wb=[value, 0., 0.])
+        covariance = np.zeros((15, 15))
+        covariance[0, 0] = value
         with pytest.raises(ValueError):
-            VIOState(covariance=np.eye(15) * value)
+            VIOState(covariance=covariance)
 
 
 def test_quaternion_normalization_large_finite_values():
-    from aegis_vio.core.state import normalize_quaternion
     np.testing.assert_allclose(normalize_quaternion([1e308, 1e308, 0., 0.]),
                                [2**-0.5, 2**-0.5, 0., 0.])
 
 
 def test_invalid_error_injection_is_atomic():
-    import pytest
-    from aegis_vio.core.state import VIOState
     state = VIOState()
     dx = np.ones(15)
     dx[7] = np.nan
