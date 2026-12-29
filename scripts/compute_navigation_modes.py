@@ -1,6 +1,7 @@
 from pathlib import Path
-import pandas as pd
+
 import matplotlib.pyplot as plt
+import pandas as pd
 
 df = pd.read_csv("results/visual_uncertainty/visual_uncertainty.csv")
 

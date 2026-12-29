@@ -1,4 +1,5 @@
 from glob import glob
+
 from setuptools import setup
 
 package = "aegis_vio_ros"

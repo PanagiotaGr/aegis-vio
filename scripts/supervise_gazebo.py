@@ -94,7 +94,7 @@ def run(output, backend, deadline_s=210., max_bytes=512*1024**2, stress=None, wo
                     raise RuntimeError("Recorder or simulator exited before smoke completion")
                 time.sleep(.25)
             status = smoke.returncode
-        except BaseException as exc:
+        except Exception as exc:  # noqa: BLE001 - report and clean up any process failure
             error = repr(exc)
             status = 1
         finally:

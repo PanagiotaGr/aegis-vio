@@ -2,17 +2,18 @@
 import argparse
 import csv
 import json
-from pathlib import Path
 import time
+from pathlib import Path
 
 import cv2
 import numpy as np
 import rclpy
+from aegis_vio_ros.smoke import Recorder
 from cv_bridge import CvBridge
 from geometry_msgs.msg import Twist
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Image
-from aegis_vio_ros.smoke import Recorder
+
 from aegis_vio.evaluation.odometry_comparison import compare_odometry
 
 

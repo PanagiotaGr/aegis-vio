@@ -103,8 +103,8 @@ def main():
     if not cv2.imwrite(str(output/"nav2_desktop_poster.png"), frame):
         raise RuntimeError("Cannot write poster")
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(movie),
-                    "-vf", "fps=4,scale=1100:-1:flags=lanczos,split[a][b];"
-                    "[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer",
+                    "-vf", ("fps=4,scale=1100:-1:flags=lanczos,split[a][b];"
+                            "[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer"),
                     "-loop", "0", str(output/"nav2_desktop.gif")], check=True, timeout=120)
     report["desktop"] = {"capture": "actual X11 Gazebo Sim and RViz windows",
                          "frames": count, "fps": fps, "duration_s": count/fps,

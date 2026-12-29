@@ -111,7 +111,7 @@ class Capture(Node):
                 return
             frame = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
             self.frames[key][stamp(msg)] = frame.copy()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - keep ROS callback alive and record conversion failure
             self.image_error = repr(exc)
 
     def on_imu(self, _msg):
@@ -252,9 +252,8 @@ def render(output, node, streams):
     try:
         for t in range(origin, end+1, 100_000_000):
             frame = frame_at(frames, streams, t, origin)
-            if count == 35:
-                if not cv2.imwrite(str(output/"native_gazebo_poster.png"), frame):
-                    raise RuntimeError("Could not write video poster")
+            if count == 35 and not cv2.imwrite(str(output/"native_gazebo_poster.png"), frame):
+                raise RuntimeError("Could not write video poster")
             proc.stdin.write(frame.tobytes())
             count += 1
         proc.stdin.close()
@@ -266,8 +265,8 @@ def render(output, node, streams):
             proc.wait(timeout=5)
     gif = output / "native_gazebo_demo.gif"
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(movie),
-                    "-vf", "fps=5,scale=800:-1:flags=lanczos,split[a][b];"
-                    "[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer",
+                      "-vf", ("fps=5,scale=800:-1:flags=lanczos,split[a][b];"
+                              "[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer"),
                     "-loop", "0", str(gif)], check=True, timeout=90)
     for path in (movie, gif, output/"native_gazebo_poster.png"):
         if not path.is_file() or path.stat().st_size == 0:
@@ -333,7 +332,7 @@ def main():
             if origin is not None and now-origin >= 13_000_000_000:
                 complete = True
                 break
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - serialize any demo failure in the report
         error = repr(exc)
     finally:
         node.drive(False)

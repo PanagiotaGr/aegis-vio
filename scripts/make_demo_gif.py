@@ -5,8 +5,8 @@ import argparse
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-from matplotlib.animation import FuncAnimation, PillowWriter
 import numpy as np
+from matplotlib.animation import FuncAnimation, PillowWriter
 
 from aegis_vio.navigation.risk import risk_aware_command
 from aegis_vio.uncertainty.metrics import uncertainty_risk_score

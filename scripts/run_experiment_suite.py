@@ -16,12 +16,11 @@ from __future__ import annotations
 import argparse
 import csv
 from collections import Counter
+from collections.abc import Iterable
 from pathlib import Path
 from statistics import mean, stdev
-from typing import Iterable
 
 from scripts.run_simulation import ModePolicy, plot_results, simulate, write_csv
-
 
 SCENARIOS = ["nominal", "blur", "low_light", "feature_poor", "mixed"]
 

@@ -3,9 +3,9 @@
 Only visual elements are added to wall/box links; no collision or sensor pose
 is changed. The navigation stack never receives this scene geometry.
 """
-from pathlib import Path
 import random
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 
 def enrich(source, output, seed=37):

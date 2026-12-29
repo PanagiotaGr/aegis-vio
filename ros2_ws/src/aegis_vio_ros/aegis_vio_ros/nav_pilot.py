@@ -11,7 +11,8 @@ import rclpy
 from action_msgs.msg import GoalStatus
 from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped, Twist
 from nav2_msgs.action import NavigateToPose
-from nav_msgs.msg import OccupancyGrid, Odometry, Path as RosPath
+from nav_msgs.msg import OccupancyGrid, Odometry
+from nav_msgs.msg import Path as RosPath
 from rclpy.action import ActionClient
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
@@ -193,15 +194,15 @@ def main():
         response = wait(node, active.get_result_async(), time.monotonic()+180)
         status = int(response.status)
         active = None
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - record all action-client failures
         error = repr(exc)
         print(error, flush=True)
     finally:
         if active is not None and active.accepted:
             try:
                 wait(node, active.cancel_goal_async(), time.monotonic()+5)
-            except Exception:
-                pass
+            except Exception as exc:  # noqa: BLE001 - cancellation is best effort
+                print(f"Goal cancellation failed: {exc!r}", flush=True)
         for name, rows, header in (
             ("ground_truth", node.gt, ["timestamp_ns", "x", "y", "z"]),
             ("commands", node.commands, ["timestamp_ns", "v", "w"]),

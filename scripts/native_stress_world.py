@@ -3,8 +3,8 @@
 No trajectory or sensor samples are generated here. Gazebo renders the
 cameras and integrates the physical robot, with native IMU noise where requested.
 """
-from pathlib import Path
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 SCENARIOS = ("nominal", "blur", "low_light", "feature_poor", "feature_dropout", "imu_noise", "mixed")
 

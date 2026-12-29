@@ -95,7 +95,7 @@ def evaluate_dataframe(
     metrics: dict[str, Any] = {
         "sequence": sequence,
         "method": method,
-        "num_poses": int(len(df)),
+        "num_poses": len(df),
         "alignment": "sim3" if align and with_scale else "se3" if align else "none",
         "ate_rmse_m": ate_position_rmse(estimated, ground_truth, align=align, with_scale=with_scale),
         "rpe_trans_rmse_m": rpe_translation_rmse(estimated, ground_truth, delta=rpe_delta),

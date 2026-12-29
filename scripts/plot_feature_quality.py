@@ -1,6 +1,7 @@
 from pathlib import Path
-import pandas as pd
+
 import matplotlib.pyplot as plt
+import pandas as pd
 
 df = pd.read_csv("results/feature_quality/feature_quality.csv")
 

@@ -27,9 +27,10 @@ def main():
     if not archive.is_file():
         temp = archive.with_suffix(".part")
         try:
-            with RemoteZip(URL, timeout=120) as outer:
-                with outer.open(MEMBER) as source, temp.open("wb") as target:
-                    shutil.copyfileobj(source, target, 8 * 1024 * 1024)
+            with (RemoteZip(URL, timeout=120) as outer,
+                  outer.open(MEMBER) as source,
+                  temp.open("wb") as target):
+                shutil.copyfileobj(source, target, 8 * 1024 * 1024)
             temp.replace(archive)
         finally:
             temp.unlink(missing_ok=True)

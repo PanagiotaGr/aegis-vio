@@ -6,19 +6,19 @@ The source YAML calibration and reference CSV are kept separate.
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 import hashlib
 import heapq
 import json
-from pathlib import Path
 import shutil
 import sys
+from collections import Counter
+from pathlib import Path
 
 import cv2
 import numpy as np
-import yaml
 import rosbag2_py
-from rclpy.serialization import serialize_message, deserialize_message
+import yaml
+from rclpy.serialization import deserialize_message, serialize_message
 from sensor_msgs.msg import CameraInfo, Image, Imu
 
 ROOT = Path(__file__).resolve().parents[1]

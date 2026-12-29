@@ -3,20 +3,20 @@ from __future__ import annotations
 
 import argparse
 import csv
-from collections import Counter, deque
 import json
-from pathlib import Path
 import time
+from collections import Counter, deque
+from pathlib import Path
 
 import cv2
 import numpy as np
 import rclpy
+import yaml
+from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import Image, Imu
-from nav_msgs.msg import Odometry
 from std_msgs.msg import Float64
-import yaml
 
 from aegis_vio.core.state import VIOState
 from aegis_vio.estimation.ekf import ErrorStateEKF, IMUNoise, rotation_matrix
@@ -165,7 +165,7 @@ def main():
         node.drain()
         if not node.done() or len(node.rows) != node.config["expected_pairs"] or any(node.images) or node.engine.visual_updates == 0:
             raise RuntimeError("Incomplete stereo processing or no visual corrections")
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - serialize any replay failure in the report
         error = repr(exc)
     finally:
         with (args.output/"trajectory.csv").open("w",newline="") as f:

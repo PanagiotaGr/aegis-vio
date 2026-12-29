@@ -20,7 +20,7 @@ from aegis_vio.evaluation.odometry_comparison import compare_odometry
 class Recorder(Node):
     def __init__(self):
         super().__init__("aegis_smoke")
-        self.counts = dict(left=0, right=0, imu=0)
+        self.counts = {"left": 0, "right": 0, "imu": 0}
         self.risk, self.updates = 1., 0
         self.dropout = False
         self.moving_seen = self.halt_during_dropout = False

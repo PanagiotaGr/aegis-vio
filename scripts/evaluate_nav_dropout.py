@@ -1,8 +1,8 @@
 """Read the actual native MCAP and evaluate controlled VIO recovery."""
 import argparse
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import rosbag2_py
 from rclpy.serialization import deserialize_message

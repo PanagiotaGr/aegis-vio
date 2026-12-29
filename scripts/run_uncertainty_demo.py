@@ -17,7 +17,6 @@ import pandas as pd
 
 from src.simulation.synthetic_vio import compute_position_error, run_synthetic_vio
 
-
 RESULTS_DIR = Path("results/synthetic_uncertainty_demo")
 PLOTS_DIR = Path("plots/synthetic_uncertainty_demo")
 

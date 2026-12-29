@@ -11,17 +11,23 @@ import rclpy
 from action_msgs.msg import GoalStatus
 from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped, Twist
 from nav2_msgs.action import NavigateToPose
-from nav_msgs.msg import OccupancyGrid, Odometry, Path as RosPath
+from nav_msgs.msg import OccupancyGrid, Odometry
+from nav_msgs.msg import Path as RosPath
 from rclpy.action import ActionClient
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Float64, Float64MultiArray, UInt64
 
-from aegis_vio.navigation.scan_guard import box_clearance
-from aegis_vio.navigation.plan_diagnostics import sampled_grid_values
 from aegis_vio.navigation.dynamic_clearance import moving_clearance
-from aegis_vio.navigation.occlusion_trial import CROSS_END_S, RETREAT_END_S, obstacle_velocity, visual_recovery
+from aegis_vio.navigation.occlusion_trial import (
+    CROSS_END_S,
+    RETREAT_END_S,
+    obstacle_velocity,
+    visual_recovery,
+)
+from aegis_vio.navigation.plan_diagnostics import sampled_grid_values
+from aegis_vio.navigation.scan_guard import box_clearance
 
 GOAL = (2.2, 0.)
 
@@ -250,15 +256,15 @@ def main():
         response = wait(node, active.get_result_async(), time.monotonic()+180)
         status = int(response.status)
         active = None
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - record all action-client failures
         error = repr(exc)
         print(error, flush=True)
     finally:
         if active is not None and active.accepted:
             try:
                 wait(node, active.cancel_goal_async(), time.monotonic()+5)
-            except Exception:
-                pass
+            except Exception as exc:  # noqa: BLE001 - cancellation is best effort
+                print(f"Goal cancellation failed: {exc!r}", flush=True)
         node.obstacle_cmd.publish(Twist())
         for name, rows, header in (
             ("obstacle_ground_truth", node.obstacle_gt, ["timestamp_ns", "x", "y", "z"]),

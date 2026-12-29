@@ -17,7 +17,6 @@ from typing import Any
 import pandas as pd
 import yaml
 
-
 EXPERIMENT_COLUMNS = ["id", "dataset", "sequence", "method", "seed", "primary_metric"]
 
 
@@ -25,7 +24,7 @@ def load_manifest(path: Path) -> dict[str, Any]:
     with path.open("r", encoding="utf-8") as handle:
         manifest = yaml.safe_load(handle)
     if not isinstance(manifest, dict):
-        raise ValueError("experiment manifest must be a YAML mapping")
+        raise TypeError("experiment manifest must be a YAML mapping")
     if "experiments" not in manifest:
         raise ValueError("experiment manifest must contain an 'experiments' list")
     return manifest

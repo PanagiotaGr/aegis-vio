@@ -1,10 +1,10 @@
 """Publish verified actual Gazebo desktop capture to README."""
+import argparse
 import hashlib
 import json
 import shutil
 import subprocess
 from pathlib import Path
-import argparse
 
 NAMES = ("gazebo_gui.mp4", "gazebo_gui.gif", "gazebo_gui_poster.png", "gui_windows.txt")
 START, END = "<!-- GUI_DEMO_START -->", "<!-- GUI_DEMO_END -->"

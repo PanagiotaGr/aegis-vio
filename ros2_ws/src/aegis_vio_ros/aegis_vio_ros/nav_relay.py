@@ -1,16 +1,17 @@
 """Select wheel or experimental VIO odometry, never ground truth."""
 import math
-from aegis_vio.navigation.scan_sync import ScanSync
 
 import rclpy
-from rclpy.executors import ExternalShutdownException
-from rclpy.impl.implementation_singleton import rclpy_implementation
 from geometry_msgs.msg import TransformStamped
 from nav_msgs.msg import Odometry
+from rclpy.executors import ExternalShutdownException
+from rclpy.impl.implementation_singleton import rclpy_implementation
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
 from tf2_ros import StaticTransformBroadcaster, TransformBroadcaster
+
+from aegis_vio.navigation.scan_sync import ScanSync
 
 
 class Relay(Node):

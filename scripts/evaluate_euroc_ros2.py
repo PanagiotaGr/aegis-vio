@@ -2,15 +2,16 @@
 import argparse
 import csv
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
+
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from scripts.audit_euroc import audit_sequence,read_stream
+from aegis_vio.evaluation.metrics import ate_rmse, rpe_rmse
+from scripts.audit_euroc import read_stream
 from scripts.run_euroc_stereo_inertial import gt_at
-from aegis_vio.evaluation.metrics import ate_rmse,rpe_rmse
 
 
 def prepare(sequence, conversion, output):

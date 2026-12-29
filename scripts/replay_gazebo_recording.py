@@ -83,7 +83,7 @@ def replay(root):
             rows[name].append([t, *s.p_wb, *truth, int(updated), engine.risk(),
                                nees(s.p_wb-truth, s.position_covariance)])
     common = np.array(sorted(set.intersection(*(
-        set(int(row[0]) for row in values) for values in rows.values()))), np.int64)
+        {int(row[0]) for row in values} for values in rows.values()))), np.int64)
     if len(common) != 122 or common[0] < tw[0] or common[-1] > tw[-1]:
         raise ValueError("Unexpected common evaluation interval")
     metrics, curves = {}, {}
