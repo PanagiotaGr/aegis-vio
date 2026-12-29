@@ -6,8 +6,11 @@
 
 ## Κατάσταση
 
-- **Implemented:** error-state EKF scaffold, covariance propagation, NEES/NIS, vision-quality score, adaptive measurement noise, risk-aware command policy, deterministic synthetic tests.
-- **Prototype:** visual update placeholder, ROS2 scaffolding, dataset loaders where not fully validated.
-- **Planned:** πλήρης MSCKF/factor-graph backend, EuRoC/TUM-VI/KITTI benchmark runs, risk calibration.
+- **Implemented:** error-state EKF/ESKF, stereo visual front-end, covariance propagation, NEES/NIS, adaptive measurement uncertainty, structureless stereo update, risk-aware command policy και LiDAR/health guards.
+- **Validated workflows:** deterministic synthetic experiments, EuRoC stereo–inertial replays, covariance/drift diagnostics, native Gazebo/ROS2 missions και real-data EuRoC/KITTI/map-integrity workflows.
+- **Prototype / limitations:** το visual update και το structureless backend παραμένουν ερευνητικά prototypes· η uncertainty calibration είναι ανεπαρκής σε δύσκολες ακολουθίες και δεν υπάρχει physical-robot safety certification.
+- **Planned:** πλήρης MSCKF/factor-graph backend, ανεξάρτητη cross-environment calibration, matched disturbance studies και φυσικές δοκιμές μόνο μετά από ανεξάρτητη validation.
 
-Δεν αναφέρονται benchmark αποτελέσματα χωρίς αναπαραγώγιμο configuration και αποθηκευμένα outputs.
+Τα αποτελέσματα διατηρούνται με configuration, provenance και αποθηκευμένα outputs. Δεν πρέπει να ερμηνεύονται ως επίσημα benchmark ή ως πιστοποίηση ασφάλειας.
+
+Για εγκατάσταση και εκτέλεση, δείτε τις [οδηγίες εγκατάστασης](docs/INSTALLATION_EL.md) και την [κύρια τεκμηρίωση](README.md).
