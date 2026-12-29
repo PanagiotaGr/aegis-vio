@@ -41,7 +41,7 @@ jobs:
           pip install --no-cache-dir -e '.[dev]'
 
       - name: Run unit tests
-        run: pytest tests/ -v --cov=src --cov=aegis_vio
+        run: pytest tests/ -v --cov=src --cov=aegis_vio --cov-report=term-missing --cov-fail-under=85
 
       - name: Validate experiment manifest
         run: |

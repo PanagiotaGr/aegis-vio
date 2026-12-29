@@ -8,6 +8,7 @@ from aegis_vio.estimation.ground_constraints import (
     stationary_biases,
     update_ground_velocity,
 )
+from aegis_vio.estimation.ground_inertial import GroundConstrainedInertial
 
 
 def test_constraint_jacobian_matches_right_error_finite_difference():
@@ -49,3 +50,33 @@ def test_stationary_biases_and_motion_rejection():
     np.testing.assert_allclose(bg, [.01, -.02, .005], atol=1e-12)
     with pytest.raises(ValueError):
         stationary_biases(a, w+.2, expected)
+
+
+class StationaryVO:
+    def update(self, left, right):
+        return np.eye(4), {"inliers": 40, "inlier_ratio": 1.0}
+
+
+def test_ground_constrained_backend_initializes_and_applies_constraint():
+    ekf = ErrorStateEKF()
+    backend = GroundConstrainedInertial(StationaryVO(), ekf)
+    assert not backend.push_stereo(0, None, None)
+
+    for timestamp_ns in range(0, 750_000_001, 25_000_000):
+        backend.push_imu(timestamp_ns, [0., 0., 9.81], [0., 0., 0.])
+    assert backend.ready
+    assert backend.last_constraint_ns == 750_000_000
+    np.testing.assert_allclose(ekf.state.v_wb, 0.)
+
+    backend.push_imu(850_000_000, [0., 0., 9.81], [0., 0., 0.])
+    assert backend.ground_updates == 1
+    assert backend.ground_rejected == 0
+    assert backend.push_stereo(850_000_000, None, None)
+    assert backend.visual_updates == 1
+
+
+def test_ground_constrained_backend_rejects_bad_startup_timestamp():
+    backend = GroundConstrainedInertial(StationaryVO(), ErrorStateEKF())
+    backend.push_imu(0, [0., 0., 9.81], [0., 0., 0.])
+    with pytest.raises(ValueError, match="stationary IMU timestamps"):
+        backend.push_imu(-1, [0., 0., 9.81], [0., 0., 0.])
