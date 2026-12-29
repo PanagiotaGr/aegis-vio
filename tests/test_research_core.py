@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from aegis_vio.core.state import VIOState, normalize_quaternion
 from aegis_vio.estimation.ekf import ErrorStateEKF
@@ -52,3 +53,10 @@ def test_simulation_and_evaluation_metrics():
     assert rpe_rmse(data["est_xyz"], data["gt_xyz"], delta=1) >= 0.0
     precision, recall = detection_precision_recall(data["vision_quality"] < 0.4, data["failure_label"])
     assert precision == 1.0 and recall == 1.0
+
+
+def test_evaluation_metrics_validate_inputs():
+    with pytest.raises(ValueError, match="matching Nx3"):
+        ate_rmse(np.zeros((2, 2)), np.zeros((2, 2)))
+    with pytest.raises(ValueError, match="delta"):
+        rpe_rmse(np.zeros((2, 3)), np.zeros((2, 3)), delta=0)
