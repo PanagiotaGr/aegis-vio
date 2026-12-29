@@ -1,1 +1,28 @@
-IiIiU29mdHdhcmUtb25seSBjaGVja3Mgb2YgY292YXJpYW5jZSBhbmQgbG9jYWwtZnJhbWUgaW52YXJpYW5jZS4iIiIKaW1wb3J0IG51bXB5IGFzIG5wCmZyb20gc2NpcHkuc3BhdGlhbC50cmFuc2Zvcm0gaW1wb3J0IFJvdGF0aW9uCgpmcm9tIHJlc2VhcmNoLm1hcF9pbnRlZ3JpdHkubnR1X2JvZHlfcmVzaWR1YWwgaW1wb3J0IHJlbGF0aXZlCmZyb20gcmVzZWFyY2gubWFwX2ludGVncml0eS5udHVfY3Jvc3NfY292YXJpYW5jZSBpbXBvcnQgZml0CgoKZGVmIHRlc3RfY3Jvc3NfY292YXJpYW5jZV9pZGVudGl0eSgpOgogICAgeCA9IG5wLmFyYW5nZSg2MCwgZHR5cGU9ZmxvYXQpLnJlc2hhcGUoMjAsIDMpCiAgICB5ID0gMC44KngKICAgIF8sIGluZCwgY29yciwgYyA9IGZpdCh4LCB5KQogICAgbnAudGVzdGluZy5hc3NlcnRfYWxsY2xvc2UoY29yciwgbnAuY292KHgteSwgcm93dmFyPUZhbHNlKSkKICAgIG5wLnRlc3RpbmcuYXNzZXJ0X2FsbGNsb3NlKGNvcnIsIGluZC1jLWMuVCkKICAgIGFzc2VydCBucC50cmFjZShjb3JyKSA8IG5wLnRyYWNlKGluZCkKCgpkZWYgdGVzdF9ib2R5X3JlbGF0aXZlX2lzX2ludmFyaWFudF90b193b3JsZF90cmFuc2Zvcm0oKToKICAgIHQgPSBucC5hcnJheShbMCwgMV8wMDBfMDAwXzAwMF0pCiAgICBwID0gbnAuYXJyYXkoW1swLiwgMC4sIDAuXSwgWzEuLCAyLiwgMy5dXSkKICAgIHIgPSBucC5yZXBlYXQobnAuZXllKDMpW05vbmVdLCAyLCBheGlzPTApCiAgICBlbmQgPSB0WzE6XQogICAgZyA9IFJvdGF0aW9uLmZyb21fcm90dmVjKFsuMiwgLS4zLCAuN10pLmFzX21hdHJpeCgpCiAgICB4LCByeCwgdmFsaWQgPSByZWxhdGl2ZSh0LCBwLCByLCBlbmQsIGVuZCkKICAgIHksIHJ5LCB2YWxpZDIgPSByZWxhdGl2ZSh0LCBwQGcuVCs1LiwgZ0ByLCBlbmQsIGVuZCkKICAgIGFzc2VydCB2YWxpZC5hbGwoKSBhbmQgdmFsaWQyLmFsbCgpCiAgICBucC50ZXN0aW5nLmFzc2VydF9hbGxjbG9zZSh4LCB5LCBhdG9sPTFlLTEyKQogICAgbnAudGVzdGluZy5hc3NlcnRfYWxsY2xvc2UocngsIHJ5LCBhdG9sPTFlLTEyKQoKCg==
+"""Software-only checks of covariance and local-frame invariance."""
+import numpy as np
+from scipy.spatial.transform import Rotation
+
+from research.map_integrity.ntu_body_residual import relative
+from research.map_integrity.ntu_cross_covariance import fit
+
+
+def test_cross_covariance_identity():
+    x = np.arange(60, dtype=float).reshape(20, 3)
+    y = 0.8*x
+    _, ind, corr, c = fit(x, y)
+    np.testing.assert_allclose(corr, np.cov(x-y, rowvar=False))
+    np.testing.assert_allclose(corr, ind-c-c.T)
+    assert np.trace(corr) < np.trace(ind)
+
+
+def test_body_relative_is_invariant_to_world_transform():
+    t = np.array([0, 1_000_000_000])
+    p = np.array([[0., 0., 0.], [1., 2., 3.]])
+    r = np.repeat(np.eye(3)[None], 2, axis=0)
+    end = t[1:]
+    g = Rotation.from_rotvec([.2, -.3, .7]).as_matrix()
+    x, rx, valid = relative(t, p, r, end, end)
+    y, ry, valid2 = relative(t, p@g.T+5., g@r, end, end)
+    assert valid.all() and valid2.all()
+    np.testing.assert_allclose(x, y, atol=1e-12)
+    np.testing.assert_allclose(rx, ry, atol=1e-12)
