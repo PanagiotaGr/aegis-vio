@@ -28,7 +28,30 @@ AEGIS-VIO investigates this connection between probabilistic state estimation an
 
 This is a research prototype evaluated with synthetic experiments, recorded physical sensor data and native Gazebo simulation. Physical-robot navigation and certified safety are not established.
 
-## Native robotics showcase
+## Latest native Gazebo demonstration
+
+<p align="center">
+  <a href="assets/readme/native_gazebo_demo.mp4">
+    <img src="assets/readme/native_gazebo_demo.gif" alt="Latest verified native Gazebo sensor demonstration" width="100%" />
+  </a>
+</p>
+
+**[Watch the latest full MP4](assets/readme/native_gazebo_demo.mp4)** ·
+[Poster](assets/readme/native_gazebo_poster.png) ·
+[Machine-readable report](assets/readme/native_gazebo_demo.json)
+
+The latest verified recording captures a native Gazebo sensor experiment with stereo cameras, IMU, ROS 2 telemetry and the command guard. It is an integration demonstration, not physical-robot validation or a formal safety guarantee.
+
+| Recorded metric | Latest native run |
+|---|---:|
+| Duration | **13.0 s** |
+| Exact stereo pairs | **131** |
+| IMU messages | **1,310** |
+| Accepted visual updates | **46** |
+| Ground-truth displacement | **0.894 m** |
+| Completion checks | **Passed** |
+
+## Native autonomous navigation showcase
 
 **ROS 2 Jazzy · Gazebo Harmonic · Nav2 · SLAM Toolbox · RViz2**
 
