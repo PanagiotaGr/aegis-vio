@@ -282,6 +282,33 @@
     .card h3 { margin: 0 0 8px; font-size: 1.24rem; }
     .card p { margin: 0; color: var(--muted); }
 
+    .showcase-video {
+      overflow: hidden;
+    }
+
+    .showcase-video video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #020617;
+      margin-bottom: 16px;
+    }
+
+    .evidence-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .evidence-links a {
+      color: var(--accent);
+      font-weight: 750;
+    }
+
     .tag {
       display: inline-flex;
       margin-bottom: 14px;
@@ -379,6 +406,7 @@
         <a href="#method"><span class="en">Method</span><span class="el">Μέθοδος</span></a>
         <a href="#experiments"><span class="en">Experiments</span><span class="el">Πειράματα</span></a>
         <a href="#results"><span class="en">Results</span><span class="el">Αποτελέσματα</span></a>
+        <a href="#latest-run"><span class="en">Latest run</span><span class="el">Τελευταίο run</span></a>
         <a href="https://github.com/PanagiotaGr/aegis-vio">GitHub</a>
         <div class="lang-switch" aria-label="Language selector">
           <button type="button" id="btn-en" class="active" onclick="setLanguage('en')">EN</button>
@@ -416,6 +444,49 @@
         </div>
       </aside>
     </div>
+
+    <section id="latest-run">
+      <div class="shell">
+        <div class="section-title">
+          <h2><span class="en">Latest native Gazebo run</span><span class="el">Πιο πρόσφατο native Gazebo run</span></h2>
+          <p class="en">The latest verified recording shows the native Gazebo sensor pipeline with stereo cameras, IMU, live ROS 2 telemetry and the command guard. It is an integration demonstration, not a physical-robot safety claim.</p>
+          <p class="el">Η πιο πρόσφατη επαληθευμένη καταγραφή δείχνει το native Gazebo sensor pipeline με stereo cameras, IMU, live ROS 2 telemetry και command guard. Είναι επίδειξη ολοκλήρωσης και όχι ισχυρισμός ασφάλειας για φυσικό ρομπότ.</p>
+        </div>
+        <div class="grid-2">
+          <article class="card showcase-video">
+            <video controls preload="metadata" poster="assets/readme/native_gazebo_poster.png">
+              <source src="assets/readme/native_gazebo_demo.mp4" type="video/mp4" />
+              <span class="en">Your browser cannot play this video.</span>
+              <span class="el">Ο browser δεν μπορεί να αναπαράγει αυτό το video.</span>
+            </video>
+            <h3><span class="en">Native Gazebo sensor demonstration</span><span class="el">Native Gazebo sensor demonstration</span></h3>
+            <p class="en">Original recorded MP4 from the verified native experiment.</p>
+            <p class="el">Αυθεντικό recorded MP4 από το verified native experiment.</p>
+            <div class="evidence-links">
+              <a href="assets/readme/native_gazebo_demo.mp4">Full MP4</a>
+              <a href="assets/readme/native_gazebo_demo.gif">GIF preview</a>
+              <a href="assets/readme/native_gazebo_demo.json">Run report</a>
+            </div>
+          </article>
+          <div class="card">
+            <span class="tag">VERIFIED EVIDENCE</span>
+            <h3><span class="en">Recorded run summary</span><span class="el">Σύνοψη καταγεγραμμένου run</span></h3>
+            <table class="metric-table">
+              <tbody>
+                <tr><td>Duration</td><td><strong>13.0 s</strong></td></tr>
+                <tr><td>Stereo pairs</td><td><strong>131</strong></td></tr>
+                <tr><td>IMU messages</td><td><strong>1,310</strong></td></tr>
+                <tr><td>Visual updates</td><td><strong>46</strong></td></tr>
+                <tr><td>GT displacement</td><td><strong>0.894 m</strong></td></tr>
+                <tr><td>Recorded outcome</td><td><strong class="pass-label">Passed</strong></td></tr>
+              </tbody>
+            </table>
+            <p class="en">The report preserves the source revision, media hashes, message counts and completion checks.</p>
+            <p class="el">Το report διατηρεί το source revision, τα media hashes, τα message counts και τους ελέγχους ολοκλήρωσης.</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section id="problem">
       <div class="shell">
