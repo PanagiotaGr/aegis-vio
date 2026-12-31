@@ -41,6 +41,19 @@ def test_controller_rejects_invalid_configuration():
         ControllerConfig(cautious_threshold=.8, recovery_threshold=.2)
     with pytest.raises(ValueError, match="finite"):
         ControllerConfig(nominal_speed=float("nan"))
+    with pytest.raises(ValueError, match="positive integer"):
+        ControllerConfig(recovery_timeout_steps=0)
+
+
+def test_persistent_uncertainty_halts_until_explicit_reset():
+    controller = UncertaintyAwareController(ControllerConfig(recovery_timeout_steps=3))
+    assert controller.update(.9) == NavigationMode.RECOVERY
+    assert controller.update(.9) == NavigationMode.RECOVERY
+    assert controller.update(.9) == NavigationMode.HALT
+    assert controller.speed_scale() == 0.0
+    assert controller.update(0.0) == NavigationMode.HALT
+    controller.reset()
+    assert controller.update(0.0) == NavigationMode.NOMINAL
 
 
 def test_controller_transitions_through_cautious_and_recovery_speeds():
