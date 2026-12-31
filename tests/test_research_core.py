@@ -35,6 +35,13 @@ def test_risk_score_and_policy():
     assert command.mode in {"NORMAL", "CAUTIOUS", "HALT"}
 
 
+def test_nonfinite_risk_fails_closed():
+    command = risk_aware_command(float("nan"))
+    assert command.mode == "HALT"
+    assert command.speed_scale == 0.0
+    assert command.relocalization_requested
+
+
 def test_nees_nis_nonnegative():
     assert nees(np.ones(3), np.eye(3)) == 3.0
     assert nis(np.ones(2), np.eye(2)) == 2.0

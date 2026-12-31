@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from src.navigation import apply_speed_scale, compute_velocity_command
 from src.uncertainty_aware_controller import (
@@ -27,6 +28,19 @@ def test_controller_recovery_mode():
     controller = UncertaintyAwareController()
     assert controller.update(1.0) == NavigationMode.RECOVERY
     assert controller.update(0.0) == NavigationMode.NOMINAL
+
+
+def test_controller_nonfinite_uncertainty_fails_closed():
+    controller = UncertaintyAwareController()
+    assert controller.update(float("nan")) == NavigationMode.RECOVERY
+    assert controller.speed_scale() == controller.config.recovery_speed
+
+
+def test_controller_rejects_invalid_configuration():
+    with pytest.raises(ValueError, match="Thresholds"):
+        ControllerConfig(cautious_threshold=.8, recovery_threshold=.2)
+    with pytest.raises(ValueError, match="finite"):
+        ControllerConfig(nominal_speed=float("nan"))
 
 
 def test_controller_transitions_through_cautious_and_recovery_speeds():

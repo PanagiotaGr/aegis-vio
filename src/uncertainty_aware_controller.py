@@ -7,6 +7,7 @@ or ROS2 node.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from enum import Enum
 
@@ -26,6 +27,24 @@ class ControllerConfig:
     cautious_speed: float = 0.5
     recovery_speed: float = 0.2
 
+    def __post_init__(self) -> None:
+        values = (
+            self.cautious_threshold,
+            self.recovery_threshold,
+            self.hysteresis,
+            self.nominal_speed,
+            self.cautious_speed,
+            self.recovery_speed,
+        )
+        if not all(math.isfinite(value) for value in values):
+            raise ValueError("Controller parameters must be finite")
+        if not 0.0 <= self.cautious_threshold < self.recovery_threshold <= 1.0:
+            raise ValueError("Thresholds must satisfy 0 <= cautious < recovery <= 1")
+        if not 0.0 <= self.hysteresis < self.cautious_threshold:
+            raise ValueError("hysteresis must be in [0, cautious_threshold)")
+        if any(value < 0.0 for value in (self.nominal_speed, self.cautious_speed, self.recovery_speed)):
+            raise ValueError("Speeds must be non-negative")
+
 
 class UncertaintyAwareController:
     """Threshold-and-hysteresis controller for uncertainty-aware autonomy."""
@@ -36,6 +55,12 @@ class UncertaintyAwareController:
 
     def update(self, uncertainty_score: float) -> NavigationMode:
         c = self.config
+        # A missing/invalid score is an estimator failure, not evidence that
+        # the nominal state is safe. Recover conservatively and wait for a
+        # subsequent finite update before relaxing the mode.
+        if not math.isfinite(float(uncertainty_score)):
+            self.mode = NavigationMode.RECOVERY
+            return self.mode
         if self.mode == NavigationMode.NOMINAL:
             if uncertainty_score >= c.recovery_threshold:
                 self.mode = NavigationMode.RECOVERY
